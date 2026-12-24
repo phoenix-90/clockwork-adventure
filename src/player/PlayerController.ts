@@ -3,7 +3,7 @@ import type { AimRay } from '../physics/aim';
 import type { CharacterBody, CharacterShape, PhysicsWorld } from '../physics/PhysicsWorld';
 import { GrapplingHook, type GrappleTuning, type HookOwner } from './GrapplingHook';
 import { loseBlockedVelocity, moveInAir, moveOnGround } from './movement';
-import { findWall, kickOffWall, type WallJumpTuning } from './wallJump';
+import { findWall, kickOffWall, WallImpact, type WallJumpTuning } from './wallJump';
 
 export interface PlayerTuning extends CharacterShape, WallJumpTuning {
   /** Health at the start of a round. */
@@ -17,7 +17,6 @@ export interface PlayerTuning extends CharacterShape, WallJumpTuning {
   groundFriction: number;
   airAcceleration: number;
   gravity: number;
-  jumpSpeed: number;
   maxFallSpeed: number;
   /** You can still jump this long after walking off an edge. */
   coyoteTime: number;
@@ -57,7 +56,7 @@ export class PlayerController {
   private readonly previousPosition = new Vector3();
   private timeSinceGround = Infinity;
   private jumpBuffer = 0;
-  private wallJumpsUsed = 0;
+  private readonly wallImpact: WallImpact;
 
   constructor(
     private readonly tuning: PlayerTuning,
@@ -65,6 +64,7 @@ export class PlayerController {
     private readonly physics: PhysicsWorld,
   ) {
     this.body = physics.addCharacter(tuning);
+    this.wallImpact = new WallImpact(tuning);
     this.hook = new GrapplingHook(grappleTuning, physics);
   }
 
@@ -114,7 +114,7 @@ export class PlayerController {
     this.grounded = false;
     this.timeSinceGround = Infinity;
     this.jumpBuffer = 0;
-    this.wallJumpsUsed = 0;
+    this.wallImpact.clear();
   }
 
   step(dt: number, intent: PlayerIntent): void {
@@ -163,7 +163,7 @@ export class PlayerController {
 
   private applyJump(dt: number, pressed: boolean): void {
     this.timeSinceGround = this.grounded ? 0 : this.timeSinceGround + dt;
-    if (this.grounded) this.wallJumpsUsed = 0;
+    this.wallImpact.update(dt);
     this.jumpBuffer = pressed ? this.tuning.jumpBufferTime : this.jumpBuffer - dt;
     if (this.jumpBuffer <= 0 || this.hook.attached) return;
 
@@ -179,18 +179,21 @@ export class PlayerController {
 
   private tryWallJump(): boolean {
     const { tuning } = this;
-    if (this.wallJumpsUsed >= tuning.maxWallJumps) return false;
     const awayFromWall = findWall(this.physics, this.body, tuning.radius + tuning.wallReach);
     if (!awayFromWall) return false;
-    kickOffWall(this.velocity, awayFromWall, tuning);
-    this.wallJumpsUsed += 1;
+    kickOffWall(this.velocity, awayFromWall, this.wallImpact, tuning);
+    this.wallImpact.clear();
     return true;
   }
 
   private move(displacement: Vector3, dt: number): void {
     const walking = this.grounded && !this.hook.reeling;
     const result = this.body.move(displacement, walking);
-    if (!walking) loseBlockedVelocity(this.velocity, displacement, result.moved, dt);
+    if (!walking) {
+      const before = this.velocity.clone();
+      loseBlockedVelocity(this.velocity, displacement, result.moved, dt);
+      this.wallImpact.add(before.sub(this.velocity).setY(0));
+    }
     this.speed = Math.hypot(result.moved.x, result.moved.z) / dt;
     this.grounded = result.grounded && this.velocity.y <= 0.01;
   }

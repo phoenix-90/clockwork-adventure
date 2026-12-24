@@ -137,3 +137,13 @@ Where this differs from the text above, this newer version counts.
 - Jumps straight up out of the lava, to a different height each time, and falls back into it.
 - Explodes into a shower of little lava bits, which are gone after a few seconds, when it
   touches the player or another enemy (drones too), or when a weapon or projectile hits it.
+
+## Feedback on the wall jump (2026-12-24)
+
+Where this differs from the text above, this newer version counts.
+
+- No hard rule that allows only one wall jump before touching the ground.
+- Kicking off a wall is always possible when the player is in the air next to a wall.
+- Wall jumps are limited by physics only. A kick needs momentum to be effective, so the height
+  that can be gained becomes much smaller after the first kick.
+- No special rules, just good physical modelling.

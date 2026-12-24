@@ -123,17 +123,17 @@ describe('jumping', () => {
 });
 
 describe('wall jump', () => {
-  /** Runs at the tall practice wall, jumps, and kicks off it near the top. */
+  /** Runs at the tall practice wall, jumps, and kicks off it on impact. */
   function kickOffPracticeWall(): void {
     standAt(7.2, 0, 27);
     play(0.08, { right: -1 });
-    play(0.36, { right: -1, jump: true });
+    play(0.27, { right: -1, jump: true });
   }
 
   it('pushes away from the wall and up onto the ledge behind', () => {
     kickOffPracticeWall();
     play(STEP_SECONDS, { jump: true });
-    expect(player.velocity.x).toBeCloseTo(tuning.wallJumpPushSpeed, 0);
+    expect(player.velocity.x).toBeCloseTo(tuning.wallKickSpeed, 0);
     expect(player.velocity.y).toBeGreaterThan(5);
     play(0.7, { right: 1 });
     expect(player.grounded).toBe(true);
@@ -146,41 +146,101 @@ describe('wall jump', () => {
     expect(player.position.y).toBeLessThan(1);
   });
 
-  /** Stays at the wall by running into it, and counts the kicks that work. */
-  function countKicks(): number {
-    standAt(-19, 0, 27);
-    play(0.3, { right: -1, jump: true });
-    let kicks = 0;
-    for (let i = 0; i < 3; i++) {
-      play(STEP_SECONDS, { right: -1, jump: true });
-      if (player.velocity.x > 3) kicks += 1;
-      for (let j = 0; j < 60 && player.position.x > -19.6; j++) play(STEP_SECONDS, { right: -1 });
-      if (player.grounded) break;
-    }
-    return kicks;
+  // The left wall of the room. Your body touches it at this position.
+  const AT_WALL = -20 + tuning.radius;
+  const KICK = { right: -1, sprint: true, jump: true };
+
+  /** Lets you fly at the left wall from a short distance, and kick when close to it. */
+  function kickAtSpeed(intoWall: number): number {
+    player.teleport(new Vector3(AT_WALL + 0.25, 10, 27));
+    player.push(new Vector3(-intoWall, 0, 0));
+    play(STEP_SECONDS, { jump: true });
+    return player.velocity.y;
   }
 
-  it('works once per jump, and more often with a power-up', async () => {
-    expect(countKicks()).toBe(1);
-    await createPlayer({ ...tuning, maxWallJumps: 2, airAcceleration: 60 });
-    expect(countKicks()).toBe(2);
+  /** Runs into the left wall and kicks off it again and again. Returns the height of each peak. */
+  function climbLeftWall(): number[] {
+    standAt(-15, 0, 27);
+    while (player.position.x > AT_WALL + 2) play(STEP_SECONDS, { right: -1, sprint: true });
+    play(STEP_SECONDS, KICK);
+    const peaks = [0];
+    while (!player.grounded) {
+      const atWall = player.position.x < AT_WALL + 0.2 && player.velocity.y < 4;
+      const leaving = player.velocity.x > 1;
+      play(STEP_SECONDS, { ...KICK, jump: atWall && !leaving });
+      if (player.velocity.x > tuning.wallKickSpeed - 1 && !leaving) peaks.push(0);
+      peaks[peaks.length - 1] = Math.max(peaks[peaks.length - 1], player.position.y);
+    }
+    return peaks;
+  }
+
+  it('is always possible in the air next to a wall', () => {
+    player.teleport(new Vector3(AT_WALL + 0.05, 15, 27));
+    for (let kick = 0; kick < 3; kick++) {
+      expect(player.grounded).toBe(false);
+      const falling = player.velocity.y;
+      play(STEP_SECONDS, { jump: true });
+      expect(player.velocity.x).toBeCloseTo(tuning.wallKickSpeed, 1);
+      expect(player.velocity.y).toBeGreaterThan(falling);
+      for (let i = 0; i < 60 && player.velocity.x > -1; i++) play(STEP_SECONDS, { right: -1 });
+      while (player.position.x > AT_WALL + 0.1) play(STEP_SECONDS, { right: -1 });
+    }
   });
 
-  it('works again after landing', () => {
-    kickOffPracticeWall();
+  it('gives more height the faster you hit the wall', () => {
+    const standing = kickAtSpeed(0);
+    const walking = kickAtSpeed(tuning.walkSpeed);
+    const sprinting = kickAtSpeed(tuning.sprintSpeed);
+    expect(standing).toBeGreaterThan(1);
+    expect(walking).toBeGreaterThan(standing + 2);
+    expect(sprinting).toBeGreaterThan(walking + 0.5);
+  });
+
+  it('cannot climb a single wall, because each kick has less to work with', () => {
+    const [jump, firstKick, ...laterKicks] = climbLeftWall();
+    expect(firstKick).toBeGreaterThan(jump + 1);
+    expect(laterKicks.length).toBeGreaterThan(0);
+    for (const peak of laterKicks) expect(peak).toBeLessThan(firstKick + 0.3);
+  });
+
+  it('still uses the impact shortly after hitting the wall, but not later', () => {
+    const kickAfter = (seconds: number) => {
+      player.teleport(new Vector3(AT_WALL + 0.1, 15, 27));
+      player.push(new Vector3(-tuning.sprintSpeed, 0, 0));
+      play(0.05);
+      expect(player.velocity.x).toBeGreaterThan(-0.5);
+      play(seconds);
+      const falling = player.velocity.y;
+      play(STEP_SECONDS, { jump: true });
+      return player.velocity.y - falling;
+    };
+    const soon = kickAfter(0.03);
+    const late = kickAfter(tuning.wallImpactTime * 2);
+    expect(soon).toBeGreaterThan(late + 2);
+  });
+
+  it('gains nothing from pressing the key again and again', () => {
+    kickAtSpeed(tuning.walkSpeed);
+    const { y } = player.velocity;
     play(STEP_SECONDS, { jump: true });
-    play(1.5);
-    expect(player.grounded).toBe(true);
-    expect(countKicks()).toBe(1);
+    expect(player.velocity.y).toBeLessThan(y);
+    expect(player.velocity.x).toBeCloseTo(tuning.wallKickSpeed, 1);
+  });
+
+  it('never lifts you faster than a jump from the ground', () => {
+    player.teleport(new Vector3(AT_WALL + 0.25, 10, 27));
+    player.push(new Vector3(-20, tuning.jumpSpeed - 1, 0));
+    play(STEP_SECONDS, { jump: true });
+    expect(player.velocity.y).toBeLessThanOrEqual(tuning.jumpSpeed);
   });
 
   it('slows down a hard fall instead of undoing it', () => {
-    player.teleport(new Vector3(-19.6, 15, 27));
+    player.teleport(new Vector3(AT_WALL + 0.05, 15, 27));
     play(0.6);
     const falling = player.velocity.y;
     play(STEP_SECONDS, { jump: true });
     expect(player.velocity.y).toBeLessThan(0);
-    expect(player.velocity.y).toBeGreaterThan(falling + 6);
+    expect(player.velocity.y).toBeGreaterThan(falling + 2);
   });
 });
 

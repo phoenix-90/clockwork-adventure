@@ -93,7 +93,7 @@
     { "at": [-4, 0, 21.5], "turn": 0, "text": "Jump up the brass blocks\nor take the ramp" },
     { "at": [5, 0, 15], "turn": 0, "text": "Sprint and jump\nHold Shift + Space" },
     { "at": [8, 0, 7], "turn": 0, "text": "Hold Q at the tower top\nAdd E to reel in" },
-    { "at": [2.4, 0, 23.5], "turn": 0, "text": "Jump at the tall wall\nSpace again: kick off" },
+    { "at": [2.4, 0, 23.5], "turn": 0, "text": "Run and jump at the tall wall\nSpace as you hit it: kick off" },
     { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nTap E to lift your feet" },
     { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" },
     { "at": [-1, 0, 15], "turn": 0, "text": "1: sword    2: rifle\nHold left mouse: power up rifle\nRight mouse: spin or scope    R: reload" }

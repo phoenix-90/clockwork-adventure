@@ -60,9 +60,21 @@ assets/       everything meant to be edited without touching code
   on the ground too. You can still jump while the hook is flying or returning.
 - **The rope does not wrap around corners.** It passes through obstacles, and so does
   the hook on its way back.
-- **One wall jump per jump.** `maxWallJumps` in `player.json` sets the number, and a
-  power-up will raise it. Only touching the ground gives it back, grappling does not.
-- **A wall jump adds to your vertical speed.** Falling fast makes it weaker.
+- **A wall jump is a physical kick, without a limit on how many** (`src/player/wallJump.ts`):
+  - The wall stops your speed into it, and your legs push you away at `wallKickSpeed`. Both
+    together are how hard you press against the wall.
+  - The wall can only carry you upwards by friction, so height is that press times
+    `wallGrip`. Hitting the wall fast gives a high kick, just touching it a weak one.
+  - Your legs are as strong as in a normal jump, and share that strength between pushing you
+    away and lifting you. Pressing the key again while you leave the wall adds nothing.
+  - Your legs hold on to the impact for `wallImpactTime`, so kicking just after you hit the
+    wall still works.
+- **What follows from that:** on a single wall the second kick adds almost no height, because
+  the way back to the wall costs more speed than a kick gives. Between two facing walls you
+  can climb a shaft of up to about 2.5 m wide (3 m when sprinting with good timing). In a wider
+  one the kicks fade. Keep that in mind when building rooms.
+- **A power-up for wall jumps** can raise `wallGrip` or `wallKickSpeed`, instead of a number
+  of jumps.
 - **Air movement keeps momentum.** Speed gained from the hook is only lost by
   touching the ground or steering against it.
 - **Falling into a pit** costs 25 health and returns you to the last checkpoint. At 0
