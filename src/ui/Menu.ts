@@ -17,6 +17,10 @@ const ACTION_LABELS: Record<Action, string> = {
   jump: 'Jump, or kick off a wall',
   hookFire: 'Grapple: hold to fire, release to let go',
   hookReel: 'Reel in while grappling (hold)',
+  attack: 'Attack (hold to repeat)',
+  sword: 'Laser sword',
+  rifle: 'Steam rifle',
+  switchWeapon: 'Next weapon',
   toggleView: 'First / third person',
 };
 
@@ -84,6 +88,7 @@ function keyName(code: string): string {
     Mouse2: 'Right mouse',
     ShiftLeft: 'Shift',
     ShiftRight: 'Right Shift',
+    WheelUp: 'Mouse wheel',
   };
   return names[code] ?? code.replace(/^(Key|Digit|Arrow)/, '');
 }

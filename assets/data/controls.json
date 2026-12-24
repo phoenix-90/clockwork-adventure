@@ -7,5 +7,9 @@
   "jump": ["Space"],
   "hookFire": ["KeyQ"],
   "hookReel": ["KeyE"],
+  "attack": ["Mouse0"],
+  "sword": ["Digit1"],
+  "rifle": ["Digit2"],
+  "switchWeapon": ["WheelUp", "WheelDown"],
   "toggleView": ["KeyV"]
 }

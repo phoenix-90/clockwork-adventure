@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import type { SettingsData } from '../core/Settings';
+import type { AimRay } from '../physics/aim';
 import type { CharacterBody, PhysicsWorld } from '../physics/PhysicsWorld';
-import type { AimRay } from './GrapplingHook';
 
 const RADIANS_PER_PIXEL = 0.0022;
 const MAX_PITCH = Math.PI / 2 - 0.02;

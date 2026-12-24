@@ -95,6 +95,17 @@
     { "at": [8, 0, 7], "turn": 0, "text": "Hold Q at the tower top\nAdd E to reel in" },
     { "at": [2.4, 0, 23.5], "turn": 0, "text": "Jump at the tall wall\nSpace again: kick off" },
     { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nTap E to lift your feet" },
-    { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" }
+    { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" },
+    { "at": [-1, 0, 15], "turn": 0, "text": "Left mouse: attack\n1: sword    2: rifle" }
+  ],
+
+  "targets": [
+    { "note": "group to try the sword on", "kind": "dummy", "at": [-7, 0, 17] },
+    { "kind": "dummy", "at": [-5.4, 0, 16] },
+    { "kind": "dummy", "at": [-3.8, 0, 17] },
+    { "note": "for the rifle", "kind": "dummy", "at": [-16, 5.6, -1], "turn": 30 },
+    { "kind": "dummy", "at": [-6, 0, -28] },
+    { "kind": "disc", "at": [-6, 4, 4], "moveTo": [6, 4, 4], "moveTime": 4 },
+    { "kind": "disc", "at": [9, 2, -12], "moveTo": [17, 6, -12], "moveTime": 3 }
   ]
 }

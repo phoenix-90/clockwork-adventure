@@ -1,4 +1,7 @@
 {
+  "maxHealth": 100,
+  "pitDamage": 25,
+
   "height": 1.8,
   "radius": 0.35,
   "eyeHeight": 1.62,

@@ -11,6 +11,7 @@ export class Screen {
     private readonly camera: PerspectiveCamera,
   ) {
     this.renderer = new WebGLRenderer({ canvas });
+    this.renderer.autoClear = false;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = BasicShadowMap;
     window.addEventListener('resize', () => this.resize());
@@ -22,8 +23,15 @@ export class Screen {
     this.resize();
   }
 
-  draw(scene: Scene): void {
-    this.renderer.render(scene, this.camera);
+  /** Draws the world, and the overlay in front of everything in it. */
+  draw(world: Scene, overlay?: { scene: Scene; camera: PerspectiveCamera }): void {
+    this.renderer.clear();
+    this.renderer.render(world, this.camera);
+    if (!overlay) return;
+    overlay.camera.aspect = this.camera.aspect;
+    overlay.camera.updateProjectionMatrix();
+    this.renderer.clearDepth();
+    this.renderer.render(overlay.scene, overlay.camera);
   }
 
   private resize(): void {

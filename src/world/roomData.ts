@@ -43,6 +43,18 @@ export interface SignData {
   text: string;
 }
 
+export interface TargetPlacement {
+  /** Name of an entry in assets/data/targets.json. */
+  kind: string;
+  at: Triple;
+  /** Rotation around the vertical axis, in degrees. At 0 it faces the start. */
+  turn?: number;
+  /** Moves back and forth between the first position and this one. */
+  moveTo?: Triple;
+  /** Seconds for one way. */
+  moveTime?: number;
+}
+
 export interface CheckpointData {
   at: Triple;
   radius: number;
@@ -62,6 +74,7 @@ export interface RoomData {
   cogs: CogData[];
   lamps: LampData[];
   signs: SignData[];
+  targets: TargetPlacement[];
 }
 
 export function toVector(triple: Triple): Vector3 {

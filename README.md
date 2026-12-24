@@ -18,18 +18,31 @@ typing mistake, the game shows which file it is in.
 | --- | --- |
 | `assets/data/player.json` | Walking, sprinting, jumping, wall jumps, gravity |
 | `assets/data/grapple.json` | Range, flight, cooldown, reeling and swinging of the grappling hook |
+| `assets/data/weapons.json` | Damage, speed, reload time and range of the weapons |
+| `assets/data/targets.json` | Health and size of the practice targets |
 | `assets/data/controls.json` | Keys and mouse buttons |
 | `assets/data/materials.json` | Which texture belongs to which material |
 | `assets/textures/*.png` | The textures themselves (any paint program works) |
-| `assets/rooms/playground.json` | Blocks, pipes, cogs, lamps and signs in the room |
+| `assets/models/*.bbmodel` | The models, see below |
+| `assets/rooms/playground.json` | Blocks, pipes, cogs, lamps, signs and targets in the room |
 
 Sizes are in metres, speeds in metres per second, angles in degrees. In a room,
 `at` is the middle of an object's underside, as `[right, up, back]`.
+
+### Changing a model
+
+1. Open the `.bbmodel` file in [Blockbench](https://www.blockbench.net) (free, also
+   works in the browser). To recolour, paint its texture.
+2. Save it, then choose File > Export > Export as glTF. Pick the binary format (`.glb`).
+3. Replace the `.glb` file with the same name in `assets/models`. The game loads that one.
+
+Keep the names of groups and boxes. The rules are in
+[docs/DESIGN.md](docs/DESIGN.md#rules-for-models).
 
 ## Commands for developers
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Runs the game with automatic reloading |
-| `npm test` | Tests movement by playing the real room without a screen |
+| `npm test` | Tests movement and fighting by playing without a screen |
 | `npm run build` | Checks the code and makes the browser version in `dist/` |

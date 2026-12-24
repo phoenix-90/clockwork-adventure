@@ -4,50 +4,10 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { crc32, deflateSync } from 'node:zlib';
+import { encodePng, noise, shade } from './png.mjs';
 
 const SIZE = 32;
 const outputDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'textures');
-
-function pngChunk(type, data) {
-  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-  const chunk = Buffer.alloc(body.length + 8);
-  chunk.writeUInt32BE(data.length, 0);
-  body.copy(chunk, 4);
-  chunk.writeUInt32BE(crc32(body), body.length + 4);
-  return chunk;
-}
-
-function encodePng(pixelAt) {
-  const rows = Buffer.alloc(SIZE * (SIZE * 3 + 1));
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
-      const offset = y * (SIZE * 3 + 1) + 1 + x * 3;
-      pixelAt(x, y).forEach((value, i) => {
-        rows[offset + i] = Math.max(0, Math.min(255, Math.round(value)));
-      });
-    }
-  }
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(SIZE, 0);
-  header.writeUInt32BE(SIZE, 4);
-  header[8] = 8; // bits per channel
-  header[9] = 2; // RGB
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    pngChunk('IHDR', header),
-    pngChunk('IDAT', deflateSync(rows)),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-/** Repeatable pseudo-random number from 0 to 1 for a pixel. */
-function noise(x, y, seed) {
-  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
-  return n - Math.floor(n);
-}
-
-const shade = (color, amount) => color.map((channel) => channel * amount);
 
 /** Metal plates with a dark seam, a light top edge and rivets in the corners. */
 function plates(color, plateSize, seed) {
@@ -106,7 +66,7 @@ for (const [name, pixelAt] of Object.entries(textures)) {
   if (existsSync(file)) {
     console.log(`kept    ${name}`);
   } else {
-    writeFileSync(file, encodePng(pixelAt));
+    writeFileSync(file, encodePng(SIZE, pixelAt));
     console.log(`created ${name}`);
   }
 }

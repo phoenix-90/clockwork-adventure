@@ -1,15 +1,15 @@
 import { Vector3 } from 'three';
+import type { AimRay } from '../physics/aim';
 import type { CharacterBody, CharacterShape, PhysicsWorld } from '../physics/PhysicsWorld';
-import {
-  GrapplingHook,
-  type AimRay,
-  type GrappleTuning,
-  type HookOwner,
-} from './GrapplingHook';
+import { GrapplingHook, type GrappleTuning, type HookOwner } from './GrapplingHook';
 import { loseBlockedVelocity, moveInAir, moveOnGround } from './movement';
 import { findWall, kickOffWall, type WallJumpTuning } from './wallJump';
 
 export interface PlayerTuning extends CharacterShape, WallJumpTuning {
+  /** Health at the start of a round. */
+  maxHealth: number;
+  /** Damage for falling into a pit. */
+  pitDamage: number;
   eyeHeight: number;
   walkSpeed: number;
   sprintSpeed: number;
@@ -79,6 +79,10 @@ export class PlayerController {
 
   get chest(): Vector3 {
     return this.raised(this.position, this.tuning.height * CHEST_HEIGHT_SHARE);
+  }
+
+  get eyes(): Vector3 {
+    return this.raised(this.position, this.tuning.eyeHeight);
   }
 
   /** Smoothed position for drawing, between the last two steps. */

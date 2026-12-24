@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { crosshairPoint, type AimRay } from '../physics/aim';
 import type { CharacterBody, PhysicsWorld } from '../physics/PhysicsWorld';
 
 export interface GrappleTuning {
@@ -20,11 +21,6 @@ export interface GrappleTuning {
 
   swingAcceleration: number;
   swingMaxSpeed: number;
-}
-
-export interface AimRay {
-  origin: Vector3;
-  direction: Vector3;
 }
 
 export interface HookButtons {
@@ -223,11 +219,8 @@ export class GrapplingHook {
     this.position.addScaledVector(this.velocity, dt);
   }
 
-  /** First surface along the crosshair, skipping what is between camera and player. */
   private lookAlong(aim: AimRay, owner: HookOwner): Vector3 | null {
-    const skip = Math.max(0, owner.chest.clone().sub(aim.origin).dot(aim.direction));
-    const start = aim.origin.clone().addScaledVector(aim.direction, skip);
-    return this.physics.raycast(start, aim.direction, this.tuning.range, owner.body)?.point ?? null;
+    return crosshairPoint(this.physics, aim, owner.chest, this.tuning.range, owner.body);
   }
 }
 

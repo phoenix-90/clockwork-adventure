@@ -6,7 +6,12 @@ export interface RayHit {
   distance: number;
   /** Points away from the surface, with length 1. */
   normal: Vector3;
+  /** Set when the ray hit something that can be damaged. */
+  hitBox?: HitBox;
 }
+
+/** 'level' sees walls and floors. 'everything' also sees hit boxes. */
+export type RaySight = 'level' | 'everything';
 
 export interface CharacterShape {
   height: number;
@@ -25,9 +30,21 @@ export interface MoveResult {
 const SKIN = 0.02;
 const GROUND_SNAP = 0.3;
 
+/** Kinds of colliders, as bits. Rays choose which kinds they see. */
+const LEVEL = 1;
+const HIT_BOX = 2;
+const CHARACTER = 4;
+const ALL_KINDS = 0xffff;
+const collisionGroups = (kind: number, sees = ALL_KINDS) => (kind << 16) | sees;
+const RAY_GROUPS: Record<RaySight, number> = {
+  level: collisionGroups(ALL_KINDS, LEVEL),
+  everything: collisionGroups(ALL_KINDS, LEVEL | HIT_BOX),
+};
+
 /** Solid shapes, ray checks and characters. The only file that uses Rapier. */
 export class PhysicsWorld {
   private readonly world = new RAPIER.World({ x: 0, y: 0, z: 0 });
+  private readonly hitBoxes = new Map<number, HitBox>();
 
   private constructor() {}
 
@@ -44,11 +61,26 @@ export class PhysicsWorld {
     this.addSolid(RAPIER.ColliderDesc.cylinder(height / 2, radius), center, rotation);
   }
 
+  /** Adds a solid, movable box that can be hit by weapons. */
+  addHitBox(size: Vector3): HitBox {
+    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
+    const shape = RAPIER.ColliderDesc.cuboid(size.x / 2, size.y / 2, size.z / 2);
+    const collider = this.world.createCollider(
+      shape.setCollisionGroups(collisionGroups(HIT_BOX)),
+      body,
+    );
+    const hitBox = new HitBox(body, collider, size.clone());
+    this.hitBoxes.set(collider.handle, hitBox);
+    return hitBox;
+  }
+
   addCharacter(shape: CharacterShape): CharacterBody {
     const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
     const halfCylinder = shape.height / 2 - shape.radius;
     const collider = this.world.createCollider(
-      RAPIER.ColliderDesc.capsule(halfCylinder, shape.radius),
+      RAPIER.ColliderDesc.capsule(halfCylinder, shape.radius).setCollisionGroups(
+        collisionGroups(CHARACTER),
+      ),
       body,
     );
     const mover = this.world.createCharacterController(SKIN);
@@ -64,13 +96,14 @@ export class PhysicsWorld {
     direction: Vector3,
     maxDistance: number,
     ignore?: CharacterBody,
+    sight: RaySight = 'level',
   ): RayHit | null {
     const hit = this.world.castRayAndGetNormal(
       new RAPIER.Ray(origin, direction),
       maxDistance,
       true,
       undefined,
-      undefined,
+      RAY_GROUPS[sight],
       ignore?.collider,
     );
     if (!hit) return null;
@@ -79,6 +112,7 @@ export class PhysicsWorld {
       distance,
       point: origin.clone().addScaledVector(direction, distance),
       normal: new Vector3(hit.normal.x, hit.normal.y, hit.normal.z),
+      hitBox: this.hitBoxes.get(hit.collider.handle),
     };
   }
 
@@ -88,7 +122,33 @@ export class PhysicsWorld {
   }
 
   private addSolid(shape: RAPIER.ColliderDesc, center: Vector3, rotation: Quaternion): void {
-    this.world.createCollider(shape.setTranslation(center.x, center.y, center.z).setRotation(rotation));
+    shape.setTranslation(center.x, center.y, center.z).setRotation(rotation);
+    this.world.createCollider(shape.setCollisionGroups(collisionGroups(LEVEL)));
+  }
+}
+
+/** A solid upright box around something that weapons can hit. */
+export class HitBox {
+  readonly center = new Vector3();
+
+  constructor(
+    private readonly body: RAPIER.RigidBody,
+    private readonly collider: RAPIER.Collider,
+    readonly size: Vector3,
+  ) {}
+
+  moveTo(center: Vector3): void {
+    this.center.copy(center);
+    this.body.setTranslation(center, true);
+  }
+
+  setSolid(solid: boolean): void {
+    this.collider.setEnabled(solid);
+  }
+
+  nearestPointTo(point: Vector3): Vector3 {
+    const half = this.size.clone().multiplyScalar(0.5);
+    return point.clone().clamp(this.center.clone().sub(half), this.center.clone().add(half));
   }
 }
 

@@ -7,9 +7,16 @@ export type Action =
   | 'jump'
   | 'hookFire'
   | 'hookReel'
+  | 'attack'
+  | 'sword'
+  | 'rifle'
+  | 'switchWeapon'
   | 'toggleView';
 
-/** Which keys trigger which action. Mouse buttons are "Mouse0" to "Mouse2". */
+/**
+ * Which keys trigger which action. Mouse buttons are "Mouse0" to "Mouse2", and the
+ * wheel is "WheelUp" and "WheelDown".
+ */
 export type Bindings = Record<Action, string[]>;
 
 /** Turns keyboard and mouse events into game actions. */
@@ -34,6 +41,10 @@ export class Input {
       if (this.captured) this.press(`Mouse${event.button}`);
     });
     window.addEventListener('mouseup', (event) => this.heldKeys.delete(`Mouse${event.button}`));
+    window.addEventListener('wheel', (event) => {
+      // The wheel has no "held" state, so it only counts as a press.
+      if (this.captured) this.pressedKeys.add(event.deltaY < 0 ? 'WheelUp' : 'WheelDown');
+    });
     window.addEventListener('contextmenu', (event) => event.preventDefault());
     window.addEventListener('blur', () => this.releaseAll());
     window.addEventListener('mousemove', (event) => {

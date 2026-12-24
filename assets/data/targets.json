@@ -1,0 +1,14 @@
+{
+  "dummy": {
+    "model": "target-dummy",
+    "size": [0.9, 1.8, 0.6],
+    "health": 100,
+    "respawnTime": 3
+  },
+  "disc": {
+    "model": "target-disc",
+    "size": [1.15, 1.15, 0.4],
+    "health": 80,
+    "respawnTime": 3
+  }
+}
