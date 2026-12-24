@@ -12,6 +12,10 @@ export interface SettingsData {
   crispTextures: boolean;
   shadows: boolean;
   viewDistance: number;
+  /** The black and white flashes and the shaking when a rifle shot hits. */
+  impactFrames: boolean;
+  /** Sound volume in percent. */
+  volume: number;
 }
 
 export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
@@ -25,6 +29,8 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   crispTextures: true,
   shadows: true,
   viewDistance: 120,
+  impactFrames: true,
+  volume: 70,
 };
 
 type Listener = (settings: Readonly<SettingsData>) => void;

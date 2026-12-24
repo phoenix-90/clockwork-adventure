@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Vector3 } from 'three';
+import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import type { SettingsData } from '../core/Settings';
 import type { AimRay } from '../physics/aim';
 import type { CharacterBody, PhysicsWorld } from '../physics/PhysicsWorld';
@@ -12,6 +12,16 @@ const SHOULDER_UP = 0.2;
 const WALL_GAP = 0.2;
 /** Closer than this, the player model would fill the screen. */
 const HIDE_MODEL_DISTANCE = 1;
+/** Largest turn of the camera when it shakes, in radians. */
+const SHAKE_ANGLE = 0.035;
+
+/** The scope of a weapon. */
+export interface ScopeView {
+  /** From 0 (not used) to 1 (at the eye). */
+  raised: number;
+  /** How many times larger things look when it is raised. */
+  zoom: number;
+}
 
 /** The player's view, in first or third person. */
 export class CameraRig {
@@ -19,13 +29,15 @@ export class CameraRig {
   yaw = 0;
   pitch = 0;
   modelVisible = false;
+  private zoom = 1;
 
   constructor(private readonly physics: PhysicsWorld) {
     this.camera.rotation.order = 'YXZ';
   }
 
   look(mouseX: number, mouseY: number, settings: Readonly<SettingsData>): void {
-    const scale = RADIANS_PER_PIXEL * settings.mouseSensitivity;
+    // Zoomed in, the same movement on screen needs a smaller turn.
+    const scale = (RADIANS_PER_PIXEL * settings.mouseSensitivity) / this.zoom;
     this.yaw -= mouseX * scale;
     this.pitch -= mouseY * scale * (settings.invertY ? -1 : 1);
     this.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch));
@@ -36,18 +48,33 @@ export class CameraRig {
     this.pitch = 0;
   }
 
-  follow(eyes: Vector3, settings: Readonly<SettingsData>, ignore: CharacterBody): void {
+  /** Raising a scope moves the third person camera to the eyes. */
+  follow(
+    eyes: Vector3,
+    settings: Readonly<SettingsData>,
+    ignore: CharacterBody,
+    scope: ScopeView,
+  ): void {
+    this.applyZoom(settings.fieldOfView, MathUtils.lerp(1, scope.zoom, scope.raised));
     this.camera.rotation.set(this.pitch, this.yaw, 0);
     this.camera.position.copy(eyes);
     this.modelVisible = false;
 
-    if (settings.view === 'third') {
-      const shoulder = new Vector3(SHOULDER_RIGHT, SHOULDER_UP, 0);
+    const back = 1 - scope.raised;
+    if (settings.view === 'third' && back > 0) {
+      const shoulder = new Vector3(SHOULDER_RIGHT * back, SHOULDER_UP * back, 0);
       shoulder.applyAxisAngle(new Vector3(0, 1, 0), this.yaw);
       this.slide(shoulder, ignore);
-      this.slide(this.direction().multiplyScalar(-settings.cameraDistance), ignore);
+      this.slide(this.direction().multiplyScalar(-settings.cameraDistance * back), ignore);
       this.modelVisible = this.camera.position.distanceTo(eyes) > HIDE_MODEL_DISTANCE;
     }
+    this.camera.updateMatrixWorld();
+  }
+
+  /** Turns the picture a little, without changing where you aim. Call after `follow`. */
+  shake(amount: number): void {
+    const angle = () => (Math.random() * 2 - 1) * SHAKE_ANGLE * amount / this.zoom;
+    this.camera.rotation.set(this.pitch + angle(), this.yaw + angle(), angle() * 1.5);
     this.camera.updateMatrixWorld();
   }
 
@@ -57,7 +84,19 @@ export class CameraRig {
   }
 
   private direction(): Vector3 {
-    return new Vector3(0, 0, -1).applyEuler(this.camera.rotation);
+    const flat = Math.cos(this.pitch);
+    return new Vector3(
+      -Math.sin(this.yaw) * flat,
+      Math.sin(this.pitch),
+      -Math.cos(this.yaw) * flat,
+    );
+  }
+
+  private applyZoom(fieldOfView: number, zoom: number): void {
+    const halfHeight = Math.tan(MathUtils.degToRad(fieldOfView) / 2) / zoom;
+    this.zoom = zoom;
+    this.camera.fov = MathUtils.radToDeg(Math.atan(halfHeight)) * 2;
+    this.camera.updateProjectionMatrix();
   }
 
   /** Moves the camera by `offset`, stopping before walls. */

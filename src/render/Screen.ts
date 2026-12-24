@@ -1,4 +1,5 @@
 import { BasicShadowMap, WebGLRenderer, type PerspectiveCamera, type Scene } from 'three';
+import type { ImpactFrame } from '../combat/ImpactEffects';
 import type { SettingsData } from '../core/Settings';
 
 /** Draws the 3D picture, optionally at a low resolution enlarged to full size. */
@@ -19,7 +20,6 @@ export class Screen {
 
   applySettings(settings: Readonly<SettingsData>): void {
     this.resolution = settings.resolution;
-    this.camera.fov = settings.fieldOfView;
     this.resize();
   }
 
@@ -32,6 +32,11 @@ export class Screen {
     overlay.camera.updateProjectionMatrix();
     this.renderer.clearDepth();
     this.renderer.render(overlay.scene, overlay.camera);
+  }
+
+  /** Turns the picture into hard black and white. The colours are in style.css. */
+  showImpactFrame(frame: ImpactFrame): void {
+    this.canvas.dataset.impact = frame;
   }
 
   private resize(): void {

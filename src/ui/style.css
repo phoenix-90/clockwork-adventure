@@ -30,6 +30,16 @@ body {
   height: 100%;
 }
 
+/* Impact frames: a rifle hit turns the picture into hard black and white. */
+
+#game[data-impact='light'] {
+  filter: grayscale(1) invert(1) contrast(9);
+}
+
+#game[data-impact='dark'] {
+  filter: grayscale(1) contrast(9);
+}
+
 /* HUD */
 
 .hud {
@@ -71,6 +81,44 @@ body {
 
 .crosshair[data-hook='busy'] {
   border-color: transparent;
+}
+
+/* Shows how much of a full charge the coming shot uses. */
+.power-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: conic-gradient(var(--power) calc(var(--share) * 360deg), #0000004d 0);
+  mask: radial-gradient(circle, transparent 17px, #000 17.5px);
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 40px);
+  translate: -50% 0;
+  font-size: 17px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.scope {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#1a110cb0, #1a110cb0) center / 1px 84vmin no-repeat,
+    linear-gradient(#1a110cb0, #1a110cb0) center / 84vmin 1px no-repeat,
+    radial-gradient(
+      circle,
+      transparent 41vmin,
+      #5d421c 41.2vmin,
+      var(--brass) 42.5vmin,
+      #5d421c 44vmin,
+      #0d0806 44.3vmin
+    );
 }
 
 .hit-marker {
@@ -136,6 +184,7 @@ body {
 }
 
 .bar {
+  position: relative;
   height: 12px;
   margin-top: 5px;
   background: #1a110cc0;
@@ -154,6 +203,13 @@ body {
 
 .fill.waiting {
   background: var(--steam);
+}
+
+.spending {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--power);
 }
 
 /* Menu */

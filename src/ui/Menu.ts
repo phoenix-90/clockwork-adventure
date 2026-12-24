@@ -1,6 +1,7 @@
 import type { Action, Bindings } from '../core/Input';
 import type { Settings } from '../core/Settings';
 import { element } from './dom';
+import { keyName } from './keyName';
 import { createSettingControls } from './settingControls';
 
 export interface MenuHandlers {
@@ -17,7 +18,9 @@ const ACTION_LABELS: Record<Action, string> = {
   jump: 'Jump, or kick off a wall',
   hookFire: 'Grapple: hold to fire, release to let go',
   hookReel: 'Reel in while grappling (hold)',
-  attack: 'Attack (hold to repeat)',
+  attack: 'Sword: swing. Rifle: shoot, hold to power up',
+  secondary: 'Sword: spin. Rifle: scope (hold)',
+  reload: 'Reload the rifle',
   sword: 'Laser sword',
   rifle: 'Steam rifle',
   switchWeapon: 'Next weapon',
@@ -79,16 +82,4 @@ function createControlsList(bindings: Bindings): HTMLElement {
   }
   list.append(element('dt', '', 'Esc'), element('dd', '', 'Pause'));
   return list;
-}
-
-function keyName(code: string): string {
-  const names: Record<string, string> = {
-    Mouse0: 'Left mouse',
-    Mouse1: 'Middle mouse',
-    Mouse2: 'Right mouse',
-    ShiftLeft: 'Shift',
-    ShiftRight: 'Right Shift',
-    WheelUp: 'Mouse wheel',
-  };
-  return names[code] ?? code.replace(/^(Key|Digit|Arrow)/, '');
 }

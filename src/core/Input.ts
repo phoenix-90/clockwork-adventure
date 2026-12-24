@@ -8,6 +8,8 @@ export type Action =
   | 'hookFire'
   | 'hookReel'
   | 'attack'
+  | 'secondary'
+  | 'reload'
   | 'sword'
   | 'rifle'
   | 'switchWeapon'

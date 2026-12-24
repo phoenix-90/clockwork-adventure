@@ -96,7 +96,7 @@
     { "at": [2.4, 0, 23.5], "turn": 0, "text": "Jump at the tall wall\nSpace again: kick off" },
     { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nTap E to lift your feet" },
     { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" },
-    { "at": [-1, 0, 15], "turn": 0, "text": "Left mouse: attack\n1: sword    2: rifle" }
+    { "at": [-1, 0, 15], "turn": 0, "text": "1: sword    2: rifle\nHold left mouse: power up rifle\nRight mouse: spin or scope    R: reload" }
   ],
 
   "targets": [

@@ -4,15 +4,17 @@ import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { TargetPlacement } from '../world/roomData';
 import { Arsenal, type ArsenalTuning } from './Arsenal';
 import { Battlefield } from './Battlefield';
+import { CombatEvents } from './events';
 import { LaserBolts } from './LaserBolts';
 import { PracticeTarget, type TargetTuning } from './PracticeTarget';
-import type { Wielder } from './weapons';
+import type { WeaponButtons, Wielder } from './Weapon';
 
 /** The format of assets/data/targets.json. */
 export type TargetsTuning = Record<string, TargetTuning>;
 
 /** All fighting rules together. Has no graphics, so tests can run it directly. */
 export class Combat {
+  readonly events = new CombatEvents();
   readonly battlefield: Battlefield;
   readonly bolts: LaserBolts;
   readonly arsenal: Arsenal;
@@ -24,7 +26,7 @@ export class Combat {
     targetsTuning: TargetsTuning,
     placements: TargetPlacement[],
   ) {
-    this.battlefield = new Battlefield(physics);
+    this.battlefield = new Battlefield(physics, this.events);
     this.bolts = new LaserBolts(this.battlefield);
     this.arsenal = new Arsenal(arsenalTuning, this.battlefield, this.bolts);
     this.targets = placements.map((placement) => {
@@ -36,11 +38,11 @@ export class Combat {
     physics.step();
   }
 
-  step(dt: number, attacking: boolean, wielder: Wielder, playerFeet: Vector3): void {
+  step(dt: number, buttons: WeaponButtons, wielder: Wielder, playerFeet: Vector3): void {
     for (const target of this.targets) target.step(dt, playerFeet);
     this.battlefield.physics.step();
     this.bolts.step(dt);
-    this.arsenal.update(dt, attacking, wielder);
+    this.arsenal.update(dt, buttons, wielder);
   }
 
   reset(): void {

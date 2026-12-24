@@ -1,10 +1,12 @@
 import { MathUtils, Vector3, type Object3D } from 'three';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from '../combat/Arsenal';
+import { RifleGlow } from '../combat/RifleGlow';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
 
 const MODEL = 'player';
 const STRIDE_PER_METRE = 1.9;
 const MAX_SWING = 0.8;
+const RELOAD_TILT_SPEED = 12;
 /** The hand, seen from the shoulder. */
 const HAND = new Vector3(0, -0.56, 0);
 /** Turns a weapon so that it points along the arm. */
@@ -28,7 +30,9 @@ export class PlayerModel {
   private readonly leftArm: Object3D;
   private readonly rightArm: Object3D;
   private readonly weapons: Record<WeaponId, Object3D>;
+  private readonly glow: RifleGlow;
   private stride = 0;
+  private reloadTilt = 0;
 
   constructor(
     private readonly arsenal: Arsenal,
@@ -46,6 +50,7 @@ export class PlayerModel {
       sword: library.create(arsenal.sword.tuning.model),
       rifle: library.create(arsenal.rifle.tuning.model),
     };
+    this.glow = new RifleGlow(this.weapons.rifle, arsenal.rifle);
     for (const id of WEAPON_IDS) {
       this.weapons[id].position.copy(HAND);
       this.rightArm.add(this.weapons[id]);
@@ -76,7 +81,7 @@ export class PlayerModel {
 
     for (const id of WEAPON_IDS) this.weapons[id].visible = id === this.arsenal.currentId;
     if (this.arsenal.currentId === 'sword') this.holdSword();
-    else this.holdRifle(pose.pitch);
+    else this.holdRifle(pose.pitch, pose.seconds);
     this.group.updateMatrixWorld();
   }
 
@@ -88,22 +93,30 @@ export class PlayerModel {
   }
 
   private holdSword(): void {
-    const { swing, swingCount } = this.arsenal.sword;
-    if (swing === null) {
+    const { progress, move, moveCount } = this.arsenal.sword;
+    if (progress === null) {
       this.rightArm.rotation.set(0.7, 0, 0);
       this.weapons.sword.rotation.x = ALONG_ARM + 1.3;
       return;
     }
-    const side = swingCount % 2 === 1 ? 1 : -1;
-    const across = 1 - 2 * MathUtils.smoothstep(swing, 0, 0.7);
-    this.rightArm.rotation.set(1.45, -1.3 * side * across, 0);
     this.weapons.sword.rotation.x = ALONG_ARM;
+    if (move === 'spin') {
+      // The whole body turns around once, with the arm stretched out.
+      this.group.rotation.y += MathUtils.smoothstep(progress, 0, 0.85) * Math.PI * 2;
+      this.rightArm.rotation.set(1.5, -0.6, 0);
+      return;
+    }
+    const side = moveCount % 2 === 1 ? 1 : -1;
+    const across = 1 - 2 * MathUtils.smoothstep(progress, 0, 0.7);
+    this.rightArm.rotation.set(1.45, -1.3 * side * across, 0);
   }
 
-  private holdRifle(pitch: number): void {
-    const loading = Math.sin(this.arsenal.rifle.readiness * Math.PI);
-    this.rightArm.rotation.set(Math.PI / 2 + pitch - loading * 0.5, 0, 0);
+  private holdRifle(pitch: number, seconds: number): void {
+    const reloading = Number(this.arsenal.rifle.reloading);
+    this.reloadTilt = MathUtils.damp(this.reloadTilt, reloading, RELOAD_TILT_SPEED, seconds);
+    this.glow.update(seconds);
+    this.rightArm.rotation.set(Math.PI / 2 + pitch - this.reloadTilt * 0.5, 0, 0);
     this.weapons.rifle.rotation.x = ALONG_ARM;
-    this.leftArm.rotation.set(1.3 + pitch - loading * 0.3, -0.6, 0);
+    this.leftArm.rotation.set(1.3 + pitch - this.reloadTilt * 0.3, -0.6, 0);
   }
 }

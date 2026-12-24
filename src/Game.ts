@@ -1,13 +1,16 @@
 import { Scene, Vector3 } from 'three';
 import { WEAPON_IDS, type ArsenalTuning } from './combat/Arsenal';
 import { Combat, type TargetsTuning } from './combat/Combat';
+import { COMBAT_SOUNDS, CombatSounds, type CombatSound } from './combat/CombatSounds';
 import { CombatView } from './combat/CombatView';
 import { FirstPersonWeapons } from './combat/FirstPersonWeapons';
 import { Health } from './combat/Health';
+import { ImpactEffects } from './combat/ImpactEffects';
 import { loadJson } from './core/assets';
 import { GameLoop } from './core/GameLoop';
 import { Input, type Bindings } from './core/Input';
 import { Settings } from './core/Settings';
+import { SoundPlayer, type SoundTuning } from './core/SoundPlayer';
 import { PhysicsWorld } from './physics/PhysicsWorld';
 import { CameraRig } from './player/CameraRig';
 import type { GrappleTuning } from './player/GrapplingHook';
@@ -17,6 +20,7 @@ import { RopeView } from './player/RopeView';
 import { ModelLibrary } from './render/ModelLibrary';
 import { Screen } from './render/Screen';
 import { Hud, type HookState } from './ui/Hud';
+import { keyName } from './ui/keyName';
 import { Menu } from './ui/Menu';
 import { Checkpoints } from './world/Checkpoints';
 import { MaterialLibrary, type MaterialsData } from './world/MaterialLibrary';
@@ -34,6 +38,7 @@ interface GameFiles {
   materials: MaterialLibrary;
   models: ModelLibrary;
   physics: PhysicsWorld;
+  sounds: SoundPlayer<CombatSound>;
 }
 
 /** Where the rope starts in first person, relative to the camera. */
@@ -54,6 +59,9 @@ export class Game {
   private readonly playerModel: PlayerModel;
   private readonly firstPersonWeapons: FirstPersonWeapons;
   private readonly combatView: CombatView;
+  private readonly combatSounds: CombatSounds;
+  private readonly impactEffects: ImpactEffects;
+  private readonly sounds: SoundPlayer<CombatSound>;
   private readonly screen: Screen;
   private readonly roomView: RoomView;
   private readonly checkpoints: Checkpoints;
@@ -74,13 +82,16 @@ export class Game {
     this.cameraRig = new CameraRig(physics);
     this.roomView = new RoomView(room, materials, this.scene);
     this.combatView = new CombatView(this.combat, models, this.scene);
+    this.sounds = files.sounds;
+    this.combatSounds = new CombatSounds(this.sounds, this.combat.arsenal.rifle);
+    this.impactEffects = new ImpactEffects(files.arsenalTuning.rifle.impact);
     this.playerModel = new PlayerModel(this.combat.arsenal, models);
     this.firstPersonWeapons = new FirstPersonWeapons(this.combat.arsenal, models);
     this.screen = new Screen(canvas, this.cameraRig.camera);
     this.scene.add(this.playerModel.group, this.rope.group);
 
     this.input = new Input(canvas, files.bindings, (captured) => this.setPaused(!captured));
-    this.hud = new Hud(ui);
+    this.hud = new Hud(ui, keyName(files.bindings.reload[0]));
     this.menu = new Menu(ui, this.settings, files.bindings, {
       onPlay: () => void this.play(),
       onRestart: () => this.restart(),
@@ -91,13 +102,14 @@ export class Game {
       models.applySettings(values);
       this.roomView.applySettings(values);
       this.screen.applySettings(values);
+      this.sounds.setVolume(values.volume);
     });
     this.restart();
     this.hud.visible = false;
   }
 
   static async load(canvas: HTMLCanvasElement, ui: HTMLElement): Promise<Game> {
-    const [playerTuning, grappleTuning, arsenalTuning, targetsTuning, bindings, room, materials, physics] =
+    const [playerTuning, grappleTuning, arsenalTuning, targetsTuning, bindings, room, materials, physics, sounds] =
       await Promise.all([
         loadJson<PlayerTuning>('data/player.json'),
         loadJson<GrappleTuning>('data/grapple.json'),
@@ -107,6 +119,9 @@ export class Game {
         loadJson<RoomData>('rooms/playground.json'),
         loadJson<MaterialsData>('data/materials.json').then((data) => MaterialLibrary.load(data)),
         PhysicsWorld.create(),
+        loadJson<Record<CombatSound, SoundTuning>>('data/sounds.json').then((data) =>
+          SoundPlayer.load(COMBAT_SOUNDS, data),
+        ),
       ]);
     const models = await ModelLibrary.load([
       'player',
@@ -114,7 +129,7 @@ export class Game {
       ...Object.values(targetsTuning).map(({ model }) => model),
     ]);
     return new Game(
-      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, bindings, room, materials, models, physics },
+      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, bindings, room, materials, models, physics, sounds },
       canvas,
       ui,
     );
@@ -129,59 +144,91 @@ export class Game {
     this.menu.visible = paused;
     this.hud.visible = !paused;
     if (!paused) this.menu.markStarted();
+    // Letting go of the mouse for the menu must not fire a powered-up shot.
+    this.combat.arsenal.interrupt();
+    this.impactEffects.reset();
   }
 
   restart(): void {
     this.checkpoints.reset();
     this.health.refill();
     this.combat.reset();
+    this.impactEffects.reset();
     this.player.teleport(this.checkpoints.spawn);
     this.cameraRig.face(this.checkpoints.spawnYaw);
   }
 
   step(dt: number): void {
-    const { input, player, combat } = this;
+    const { input, player, combat, impactEffects } = this;
+    impactEffects.step(dt);
+    if (impactEffects.frozen) return;
     this.handleSwitches();
     player.step(dt, this.readIntent());
 
     const wielder = { body: player.collisionBody, eyes: player.eyes, aim: this.cameraRig.aimRay() };
-    const attacking = input.isHeld('attack') || input.wasPressed('attack');
-    combat.step(dt, attacking, wielder, player.position);
+    const buttons = {
+      attack: input.isHeld('attack') || input.wasPressed('attack'),
+      secondary: input.isHeld('secondary') || input.wasPressed('secondary'),
+      reload: input.wasPressed('reload'),
+    };
+    combat.step(dt, buttons, wielder, player.position);
 
     const respawnAt = this.checkpoints.update(player.position);
     if (respawnAt) this.fallIntoPit(respawnAt);
     input.endStep();
   }
 
-  draw(blend: number, frameSeconds: number): void {
-    const { player, cameraRig, settings, combat, firstPersonWeapons } = this;
-    const seconds = this.loop.paused ? 0 : frameSeconds;
+  draw(loopBlend: number, frameSeconds: number): void {
+    const { player, cameraRig, settings, combat, firstPersonWeapons, impactEffects } = this;
+    const { paused } = this.loop;
+    const events = combat.events.take();
+    impactEffects.handle(events);
+    if (!paused) impactEffects.update(frameSeconds);
+    // While frozen, stay on the latest step instead of sliding between two steps.
+    const blend = impactEffects.frozen ? 1 : loopBlend;
+    const seconds = paused || impactEffects.frozen ? 0 : frameSeconds;
+
+    const { rifle } = combat.arsenal;
+    const scope = { raised: rifle.scoped, zoom: rifle.tuning.scopeZoom };
     const look = this.input.takeLook();
     cameraRig.look(look.x, look.y, settings.values);
-    cameraRig.follow(player.drawEyes(blend), settings.values, player.collisionBody);
+    cameraRig.follow(player.drawEyes(blend), settings.values, player.collisionBody, scope);
+    if (settings.values.impactFrames && !paused) cameraRig.shake(impactEffects.shake);
 
     this.roomView.animate(seconds);
-    firstPersonWeapons.update();
+    firstPersonWeapons.update(seconds);
     this.drawPlayer(blend, seconds);
 
     const { camera, modelVisible } = cameraRig;
-    const muzzle = () =>
-      modelVisible ? this.playerModel.muzzle : firstPersonWeapons.muzzle(camera);
-    if (this.combatView.update(blend, seconds, camera.quaternion, muzzle)) this.hud.showHit();
+    const impactFrame = settings.values.impactFrames ? impactEffects.frame : 'none';
+    this.combatView.update({
+      events,
+      blend,
+      seconds,
+      cameraRotation: camera.quaternion,
+      impactFrame: impactFrame !== 'none',
+      muzzle: () => (modelVisible ? this.playerModel.muzzle : firstPersonWeapons.muzzle(camera)),
+    });
+    this.combatSounds.update(events, camera.position, !paused);
 
-    const weapon = combat.arsenal.current;
+    const scoped = scope.raised >= 1;
+    if (events.some((event) => event.type === 'impact' && event.hurt)) this.hud.showHit();
     this.hud.update({
       hook: this.hookState(),
       metresPerSecond: player.speed,
       health: this.health.current,
       maxHealth: this.health.max,
-      weaponName: weapon.tuning.name,
-      weaponReadiness: weapon.readiness,
+      weaponName: combat.arsenal.current.tuning.name,
+      weapon: combat.arsenal.current.status,
+      scoped,
     });
-    this.screen.draw(this.scene, settings.values.view === 'first' ? firstPersonWeapons : undefined);
+    const weaponInView = settings.values.view === 'first' && !scoped;
+    this.screen.draw(this.scene, weaponInView ? firstPersonWeapons : undefined);
+    this.screen.showImpactFrame(impactFrame);
   }
 
   private async play(): Promise<void> {
+    this.sounds.wake();
     if (await this.input.capture()) return;
     this.menu.showNotice(
       'The browser did not hand over the mouse. Wait a second and click again. ' +

@@ -15,7 +15,7 @@ interface Spark {
   secondsLeft: number;
 }
 
-const MAX_SPARKS = 200;
+const MAX_SPARKS = 300;
 const LIFETIME = 0.45;
 const SIZE = 0.09;
 const GRAVITY = 14;

@@ -3,6 +3,8 @@ import type { Bolt, LaserBolts } from './LaserBolts';
 
 const LENGTH = 2.2;
 const THICKNESS = 0.07;
+/** How much thicker a bolt at full power is. */
+const POWER_THICKNESS = 2.5;
 /** Bolts start at the muzzle and join their real path over this distance. */
 const JOIN_DISTANCE = 12;
 const FORWARD = new Vector3(0, 0, 1);
@@ -41,8 +43,10 @@ export class BoltsView {
   }
 
   private add(bolt: Bolt, muzzle: Vector3): DrawnBolt {
-    const material = new MeshBasicMaterial({ color: bolt.data.color, fog: false });
+    const material = new MeshBasicMaterial({ color: bolt.data.strike.color, fog: false });
     const mesh = new Mesh(this.geometry, material);
+    const thickness = 1 + POWER_THICKNESS * (bolt.data.strike.shotStrength ?? 0);
+    mesh.scale.set(thickness, thickness, 1);
     const drawn = { mesh, fromMuzzle: muzzle.sub(bolt.data.origin) };
     this.group.add(mesh);
     this.drawn.set(bolt, drawn);

@@ -1,0 +1,234 @@
+// Creates the placeholder sounds in assets/sounds.
+// Existing files are kept, so your own recordings are never overwritten.
+// Run with: node tools/make-sounds.mjs
+// To make one again: node tools/make-sounds.mjs --replace rifle-shot
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RATE = 44100;
+const outputDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'sounds');
+
+// Building blocks. Each one returns a function that gives the next sample.
+
+/** Repeatable random numbers from -1 to 1. */
+function randomSource(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 2 ** 31 - 1;
+  };
+}
+
+/** Rushing noise. `cutoff(t)` in Hz: low is dull like steam in a pipe, high is sharp. */
+function hiss(seed, cutoff) {
+  const random = randomSource(seed);
+  let low = 0;
+  let lower = 0;
+  return (t) => {
+    const share = 1 - Math.exp((-2 * Math.PI * cutoff(t)) / RATE);
+    low += (random() - low) * share;
+    lower += (low - lower) * share;
+    return lower * 2.5;
+  };
+}
+
+/** A tone. `pitch(t)` in Hz. */
+function tone(pitch, shape = Math.sin) {
+  let phase = 0;
+  return (t) => {
+    phase += (2 * Math.PI * pitch(t)) / RATE;
+    return shape(phase);
+  };
+}
+
+const buzz = (phase) => Math.tanh(Math.sin(phase) * 3);
+const slide = (from, to, seconds) => (t) => from * (to / from) ** Math.min(1, t / seconds);
+const steady = (value) => () => value;
+/** Loud at once, then fades. Smaller `seconds` is shorter. */
+const fade = (t, seconds, start = 0) => (t < start ? 0 : Math.exp(-(t - start) / seconds));
+/** Swells and dies away, like something passing by. */
+const swell = (t, seconds) => Math.sin(Math.PI * Math.min(1, t / seconds)) ** 2;
+
+/** Metal struck: a few tones that do not fit together, which is what makes it metal. */
+function clang(pitch, seconds) {
+  const parts = [1, 2.76, 5.4, 8.93].map((ratio) => tone(steady(pitch * ratio)));
+  return (t, start = 0) =>
+    parts.reduce((sum, part, i) => sum + (part(t) * fade(t, seconds / (i + 1), start)) / (i + 1.5), 0);
+}
+
+// The sounds. `make` prepares the building blocks and returns the final mix.
+
+const sounds = {
+  'sword-swing': {
+    seconds: 0.3,
+    make: () => {
+      const air = hiss(1, (t) => 500 + 2600 * swell(t, 0.26));
+      const hum = tone((t) => 150 + 130 * swell(t, 0.26), buzz);
+      return (t) => (air(t) * 0.9 + hum(t) * 0.22) * swell(t, 0.28);
+    },
+  },
+  'sword-spin': {
+    seconds: 0.7,
+    make: () => {
+      const wave = (t) => 0.45 + 0.55 * Math.sin((t / 0.6) * Math.PI * 4 - 1) ** 2;
+      const air = hiss(2, (t) => 500 + 2800 * wave(t));
+      const hum = tone((t) => 130 + 120 * wave(t), buzz);
+      return (t) => (air(t) * 0.9 + hum(t) * 0.25) * wave(t) * swell(t, 0.68);
+    },
+  },
+  'sword-hit': {
+    seconds: 0.35,
+    make: () => {
+      const sizzle = hiss(3, slide(7000, 1500, 0.25));
+      const metal = clang(620, 0.09);
+      return (t) => sizzle(t) * fade(t, 0.06) + metal(t) * 0.5;
+    },
+  },
+  'rifle-shot': {
+    seconds: 0.5,
+    make: () => {
+      const zap = tone(slide(1900, 170, 0.16), buzz);
+      const steam = hiss(4, slide(6000, 900, 0.4));
+      return (t) => zap(t) * 0.55 * fade(t, 0.06) + steam(t) * 0.7 * fade(t, 0.12);
+    },
+  },
+  'rifle-power-shot': {
+    seconds: 1.3,
+    make: () => {
+      const zap = tone(slide(2600, 60, 0.5), buzz);
+      const boom = tone(slide(130, 34, 0.5));
+      const steam = hiss(5, slide(8000, 400, 0.9));
+      return (t) =>
+        zap(t) * 0.45 * fade(t, 0.16) + boom(t) * 0.9 * fade(t, 0.3) + steam(t) * 0.8 * fade(t, 0.28);
+    },
+  },
+  'rifle-hit': {
+    seconds: 0.8,
+    make: () => {
+      const crack = hiss(6, slide(9000, 500, 0.3));
+      const thump = tone(slide(170, 40, 0.25));
+      const metal = clang(330, 0.22);
+      return (t) => crack(t) * fade(t, 0.07) + thump(t) * 0.9 * fade(t, 0.14) + metal(t) * 0.5;
+    },
+  },
+  'laser-on-wall': {
+    seconds: 0.3,
+    make: () => {
+      const crackle = hiss(7, slide(5000, 700, 0.2));
+      const ping = tone(slide(1400, 500, 0.15));
+      return (t) => crackle(t) * 0.8 * fade(t, 0.05) + ping(t) * 0.2 * fade(t, 0.05);
+    },
+  },
+  'target-break': {
+    seconds: 1,
+    make: () => {
+      const crash = hiss(8, slide(6000, 600, 0.6));
+      const pieces = [[410, 0], [560, 0.07], [350, 0.15], [700, 0.24], [480, 0.36]].map(
+        ([pitch, start]) => ({ metal: clang(pitch, 0.13), start }),
+      );
+      return (t) =>
+        crash(t) * 0.8 * fade(t, 0.12) +
+        pieces.reduce((sum, { metal, start }) => sum + metal(t, start) * 0.4, 0);
+    },
+  },
+  'rifle-empty': {
+    seconds: 0.12,
+    make: () => {
+      const click = hiss(9, steady(3500));
+      const metal = clang(900, 0.02);
+      return (t) => click(t) * 0.6 * fade(t, 0.008) + metal(t) * 0.4 + metal(t, 0.05) * 0.2;
+    },
+  },
+  // Loops: these repeat for as long as they are needed.
+  'rifle-reloading': {
+    seconds: 1,
+    loop: true,
+    make: () => {
+      const steam = hiss(10, steady(2600));
+      const pump = (t) => 0.55 + 0.45 * Math.sin(t * Math.PI * 2 * 7);
+      return (t) => steam(t) * pump(t) * 0.8;
+    },
+  },
+  'rifle-power-up': {
+    seconds: 1,
+    loop: true,
+    make: () => {
+      const low = tone(steady(110), buzz);
+      const high = tone(steady(221));
+      const pulse = (t) => 0.75 + 0.25 * Math.sin(t * Math.PI * 2 * 12);
+      return (t) => (low(t) * 0.35 + high(t) * 0.4) * pulse(t);
+    },
+  },
+  'rifle-reloaded': {
+    seconds: 0.45,
+    make: () => {
+      const latch = hiss(11, steady(3000));
+      const metal = clang(520, 0.06);
+      const ready = tone(slide(500, 880, 0.12));
+      return (t) =>
+        latch(t) * 0.6 * fade(t, 0.015) + metal(t) * 0.45 + ready(t) * 0.25 * fade(t, 0.1, 0.05);
+    },
+  },
+  'weapon-draw': {
+    seconds: 0.25,
+    make: () => {
+      const cloth = hiss(12, slide(900, 3000, 0.15));
+      const metal = clang(760, 0.04);
+      return (t) => cloth(t) * 0.5 * swell(t, 0.18) + metal(t, 0.11) * 0.3;
+    },
+  },
+};
+
+function render({ seconds, make, loop }) {
+  const next = make();
+  const length = Math.round(seconds * RATE);
+  // A loop fades its start into what would have come after its end, so no click is heard.
+  const overlap = loop ? Math.round(0.1 * RATE) : 0;
+  const all = Array.from({ length: length + overlap }, (_, i) => next(i / RATE));
+  const samples = all.slice(0, length);
+  for (let i = 0; i < overlap; i++) {
+    const share = i / overlap;
+    samples[i] = all[i] * share + all[length + i] * (1 - share);
+  }
+  if (!loop) {
+    const tail = Math.round(0.02 * RATE);
+    for (let i = 0; i < tail; i++) samples[length - 1 - i] *= i / tail;
+  }
+  const loudest = Math.max(...samples.map(Math.abs));
+  return samples.map((sample) => (sample / loudest) * 0.9);
+}
+
+/** Packs samples from -1 to 1 into a .wav file. */
+function encodeWav(samples) {
+  const data = Buffer.alloc(samples.length * 2);
+  samples.forEach((sample, i) => data.writeInt16LE(Math.round(sample * 32767), i * 2));
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write('WAVEfmt ', 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // uncompressed
+  header.writeUInt16LE(1, 22); // mono
+  header.writeUInt32LE(RATE, 24);
+  header.writeUInt32LE(RATE * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
+
+const replaceAt = process.argv.indexOf('--replace');
+const toReplace = replaceAt < 0 ? [] : process.argv.slice(replaceAt + 1);
+
+mkdirSync(outputDir, { recursive: true });
+for (const [name, sound] of Object.entries(sounds)) {
+  const file = join(outputDir, `${name}.wav`);
+  if (existsSync(file) && !toReplace.includes(name)) {
+    console.log(`kept    ${name}.wav`);
+  } else {
+    writeFileSync(file, encodeWav(render(sound)));
+    console.log(`created ${name}.wav`);
+  }
+}

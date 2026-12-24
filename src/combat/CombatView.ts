@@ -3,12 +3,27 @@ import type { ModelLibrary } from '../render/ModelLibrary';
 import { Sparks } from '../render/Sparks';
 import { BoltsView } from './BoltsView';
 import type { Combat } from './Combat';
+import type { CombatEvent, ImpactEvent } from './events';
+import { ImpactStar } from './ImpactStar';
 import { PracticeTargetView } from './PracticeTargetView';
+import { atStrength } from './SteamRifle';
 
-/** Draws the fight: targets, laser bolts and sparks. */
+export interface CombatPicture {
+  events: readonly CombatEvent[];
+  blend: number;
+  /** Seconds since the last picture. 0 while nothing moves. */
+  seconds: number;
+  cameraRotation: Quaternion;
+  impactFrame: boolean;
+  /** Tells where new bolts come out of the weapon. */
+  muzzle: () => Vector3;
+}
+
+/** Draws the fight: targets, laser bolts and hits. */
 export class CombatView {
   private readonly bolts = new BoltsView();
   private readonly sparks = new Sparks();
+  private readonly star = new ImpactStar();
   private readonly targets: PracticeTargetView[];
 
   constructor(
@@ -17,16 +32,29 @@ export class CombatView {
     scene: Scene,
   ) {
     this.targets = combat.targets.map((target) => new PracticeTargetView(target, library));
-    scene.add(this.bolts.group, this.sparks.mesh, ...this.targets.map(({ group }) => group));
+    scene.add(
+      this.bolts.group,
+      this.sparks.mesh,
+      this.star.mesh,
+      ...this.targets.map(({ group }) => group),
+    );
   }
 
-  /** Returns true if something was hurt since the last picture. */
-  update(blend: number, seconds: number, cameraRotation: Quaternion, muzzle: () => Vector3): boolean {
+  update({ events, blend, seconds, cameraRotation, impactFrame, muzzle }: CombatPicture): void {
     this.bolts.update(this.combat.bolts, blend, muzzle);
-    const impacts = this.combat.battlefield.takeImpacts();
-    for (const { point, color } of impacts) this.sparks.burst(point, color, 10, 5);
+    for (const event of events) if (event.type === 'impact') this.showImpact(event);
     for (const target of this.targets) target.update(seconds, cameraRotation, this.sparks);
+    this.star.update(impactFrame, cameraRotation);
     this.sparks.update(seconds);
-    return impacts.some(({ hurt }) => hurt);
+  }
+
+  private showImpact({ point, color, hurt, shotStrength }: ImpactEvent): void {
+    if (!hurt || shotStrength === undefined) {
+      this.sparks.burst(point, color, 10, 5);
+      return;
+    }
+    const count = Math.round(atStrength(this.combat.arsenal.rifle.tuning.impact.sparks, shotStrength));
+    this.sparks.burst(point, color, count, atStrength([6, 13], shotStrength));
+    this.star.place(point, color, atStrength([0.8, 2.4], shotStrength));
   }
 }

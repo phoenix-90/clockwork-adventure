@@ -28,6 +28,8 @@ const CONTROLS: Control[] = [
   { kind: 'toggle', key: 'crispTextures', label: 'Pixelated textures' },
   { kind: 'toggle', key: 'shadows', label: 'Shadows' },
   { kind: 'range', key: 'viewDistance', label: 'View distance', min: 40, max: 200, step: 10, unit: ' m' },
+  { kind: 'toggle', key: 'impactFrames', label: 'Impact flashes and shaking' },
+  { kind: 'range', key: 'volume', label: 'Sound volume', min: 0, max: 100, step: 5, unit: '%' },
 ];
 
 /** Builds the settings form and keeps it in sync with the settings. */

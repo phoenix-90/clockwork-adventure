@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import type { CharacterBody } from '../physics/PhysicsWorld';
-import type { Battlefield } from './Battlefield';
+import type { Battlefield, Strike } from './Battlefield';
 
 export interface BoltData {
   origin: Vector3;
@@ -8,8 +8,7 @@ export interface BoltData {
   direction: Vector3;
   speed: number;
   range: number;
-  damage: number;
-  color: string;
+  strike: Strike;
   attacker: CharacterBody;
 }
 
@@ -51,10 +50,10 @@ export class LaserBolts {
   }
 
   private fly(bolt: Bolt, dt: number): void {
-    const { direction, speed, range, damage, color, attacker } = bolt.data;
+    const { direction, speed, range, strike, attacker } = bolt.data;
     const start = bolt.pointAt(bolt.travelled);
     const distance = Math.min(speed * dt, range - bolt.travelled);
-    const stopped = this.battlefield.hitAlong(start, direction, distance, damage, color, attacker);
+    const stopped = this.battlefield.hitAlong(start, direction, distance, strike, attacker);
 
     bolt.previousTravelled = bolt.travelled;
     bolt.travelled += stopped ? stopped.distanceTo(start) : distance;

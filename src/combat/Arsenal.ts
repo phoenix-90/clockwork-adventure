@@ -1,13 +1,8 @@
 import type { Battlefield } from './Battlefield';
 import type { LaserBolts } from './LaserBolts';
-import {
-  LaserSword,
-  SteamRifle,
-  type RifleTuning,
-  type SwordTuning,
-  type Weapon,
-  type Wielder,
-} from './weapons';
+import { LaserSword, type SwordTuning } from './LaserSword';
+import { SteamRifle, type RifleTuning } from './SteamRifle';
+import { NO_BUTTONS, type Weapon, type WeaponButtons, type Wielder } from './Weapon';
 
 /** The format of assets/data/weapons.json. */
 export interface ArsenalTuning {
@@ -30,7 +25,7 @@ export class Arsenal {
 
   constructor(
     readonly tuning: ArsenalTuning,
-    battlefield: Battlefield,
+    private readonly battlefield: Battlefield,
     bolts: LaserBolts,
   ) {
     this.sword = new LaserSword(tuning.sword, battlefield);
@@ -43,9 +38,10 @@ export class Arsenal {
 
   select(id: WeaponId): void {
     if (id === this.currentId) return;
-    this.current.putAway();
+    this.interrupt();
     this.currentId = id;
     this.drawn = 0;
+    this.battlefield.events.emit({ type: 'weaponDrawn' });
   }
 
   selectNext(): void {
@@ -53,9 +49,14 @@ export class Arsenal {
     this.select(WEAPON_IDS[next]);
   }
 
-  update(dt: number, attacking: boolean, wielder: Wielder): void {
+  update(dt: number, buttons: WeaponButtons, wielder: Wielder): void {
     this.drawn = Math.min(1, this.drawn + dt / this.tuning.switchTime);
-    this.current.update(dt, attacking && this.drawn >= 1, wielder);
+    this.current.update(dt, this.drawn >= 1 ? buttons : NO_BUTTONS, wielder);
+  }
+
+  /** Stops the current attack, without shooting. */
+  interrupt(): void {
+    this.current.interrupt();
   }
 
   reset(): void {

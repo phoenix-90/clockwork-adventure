@@ -8,6 +8,8 @@
   "hookFire": ["KeyQ"],
   "hookReel": ["KeyE"],
   "attack": ["Mouse0"],
+  "secondary": ["Mouse2"],
+  "reload": ["KeyR"],
   "sword": ["Digit1"],
   "rifle": ["Digit2"],
   "switchWeapon": ["WheelUp", "WheelDown"],

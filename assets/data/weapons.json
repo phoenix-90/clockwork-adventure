@@ -5,21 +5,35 @@
     "name": "Laser sword",
     "model": "laser-sword",
     "color": "#8dffc4",
-    "damage": 20,
-    "swingTime": 0.32,
-    "hitMoment": 0.35,
-    "reach": 2.8,
-    "arcDegrees": 110
+    "swing": { "damage": 20, "time": 0.32, "hitMoment": 0.35, "reach": 2.8, "arcDegrees": 110 },
+    "spin": { "damage": 35, "time": 0.7, "hitMoment": 0.4, "reach": 3.2, "arcDegrees": 360 }
   },
 
   "rifle": {
     "name": "Steam rifle",
     "model": "steam-rifle",
-    "color": "#58b4ff",
-    "damage": 60,
+    "muzzle": [0, 0.06, -1.35],
+
     "reloadTime": 1.5,
+    "shotInterval": 0.35,
+    "quickShotCharge": 0.25,
+    "powerDelay": 0.5,
+    "fullPowerTime": 4,
+    "powerColors": ["#58b4ff", "#8a6bff", "#ff5fd2", "#ffd24a"],
+
+    "damage": [60, 300],
+    "knockback": [3, 11],
     "boltSpeed": 140,
     "range": 120,
-    "muzzle": [0, 0.06, -1.35]
+
+    "scopeZoom": 4,
+    "scopeTime": 0.15,
+
+    "impact": {
+      "freezeTime": [0.04, 0.14],
+      "frameTime": [0.05, 0.14],
+      "shake": [0.3, 1],
+      "sparks": [18, 70]
+    }
   }
 }

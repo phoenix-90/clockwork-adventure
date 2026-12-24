@@ -12,6 +12,9 @@ export interface TargetTuning {
   respawnTime: number;
 }
 
+/** How strongly a target that was knocked back returns to its place, and calms down. */
+const RETURN_PULL = 60;
+const RETURN_DAMPING = 9;
 /** A target never comes back on top of the player. */
 const RESPAWN_CLEARANCE = 1.6;
 
@@ -23,6 +26,8 @@ export class PracticeTarget implements Hittable {
   readonly position: Vector3;
   secondsSinceHit = Infinity;
 
+  private readonly knockedBy = new Vector3();
+  private readonly knockSpeed = new Vector3();
   private age = 0;
   private brokenFor = 0;
 
@@ -41,9 +46,10 @@ export class PracticeTarget implements Hittable {
     return !this.health.empty;
   }
 
-  takeDamage(amount: number): void {
+  takeHit(damage: number, push: Vector3): void {
     if (!this.alive) return;
-    this.health.damage(amount);
+    this.health.damage(damage);
+    this.knockSpeed.add(push).setY(0);
     this.secondsSinceHit = 0;
     if (!this.alive) this.hitBox.setSolid(false);
   }
@@ -57,23 +63,32 @@ export class PracticeTarget implements Hittable {
       return;
     }
     this.age += dt;
-    this.followPath();
+    this.springBack(dt);
+    this.position.copy(this.placeOnPath()).add(this.knockedBy);
+    this.moveHitBox();
   }
 
   restore(): void {
     this.health.refill();
     this.brokenFor = 0;
     this.secondsSinceHit = Infinity;
+    this.knockedBy.set(0, 0, 0);
+    this.knockSpeed.set(0, 0, 0);
     this.hitBox.setSolid(true);
   }
 
   /** Goes back and forth, slowing down at both ends. */
-  private followPath(): void {
+  private placeOnPath(): Vector3 {
     const { at, moveTo, moveTime } = this.placement;
-    if (!moveTo || !moveTime) return;
+    if (!moveTo || !moveTime) return toVector(at);
     const share = (1 - Math.cos((this.age / moveTime) * Math.PI)) / 2;
-    this.position.lerpVectors(toVector(at), toVector(moveTo), share);
-    this.moveHitBox();
+    return toVector(at).lerp(toVector(moveTo), share);
+  }
+
+  private springBack(dt: number): void {
+    this.knockSpeed.addScaledVector(this.knockedBy, -RETURN_PULL * dt);
+    this.knockSpeed.multiplyScalar(Math.exp(-RETURN_DAMPING * dt));
+    this.knockedBy.addScaledVector(this.knockSpeed, dt);
   }
 
   private moveHitBox(): void {

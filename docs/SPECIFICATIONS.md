@@ -90,3 +90,23 @@ Where this differs from the text above, this newer version counts.
 - The hook has a position and momentum. It takes time to shoot out and to reel
   back, so there is some time between grapples.
 - There is also a small, configurable cooldown between shots.
+
+## Feedback on the weapons (2026-12-24)
+
+Where this differs from the text above, this newer version counts.
+
+### Rifle
+- A scope to look through with the right mouse button.
+- It does not recharge on its own. Press R to reload the charge.
+- Holding the left mouse button for longer than half a second powers up the laser. It
+  reaches full charge after four seconds.
+- With only half a charge left, a shot can only use that half and no more.
+- The power-up of the gun is shown in different colours.
+- Stronger hit effects, with impact frames. Only for the rifle.
+
+### Sword
+- Fine as it is.
+
+### Both
+- Sound effects.
+- A second attack.

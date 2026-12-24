@@ -1,8 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ArsenalTuning } from '../src/combat/Arsenal';
 import { Combat, type TargetsTuning } from '../src/combat/Combat';
+import { COMBAT_SOUNDS } from '../src/combat/CombatSounds';
+import type { CombatEvent } from '../src/combat/events';
+import { ImpactEffects } from '../src/combat/ImpactEffects';
+import { NO_BUTTONS, type WeaponButtons } from '../src/combat/Weapon';
 import { STEP_SECONDS } from '../src/core/GameLoop';
 import { PhysicsWorld, type CharacterBody } from '../src/physics/PhysicsWorld';
 import type { RoomData, TargetPlacement } from '../src/world/roomData';
@@ -11,6 +15,8 @@ const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`,
 const tuning = readAsset<ArsenalTuning>('data/weapons.json');
 const targets = readAsset<TargetsTuning>('data/targets.json');
 const EYE_HEIGHT = 1.62;
+const ATTACK = { attack: true };
+const NOTHING = {};
 
 let physics: PhysicsWorld;
 let body: CharacterBody;
@@ -29,12 +35,13 @@ beforeEach(async () => {
   body = physics.addCharacter({ height: 1.8, radius: 0.35, stepHeight: 0.4, maxSlopeDegrees: 50 });
 });
 
-/** Fights for some seconds, aiming at a point. */
-function fight(seconds: number, attacking: boolean, target: Vector3): void {
+/** Fights for some seconds while holding the given buttons, aiming at a point. */
+function fight(seconds: number, held: Partial<WeaponButtons>, target: Vector3): void {
   const eyes = new Vector3(0, EYE_HEIGHT, 0);
   const aim = { origin: eyes.clone(), direction: target.clone().sub(eyes).normalize() };
+  const buttons = { ...NO_BUTTONS, ...held };
   for (let i = 0; i < Math.round(seconds / STEP_SECONDS); i++) {
-    combat.step(STEP_SECONDS, attacking, { body, eyes: eyes.clone(), aim }, body.position);
+    combat.step(STEP_SECONDS, buttons, { body, eyes: eyes.clone(), aim }, body.position);
   }
 }
 
@@ -43,77 +50,154 @@ const damageTo = (index: number) =>
 
 describe('laser sword', () => {
   const ahead = new Vector3(0, 1.2, -2);
+  const { swing, spin } = tuning.sword;
 
   it('hits every target in front with one swing, once', () => {
     setUp(dummyAt(-1.2, -1.8), dummyAt(0, -2), dummyAt(1.2, -1.8), dummyAt(0, 2));
-    fight(STEP_SECONDS, true, ahead);
-    fight(tuning.sword.swingTime, false, ahead);
-    expect([0, 1, 2].map(damageTo)).toEqual([20, 20, 20]);
+    fight(STEP_SECONDS, ATTACK, ahead);
+    fight(swing.time, NOTHING, ahead);
+    expect([0, 1, 2].map(damageTo)).toEqual([swing.damage, swing.damage, swing.damage]);
     expect(damageTo(3)).toBe(0);
+  });
+
+  it('spins to hit targets on all sides, once', () => {
+    setUp(dummyAt(0, -2), dummyAt(2, 0), dummyAt(-2, 0), dummyAt(0, 2));
+    fight(STEP_SECONDS, { secondary: true }, ahead);
+    fight(spin.time, NOTHING, ahead);
+    expect([0, 1, 2, 3].map(damageTo)).toEqual(Array(4).fill(spin.damage));
   });
 
   it('does not reach far targets', () => {
     setUp(dummyAt(0, -4));
-    fight(1, true, ahead);
+    fight(1, ATTACK, ahead);
     expect(damageTo(0)).toBe(0);
   });
 
   it('does not hit through walls', () => {
     physics.addBox(new Vector3(0, 2, -1), new Vector3(4, 4, 0.2), new Quaternion());
     setUp(dummyAt(0, -2));
-    fight(1, true, ahead);
+    fight(1, ATTACK, ahead);
+    fight(1, { secondary: true }, ahead);
     expect(damageTo(0)).toBe(0);
   });
 
   it('is faster but weaker per hit than the rifle', () => {
-    expect(tuning.sword.damage).toBeLessThan(tuning.rifle.damage);
-    expect(tuning.sword.swingTime).toBeLessThan(tuning.rifle.reloadTime);
+    expect(swing.damage).toBeLessThan(tuning.rifle.damage[0]);
+    expect(swing.time).toBeLessThan(tuning.rifle.shotInterval);
   });
 });
 
 describe('steam rifle', () => {
   const target = new Vector3(0, 1.2, -30);
-  beforeEach(() => setUp(dummyAt(0, -30)));
+  const { damage, quickShotCharge, powerDelay, fullPowerTime, reloadTime } = tuning.rifle;
+  const [quickDamage, fullDamage] = damage;
+  let dealt: number[];
 
-  /** Takes the rifle and waits until it is up. */
-  function drawRifle(): void {
+  beforeEach(() => {
+    setUp(dummyAt(0, -30));
+    dealt = [];
+    vi.spyOn(combat.targets[0], 'takeHit').mockImplementation((amount) => {
+      dealt.push(amount);
+    });
     combat.arsenal.select('rifle');
-    fight(tuning.switchTime + 0.05, false, target);
+    fight(tuning.switchTime + 0.05, NOTHING, target);
+  });
+
+  /** Holds the trigger for some seconds, lets go, and waits for the bolt to arrive. */
+  function shoot(held = 0.05): void {
+    fight(held, ATTACK, target);
+    fight(0.4, NOTHING, target);
   }
 
   it('shoots bolts that take time to arrive', () => {
-    drawRifle();
-    fight(0.1, true, target);
+    fight(0.05, ATTACK, target);
+    fight(0.05, NOTHING, target);
     expect(combat.bolts.flying).toHaveLength(1);
-    expect(damageTo(0)).toBe(0);
-    fight(0.3, false, target);
-    expect(damageTo(0)).toBe(tuning.rifle.damage);
+    expect(dealt).toEqual([]);
+    fight(0.3, NOTHING, target);
+    expect(dealt).toEqual([quickDamage]);
     expect(combat.bolts.flying).toHaveLength(0);
   });
 
-  it('has to reload after every shot', () => {
-    drawRifle();
-    fight(tuning.rifle.reloadTime - 0.1, true, target);
-    expect(damageTo(0)).toBe(60);
-    fight(0.5, true, target);
-    expect(combat.targets[0].alive).toBe(false);
+  it('shoots only when the trigger is released', () => {
+    fight(3, ATTACK, target);
+    expect(dealt).toEqual([]);
   });
 
-  it('only reloads while in hand', () => {
-    drawRifle();
-    fight(0.05, true, target);
-    const { readiness } = combat.arsenal.rifle;
-    combat.arsenal.select('sword');
-    fight(3, false, target);
-    expect(combat.arsenal.rifle.readiness).toBe(readiness);
+  it('stays a quick shot when held for less than half a second', () => {
+    expect(powerDelay).toBe(0.5);
+    shoot(powerDelay - 0.05);
+    expect(dealt).toEqual([quickDamage]);
+    expect(combat.arsenal.rifle.charge).toBeCloseTo(1 - quickShotCharge);
+  });
+
+  it('gets stronger the longer it is held, up to full power after four seconds', () => {
+    expect(fullPowerTime).toBe(4);
+    shoot(2);
+    combat.arsenal.reset();
+    shoot(fullPowerTime + 0.1);
+    expect(combat.arsenal.rifle.charge).toBe(0);
+    combat.arsenal.reset();
+    shoot(fullPowerTime + 3);
+    expect(dealt[0]).toBeGreaterThan(quickDamage);
+    expect(dealt[0]).toBeLessThan(fullDamage);
+    expect(dealt.slice(1)).toEqual([fullDamage, fullDamage]);
+  });
+
+  it('can only use the charge that is left', () => {
+    shoot();
+    shoot();
+    expect(combat.arsenal.rifle.charge).toBeCloseTo(0.5);
+    fight(fullPowerTime + 1, ATTACK, target);
+    expect(combat.arsenal.rifle.power).toBeCloseTo(0.5);
+    fight(0.4, NOTHING, target);
+    // Half a charge lies one third of the way from a quick shot (0.25) to full power.
+    expect(dealt[2]).toBe(Math.round(quickDamage + (fullDamage - quickDamage) / 3));
+    expect(combat.arsenal.rifle.charge).toBe(0);
+  });
+
+  it('does not recharge by itself, and does not shoot when empty', () => {
+    shoot(fullPowerTime + 0.1);
+    fight(10, NOTHING, target);
+    expect(combat.arsenal.rifle.charge).toBe(0);
+    expect(combat.arsenal.rifle.status.hint).toBe('empty');
+    shoot(2);
+    expect(dealt).toHaveLength(1);
+  });
+
+  it('reloads after pressing R', () => {
+    shoot(fullPowerTime + 0.1);
+    fight(STEP_SECONDS, { reload: true }, target);
+    fight(reloadTime / 2, NOTHING, target);
+    expect(combat.arsenal.rifle.charge).toBeCloseTo(0.5, 1);
+    fight(reloadTime / 2 + 0.05, NOTHING, target);
+    expect(combat.arsenal.rifle.charge).toBe(1);
+    expect(combat.arsenal.rifle.reloading).toBe(false);
+  });
+
+  it('changes colour with its power', () => {
+    const { rifle } = combat.arsenal;
+    expect(rifle.color).toBe(tuning.rifle.powerColors[0]);
+    fight(fullPowerTime + 0.1, ATTACK, target);
+    expect(rifle.color).toBe(tuning.rifle.powerColors.at(-1));
+  });
+
+  it('does not shoot when put away or paused while powering up', () => {
+    fight(2, ATTACK, target);
+    combat.arsenal.interrupt();
+    fight(0.5, NOTHING, target);
+    expect(dealt).toEqual([]);
+    expect(combat.arsenal.rifle.charge).toBe(1);
   });
 
   it('is stopped by walls', () => {
     physics.addBox(new Vector3(0, 2, -10), new Vector3(4, 4, 0.2), new Quaternion());
-    drawRifle();
-    fight(1, true, target);
-    expect(damageTo(0)).toBe(0);
-    expect(combat.battlefield.takeImpacts()[0].point.z).toBeCloseTo(-9.9, 1);
+    combat.events.take();
+    shoot();
+    expect(dealt).toEqual([]);
+    const impact = combat.events.take().find((event) => event.type === 'impact');
+    expect(impact).toMatchObject({ hurt: false });
+    expect(impact?.point.z).toBeCloseTo(-9.9, 1);
   });
 });
 
@@ -122,24 +206,68 @@ describe('practice targets', () => {
 
   it('break and come back, but not on top of the player', () => {
     setUp(dummyAt(0, -2));
-    fight(5 * tuning.sword.swingTime + 0.2, true, ahead);
+    fight(5 * tuning.sword.swing.time + 0.2, ATTACK, ahead);
     expect(combat.targets[0].alive).toBe(false);
     body.teleport(new Vector3(0, 0, -2));
-    fight(targets.dummy.respawnTime + 0.5, false, ahead);
+    fight(targets.dummy.respawnTime + 0.5, NOTHING, ahead);
     expect(combat.targets[0].alive).toBe(false);
     body.teleport(new Vector3(0, 0, 0));
-    fight(0.1, false, ahead);
+    fight(0.1, NOTHING, ahead);
     expect(combat.targets[0].health.share).toBe(1);
+  });
+
+  it('are knocked back by the rifle and return to their place', () => {
+    const chest = new Vector3(0, 1.2, -5);
+    setUp(dummyAt(0, -5));
+    combat.arsenal.select('rifle');
+    fight(0.3, NOTHING, chest);
+    fight(0.05, ATTACK, chest);
+    fight(0.2, NOTHING, chest);
+    expect(combat.targets[0].position.z).toBeLessThan(-5.1);
+    fight(2, NOTHING, chest);
+    expect(combat.targets[0].position.z).toBeCloseTo(-5, 2);
   });
 
   it('can be hit where they are while moving', () => {
     setUp({ kind: 'disc', at: [-10, 1, -20], moveTo: [10, 1, -20], moveTime: 2 });
     combat.arsenal.select('rifle');
-    fight(2, false, ahead);
+    fight(2, NOTHING, ahead);
     const disc = combat.targets[0].hitBox.center.clone();
     expect(disc.x).toBeCloseTo(10, 1);
-    fight(0.3, true, disc);
-    expect(damageTo(0)).toBe(tuning.rifle.damage);
+    fight(0.05, ATTACK, disc);
+    fight(0.3, NOTHING, disc);
+    expect(damageTo(0)).toBe(tuning.rifle.damage[0]);
+  });
+});
+
+describe('impact effects', () => {
+  const hit = (shotStrength?: number): CombatEvent => ({
+    type: 'impact',
+    point: new Vector3(),
+    color: '#ffffff',
+    hurt: true,
+    shotStrength,
+  });
+
+  it('freeze the game for a moment, only for rifle hits', () => {
+    const effects = new ImpactEffects(tuning.rifle.impact);
+    effects.handle([hit()]);
+    expect([effects.frozen, effects.frame]).toEqual([false, 'none']);
+    effects.handle([hit(1)]);
+    expect([effects.frozen, effects.frame]).toEqual([true, 'light']);
+    effects.step(0.2);
+    effects.update(0.2);
+    expect([effects.frozen, effects.frame]).toEqual([false, 'none']);
+  });
+});
+
+describe('sound files', () => {
+  it('exist for every sound', () => {
+    const sounds = readAsset<Record<string, { file: string }>>('data/sounds.json');
+    for (const id of COMBAT_SOUNDS) {
+      const file = readFileSync(`assets/sounds/${sounds[id].file}`);
+      expect(file.length).toBeGreaterThan(1000);
+    }
   });
 });
 
