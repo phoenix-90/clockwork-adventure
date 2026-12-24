@@ -94,7 +94,7 @@ assets/       everything meant to be edited without touching code
   backs off, circles, and comes again, often along a wall. It leaps when you are 3.5 to 11
   metres away, bites when you are near, and blows steam when you stay near for too long.
 - **It aims a leap before it jumps** and cannot steer in the air, so stepping aside works.
-- **Rifle shots knock a spider off a wall** when powered up for about a second or longer.
+- **Rifle shots knock a spider off a wall** when powered up for about 1.4 seconds or more.
   It lies on its back for 2.5 seconds. Above a pit, the fall destroys it. On the floor it
   stands too firmly.
 - **Spiders wait in ambush** on the surface closest to their place in the room file, so put
