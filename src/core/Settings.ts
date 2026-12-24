@@ -1,0 +1,84 @@
+export type ShapeDetail = 'low' | 'medium' | 'high';
+
+export interface SettingsData {
+  view: 'first' | 'third';
+  cameraDistance: number;
+  fieldOfView: number;
+  mouseSensitivity: number;
+  invertY: boolean;
+  /** Height of the 3D picture in pixels. 0 means full screen resolution. */
+  resolution: number;
+  shapeDetail: ShapeDetail;
+  crispTextures: boolean;
+  shadows: boolean;
+  viewDistance: number;
+}
+
+export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
+  view: 'first',
+  cameraDistance: 4,
+  fieldOfView: 80,
+  mouseSensitivity: 1,
+  invertY: false,
+  resolution: 360,
+  shapeDetail: 'low',
+  crispTextures: true,
+  shadows: true,
+  viewDistance: 120,
+};
+
+type Listener = (settings: Readonly<SettingsData>) => void;
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+
+const STORAGE_KEY = 'settings';
+
+/** Player preferences. They are remembered between visits. */
+export class Settings {
+  private data: SettingsData;
+  private readonly listeners: Listener[] = [];
+
+  constructor(private readonly store: Store) {
+    this.data = { ...DEFAULT_SETTINGS, ...readSaved(store) };
+  }
+
+  get values(): Readonly<SettingsData> {
+    return this.data;
+  }
+
+  set<K extends keyof SettingsData>(key: K, value: SettingsData[K]): void {
+    this.replace({ ...this.data, [key]: value });
+  }
+
+  reset(): void {
+    this.replace({ ...DEFAULT_SETTINGS });
+  }
+
+  /** Calls the listener now and after every change. */
+  watch(listener: Listener): void {
+    this.listeners.push(listener);
+    listener(this.data);
+  }
+
+  private replace(data: SettingsData): void {
+    this.data = data;
+    try {
+      this.store.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Storage can be full or blocked. The setting still applies for this visit.
+    }
+    for (const listener of this.listeners) listener(data);
+  }
+}
+
+/** Keeps only saved values that still exist and have the right type. */
+function readSaved(store: Store): Partial<SettingsData> {
+  try {
+    const saved = JSON.parse(store.getItem(STORAGE_KEY) ?? '{}') as Record<string, unknown>;
+    const valid = Object.entries(DEFAULT_SETTINGS)
+      .filter(([key, fallback]) => typeof saved[key] === typeof fallback)
+      .map(([key]) => [key, saved[key]]);
+    return Object.fromEntries(valid) as Partial<SettingsData>;
+  } catch {
+    return {};
+  }
+}

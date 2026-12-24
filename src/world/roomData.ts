@@ -1,0 +1,79 @@
+import { Euler, MathUtils, Quaternion, Vector3 } from 'three';
+
+/** Three numbers: x (right), y (up), z (towards the start of the room), in metres. */
+export type Triple = [number, number, number];
+
+/** `at` is the middle of the underside. `turn` rotates around the centre, in degrees. */
+interface Placed {
+  note?: string;
+  at: Triple;
+  turn?: Triple;
+  material: string;
+}
+
+export interface BoxData extends Placed {
+  size: Triple;
+}
+
+export interface CylinderData extends Placed {
+  radius: number;
+  height: number;
+}
+
+/** Decoration without collision. `at` is the centre. */
+export interface CogData extends Placed {
+  radius: number;
+  teeth: number;
+  thickness: number;
+  /** Degrees per second. */
+  spin: number;
+}
+
+export interface LampData {
+  at: Triple;
+  color: string;
+  brightness: number;
+  range: number;
+}
+
+export interface SignData {
+  at: Triple;
+  /** Rotation around the vertical axis, in degrees. */
+  turn: number;
+  text: string;
+}
+
+export interface CheckpointData {
+  at: Triple;
+  radius: number;
+}
+
+/** The format of the files in assets/rooms. */
+export interface RoomData {
+  name: string;
+  spawn: { at: Triple; facing: number };
+  /** Falling below this height sends you back to the last checkpoint. */
+  killHeight: number;
+  checkpoints: CheckpointData[];
+  sky: { color: string; light: string; ground: string; brightness: number };
+  sun: { from: Triple; color: string; brightness: number };
+  boxes: BoxData[];
+  cylinders: CylinderData[];
+  cogs: CogData[];
+  lamps: LampData[];
+  signs: SignData[];
+}
+
+export function toVector(triple: Triple): Vector3 {
+  return new Vector3(...triple);
+}
+
+export function toRotation(turn: Triple = [0, 0, 0]): Quaternion {
+  const [x, y, z] = turn.map(MathUtils.degToRad);
+  return new Quaternion().setFromEuler(new Euler(x, y, z));
+}
+
+/** Centre of a shape whose underside is at `at` before it is turned. */
+export function centreOf(at: Triple, height: number): Vector3 {
+  return new Vector3(at[0], at[1] + height / 2, at[2]);
+}

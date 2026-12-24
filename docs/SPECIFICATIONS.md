@@ -1,0 +1,74 @@
+# Specifications (from the human)
+
+This file holds only what the game's owner asked for. Choices made by Claude to
+fulfil these requests belong in [DESIGN.md](DESIGN.md), not here.
+
+## Original request (2026-12-24)
+
+### Platform and view
+- 3D, first and/or third person perspective, configurable.
+- Runs in the browser and on desktop.
+
+### Structure of the game
+- Rogue-lite: randomly generated levels with obstacles.
+- Death ends the round, but some of the upgrades are permanent and stay.
+- Multiple levels, with a boss at the end of each.
+- A boss only has to be beaten once, but can be beaten again if wanted.
+- Each round always starts at the first level, but there is an easy path to the
+  second level if the first one has been beaten.
+- Fighting + parkour + upgrades + simple puzzles (keys for doors, buttons that
+  need to be pressed).
+- Mostly a fighting game with a lot of enemies, but there should be time with no
+  enemies as well.
+- The terrain should have lots of obstacles to move through.
+
+### Style
+- Steampunk, low-poly and low resolution, but adjustable so people can change it
+  as they want.
+
+### Enemies
+- **Spider:** tanky amount of HP. Made of cogs and brass, moves with steam, can
+  climb walls to get to you, and tries to bite you to deal damage.
+- **Drone:** small amount of HP, but not a one-shot kill. Flies and shoots red
+  lasers at you. Keeps its distance but does not go too far away.
+
+### Starting weapons
+- **Laser sword:** made of lasers, with a handle that produces them. Less damage,
+  but fast.
+- **Steampunk rifle:** shoots blue lasers. More damage, and has to reload after
+  every shot.
+
+### Movement
+- Some of the movement: walking, sprinting, jumping, and a grappling hook to
+  traverse the obstacles.
+
+### HUD
+- Shows health, current weapon and crosshair.
+
+### How we work
+- Assets should be easily editable.
+- Code cleanliness and good architecture matter, because we build on the game
+  iteratively.
+- Start simple, so progress can be checked in stages with feedback.
+- Keep human-provided specifications in a file, separate from design decisions
+  made as a consequence.
+- Ask clarifying questions before starting.
+
+## Answers to clarifying questions (2026-12-24)
+
+- **Engine:** Three.js + TypeScript.
+- **Assets:** models as `.glb` edited in Blockbench, textures as PNG, stats in
+  JSON files.
+- **Levels:** handmade rooms, shuffled into a random order.
+- **Upgrades:**
+  - Cogs are kept only for the current round, but you can buy or craft permanent
+    upgrades while you have them.
+  - Bosses give permanent upgrades as well.
+  - Kills give XP and level-ups (not permanent).
+  - Level-ups give upgrades (also not permanent).
+- **Grappling hook:** both styles. Hold one button to reel in, or just hang on to
+  swing.
+- **Hook points:** almost any surface within range.
+- **First stage:** a movement playground. One test room with walking, sprinting,
+  jumping, the grapple, both camera views and the adjustable low-res look. No
+  enemies yet.

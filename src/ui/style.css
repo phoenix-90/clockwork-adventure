@@ -1,0 +1,223 @@
+:root {
+  --ink: #f4e3c3;
+  --muted: #bfa57d;
+  --panel: #241812;
+  --line: #6b4a2a;
+  --brass: #d9a441;
+  --steam: #7fe0ff;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #1a110c;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* HUD */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  translate: -50% -50%;
+  border: 2px solid #ffffff90;
+  border-radius: 50%;
+}
+
+.crosshair::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  translate: -50% -50%;
+  background: #fff;
+}
+
+.crosshair[data-hook='ready'] {
+  border-color: var(--brass);
+}
+
+.crosshair[data-hook='attached'] {
+  border-color: var(--steam);
+  scale: 0.75;
+}
+
+.speed {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  font-size: 20px;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* Menu */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+  background: #140c08b0;
+}
+
+.panel {
+  width: min(860px, 100%);
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 2px solid var(--brass);
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 28px;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--brass);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.notice {
+  margin: 0 0 18px;
+  color: var(--steam);
+}
+
+.notice:empty {
+  display: none;
+}
+
+button,
+select {
+  padding: 8px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: #3a281b;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+button:hover,
+select:hover {
+  border-color: var(--brass);
+}
+
+button.primary {
+  padding-inline: 32px;
+  color: #1a110c;
+  background: var(--brass);
+  border-color: var(--brass);
+}
+
+:focus-visible {
+  outline: 2px solid var(--steam);
+  outline-offset: 2px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px 36px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 16px;
+  margin: 0;
+}
+
+.controls dt {
+  color: var(--brass);
+}
+
+.controls dd {
+  margin: 0;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.setting select {
+  padding: 4px 8px;
+}
+
+.setting input {
+  accent-color: var(--brass);
+}
+
+.setting input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.range input {
+  width: 110px;
+}
+
+.range output {
+  width: 48px;
+  text-align: right;
+  color: var(--muted);
+}
+
+/* Shown when a file in assets/ has a problem */
+
+.problem {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  font-size: 18px;
+  background: #1a110c;
+}

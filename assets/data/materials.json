@@ -1,0 +1,8 @@
+{
+  "brass": { "texture": "textures/brass.png", "tileSize": 2 },
+  "iron": { "texture": "textures/iron.png", "tileSize": 2 },
+  "copper": { "texture": "textures/copper.png", "tileSize": 2 },
+  "brick": { "texture": "textures/brick.png", "tileSize": 2.5 },
+  "planks": { "texture": "textures/planks.png", "tileSize": 2 },
+  "molten": { "texture": "textures/molten.png", "tileSize": 6, "glow": 1 }
+}

@@ -1,0 +1,96 @@
+{
+  "name": "Movement playground",
+  "spawn": { "at": [0, 0, 27], "facing": 0 },
+  "killHeight": -6.4,
+  "checkpoints": [
+    { "at": [0, 0, 27], "radius": 6 },
+    { "at": [0, 0, 4], "radius": 7 },
+    { "at": [0, 0, -25], "radius": 7 }
+  ],
+  "sky": { "color": "#6b4a34", "light": "#ffeedd", "ground": "#5a4038", "brightness": 3.2 },
+  "sun": { "from": [18, 34, 14], "color": "#ffcf94", "brightness": 5 },
+
+  "boxes": [
+    { "note": "floor: start", "at": [0, -6, 22], "size": [40, 6, 16], "material": "planks" },
+    { "note": "floor: middle", "at": [0, -6, 2.5], "size": [40, 6, 13], "material": "iron" },
+    { "note": "floor: end", "at": [0, -6, -27], "size": [40, 6, 14], "material": "planks" },
+    { "note": "molten metal under the pits", "at": [0, -8, -2], "size": [40, 1, 64], "material": "molten" },
+
+    { "note": "wall: left", "at": [-20.5, -8, -2], "size": [1, 26, 66], "material": "brick" },
+    { "note": "wall: right", "at": [20.5, -8, -2], "size": [1, 26, 66], "material": "brick" },
+    { "note": "wall: behind start", "at": [0, -8, 30.5], "size": [42, 26, 1], "material": "brick" },
+    { "note": "wall: end", "at": [0, -8, -34.5], "size": [42, 26, 1], "material": "brick" },
+
+    { "note": "jump steps", "at": [-8, 0, 24], "size": [3, 1.2, 3], "material": "brass" },
+    { "at": [-12, 0, 22], "size": [3, 2.4, 3], "material": "brass" },
+    { "at": [-16, 0, 19], "size": [3, 3.6, 3], "material": "brass" },
+
+    { "note": "ramp up to the right gallery", "at": [12, 1.1, 20.5], "size": [4, 0.4, 10], "turn": [-17, 0, 0], "material": "copper" },
+    { "note": "right gallery", "at": [16, 0, 27], "size": [8, 3, 5], "material": "iron" },
+
+    { "note": "stairs", "at": [18.5, 0, 16], "size": [3, 0.35, 1], "material": "iron" },
+    { "at": [18.5, 0, 17], "size": [3, 0.7, 1], "material": "iron" },
+    { "at": [18.5, 0, 18], "size": [3, 1.05, 1], "material": "iron" },
+    { "at": [18.5, 0, 19], "size": [3, 1.4, 1], "material": "iron" },
+    { "at": [18.5, 0, 20], "size": [3, 1.75, 1], "material": "iron" },
+    { "at": [18.5, 0, 21], "size": [3, 2.1, 1], "material": "iron" },
+    { "at": [18.5, 0, 22], "size": [3, 2.45, 1], "material": "iron" },
+    { "at": [18.5, 0, 23.5], "size": [3, 2.8, 2], "material": "iron" },
+
+    { "note": "narrow beam over the first pit", "at": [-15, -0.6, 11.5], "size": [0.7, 0.6, 5.4], "material": "brass" },
+
+    { "note": "pillar climb", "at": [-8, 0, 5], "size": [2.4, 1.4, 2.4], "material": "copper" },
+    { "at": [-12, 0, 6], "size": [2.4, 2.8, 2.4], "material": "copper" },
+    { "at": [-16, 0, 4], "size": [2.4, 4.2, 2.4], "material": "copper" },
+    { "at": [-16, 0, -1], "size": [5, 5.6, 4], "material": "copper" },
+
+    { "note": "grapple tower", "at": [14, 0, 2], "size": [6, 11, 6], "material": "brick" },
+    { "at": [14, 11, 2], "size": [7, 0.5, 7], "material": "brass" },
+
+    { "note": "beams to swing from", "at": [0, 12, -8], "size": [40, 1, 1.4], "material": "iron" },
+    { "at": [0, 12, -15], "size": [40, 1, 1.4], "material": "iron" },
+    { "note": "beam over the start", "at": [0, 14, 16], "size": [40, 1, 1.4], "material": "iron" },
+
+    { "note": "safe islands in the big pit", "at": [-16, -6, -9], "size": [3, 6, 3], "material": "brass" },
+    { "at": [-16, -6, -15], "size": [3, 6, 3], "material": "brass" },
+
+    { "note": "end balcony", "at": [0, 7, -32], "size": [20, 0.6, 4], "material": "brass" },
+    { "at": [-9, 0, -33], "size": [1, 7, 1], "material": "iron" },
+    { "at": [9, 0, -33], "size": [1, 7, 1], "material": "iron" }
+  ],
+
+  "cylinders": [
+    { "note": "boiler", "at": [-15, 0, -28], "radius": 2.6, "height": 6, "material": "copper" },
+    { "note": "boiler chimney", "at": [-15, 6, -28], "radius": 0.7, "height": 9, "material": "iron" },
+    { "note": "pipes along the walls", "at": [-19.4, 9, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-19.5, 7.6, -2], "radius": 0.3, "height": 64, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [19.4, 13, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
+    { "note": "pillars to run around", "at": [-3, 0, -26], "radius": 0.8, "height": 4, "material": "brass" },
+    { "at": [4, 0, -24], "radius": 0.8, "height": 5.5, "material": "brass" },
+    { "at": [14, 0, -28], "radius": 1.4, "height": 3, "material": "copper" }
+  ],
+
+  "cogs": [
+    { "note": "great clockwork on the end wall", "at": [0, 12.5, -33.6], "radius": 4, "teeth": 16, "thickness": 0.5, "turn": [0, 0, 0], "spin": 12, "material": "brass" },
+    { "at": [6.35, 14.6, -33.6], "radius": 2.2, "teeth": 9, "thickness": 0.5, "turn": [0, 0, 0], "spin": -21.3, "material": "copper" },
+    { "at": [-6.2, 10.4, -33.6], "radius": 2, "teeth": 8, "thickness": 0.5, "turn": [0, 0, 0], "spin": -24, "material": "copper" },
+    { "note": "side walls", "at": [-19.7, 4, 12], "radius": 2.2, "teeth": 10, "thickness": 0.4, "turn": [0, 90, 0], "spin": 20, "material": "brass" },
+    { "at": [19.7, 7, -12], "radius": 3.2, "teeth": 14, "thickness": 0.4, "turn": [0, 90, 0], "spin": -14, "material": "brass" }
+  ],
+
+  "lamps": [
+    { "at": [0, 12.6, 16], "color": "#ffb45e", "brightness": 3, "range": 26 },
+    { "at": [-14, 7.4, 1], "color": "#ffa04a", "brightness": 1.5, "range": 18 },
+    { "at": [14, 13.6, 2], "color": "#6fd8ff", "brightness": 1.5, "range": 18 },
+    { "at": [0, 6.2, -31], "color": "#ffb45e", "brightness": 1.5, "range": 22 },
+    { "at": [0, -5.5, -12], "color": "#ff6a1e", "brightness": 3, "range": 22 }
+  ],
+
+  "signs": [
+    { "at": [-4, 0, 21.5], "turn": 0, "text": "Jump up the brass blocks\nor take the ramp" },
+    { "at": [5, 0, 15], "turn": 0, "text": "Sprint and jump\nHold Shift + Space" },
+    { "at": [8, 0, 7], "turn": 0, "text": "Aim at the tower top\nHold right mouse: pull" },
+    { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nSpace: jump off the rope" },
+    { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" }
+  ]
+}

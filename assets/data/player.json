@@ -1,0 +1,20 @@
+{
+  "height": 1.8,
+  "radius": 0.35,
+  "eyeHeight": 1.62,
+
+  "walkSpeed": 5,
+  "sprintSpeed": 8.5,
+  "groundAcceleration": 60,
+  "groundFriction": 45,
+  "airAcceleration": 18,
+
+  "gravity": 24,
+  "jumpSpeed": 9,
+  "maxFallSpeed": 40,
+  "coyoteTime": 0.12,
+  "jumpBufferTime": 0.12,
+
+  "stepHeight": 0.4,
+  "maxSlopeDegrees": 50
+}

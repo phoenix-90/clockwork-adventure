@@ -1,0 +1,11 @@
+{
+  "forward": ["KeyW", "ArrowUp"],
+  "back": ["KeyS", "ArrowDown"],
+  "left": ["KeyA", "ArrowLeft"],
+  "right": ["KeyD", "ArrowRight"],
+  "sprint": ["ShiftLeft", "ShiftRight"],
+  "jump": ["Space"],
+  "hookPull": ["Mouse2"],
+  "hookSwing": ["KeyQ"],
+  "toggleView": ["KeyV"]
+}
