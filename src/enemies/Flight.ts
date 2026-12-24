@@ -17,6 +17,8 @@ export class Flight {
     private readonly physics: PhysicsWorld,
     from: Vector3,
     velocity: Vector3,
+    /** Bumps into these places as if there was a wall around them. */
+    private readonly isForbidden: (point: Vector3) => boolean = () => false,
   ) {
     this.position = from.clone();
     this.velocity = velocity.clone();
@@ -30,7 +32,9 @@ export class Flight {
     const hit = this.physics.raycast(this.position, direction, distance + BODY_RADIUS);
     // Only surfaces it moves towards count, so it can leave the wall it jumps from.
     if (hit && hit.distance > 0 && hit.normal.dot(direction) < 0) return hit;
-    this.position.addScaledVector(this.velocity, dt);
+    const next = this.position.clone().addScaledVector(this.velocity, dt);
+    if (this.isForbidden(next)) this.velocity.set(0, Math.min(0, this.velocity.y), 0);
+    else this.position.copy(next);
     this.velocity.y -= (GRAVITY * dt) / 2;
     return this.velocity.y < 0 ? this.groundBelow() : null;
   }

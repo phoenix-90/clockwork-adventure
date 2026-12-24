@@ -29,6 +29,7 @@ import { MaterialLibrary, type MaterialsData } from './world/MaterialLibrary';
 import { addRoomColliders } from './world/roomColliders';
 import type { RoomData } from './world/roomData';
 import { RoomView } from './world/RoomView';
+import { SafeZones } from './world/SafeZones';
 
 interface GameFiles {
   playerTuning: PlayerTuning;
@@ -81,8 +82,9 @@ export class Game {
     this.player = new PlayerController(playerTuning, files.grappleTuning, physics);
     this.health = new Health(playerTuning.maxHealth);
     this.pitDamage = playerTuning.pitDamage;
-    this.combat = new Combat(physics, files.arsenalTuning, files.targetsTuning, room.targets);
+    this.combat = new Combat(physics, files.arsenalTuning, files.targetsTuning, room.targets, new SafeZones(room.safeZones));
     this.combat.battlefield.player = {
+      position: this.player.position,
       takeHit: (damage, push) => {
         this.health.damage(damage);
         this.player.push(push);
@@ -243,6 +245,7 @@ export class Game {
       metresPerSecond: player.speed,
       health: this.health.current,
       maxHealth: this.health.max,
+      safe: combat.battlefield.playerIsSafe,
       weaponName: combat.arsenal.current.tuning.name,
       weapon: combat.arsenal.current.status,
       scoped,

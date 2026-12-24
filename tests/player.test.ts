@@ -10,7 +10,7 @@ import {
   type PlayerTuning,
 } from '../src/player/PlayerController';
 import { addRoomColliders } from '../src/world/roomColliders';
-import type { RoomData } from '../src/world/roomData';
+import { toVector, type RoomData } from '../src/world/roomData';
 
 // These tests play the real playground with the real tuning files.
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
@@ -19,11 +19,12 @@ const grapple = readAsset<GrappleTuning>('data/grapple.json');
 const room = readAsset<RoomData>('rooms/playground.json');
 
 let player: PlayerController;
+let physics: PhysicsWorld;
 
 beforeEach(() => createPlayer(tuning));
 
 async function createPlayer(playerTuning: PlayerTuning): Promise<void> {
-  const physics = await PhysicsWorld.create();
+  physics = await PhysicsWorld.create();
   addRoomColliders(room, physics);
   player = new PlayerController(playerTuning, grapple, physics);
 }
@@ -175,7 +176,8 @@ describe('wall jump', () => {
   }
 
   it('is always possible in the air next to a wall', () => {
-    player.teleport(new Vector3(AT_WALL + 0.05, 15, 27));
+    // In the second hall, where no pipes are in the way.
+    player.teleport(new Vector3(AT_WALL + 0.05, 15, -66));
     for (let kick = 0; kick < 3; kick++) {
       expect(player.grounded).toBe(false);
       const falling = player.velocity.y;
@@ -354,5 +356,77 @@ describe('grappling hook', () => {
     expect(flying).toBeGreaterThan(tuning.sprintSpeed);
     play(0.2, { forward: 1 });
     expect(speed()).toBeCloseTo(flying, 0);
+  });
+});
+
+describe('ways through the test level', () => {
+  /** Runs to a point, and jumps at the edges on the way there. Returns whether it arrived. */
+  function runTo(x: number, z: number, height = 0, sprint = true): boolean {
+    const goal = new Vector3(x, height, z);
+    for (let i = 0; i < 5 / STEP_SECONDS; i++) {
+      const way = goal.clone().sub(player.position).setY(0);
+      if (way.length() < 0.5 && player.grounded) return Math.abs(player.position.y - height) < 0.2;
+      const yaw = Math.atan2(-way.x, -way.z);
+      const before = player.position.clone();
+      const stopping = way.length() < 0.4;
+      play(STEP_SECONDS, { forward: stopping ? 0 : 1, yaw, sprint, jump: needsJump(way, height) });
+      if (player.position.y < before.y - 5) return false;
+    }
+    return false;
+  }
+
+  /** At an edge, or in front of something higher. */
+  function needsJump(way: Vector3, height: number): boolean {
+    if (!player.grounded) return false;
+    const ahead = way.clone().normalize();
+    const start = player.position.clone().addScaledVector(ahead, 0.35).setY(player.position.y + 0.3);
+    const isEdge = !physics.raycast(start, new Vector3(0, -1, 0), 1);
+    const isStep = height > player.position.y + 0.4 && physics.raycast(start, ahead, 1.2) !== null;
+    return isEdge || isStep;
+  }
+
+  it('leads from the safe zone into the first hall', () => {
+    player.teleport(toVector(room.spawn.at));
+    expect(runTo(0, 26)).toBe(true);
+  });
+
+  it('leads from the first hall into the second', () => {
+    standAt(0, 0, -30);
+    expect(runTo(0, -38)).toBe(true);
+  });
+
+  it('crosses the lava lake on the pillars', () => {
+    standAt(0, 0, -39);
+    for (const { at, height } of room.cylinders.filter(({ at, radius }) => at[1] === -7 && radius > 1)) {
+      expect(runTo(at[0], at[2], at[1] + height, false)).toBe(true);
+    }
+    expect(runTo(0, -65)).toBe(true);
+  });
+
+  it('crosses the lava lake on the high road from the balcony', () => {
+    standAt(7, 7.6, -32);
+    expect(runTo(7, -41, 7.6)).toBe(true);
+    expect(runTo(7, -46, 7.6)).toBe(true);
+    expect(runTo(9, -53.5, 8.2)).toBe(true);
+    expect(runTo(7, -61, 7.6)).toBe(true);
+  });
+
+  it('climbs the steps around the clock tower', () => {
+    standAt(5, 0, -67.5);
+    expect(runTo(5, -71.5, 1.4)).toBe(true);
+    expect(runTo(5, -76, 2.8)).toBe(true);
+    expect(runTo(5, -80.5, 4.2)).toBe(true);
+    expect(runTo(0, -80.5, 5.6)).toBe(true);
+    expect(runTo(0, -77, 7)).toBe(true);
+  });
+
+  it('reaches the top balcony from the clock tower with the hook', () => {
+    standAt(0, 7, -76);
+    const wallAbove = new Vector3(0, 14, -87);
+    for (let i = 0; i < 120 && player.position.z > -83.5; i++) {
+      play(STEP_SECONDS, { hookFire: true, hookReel: true, forward: 1 }, wallAbove);
+    }
+    play(1.5, { forward: 1 });
+    expect(player.position.y).toBeCloseTo(9.6, 1);
   });
 });

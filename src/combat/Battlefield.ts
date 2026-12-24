@@ -1,5 +1,6 @@
 import { MathUtils, type Vector3 } from 'three';
 import type { HitShape, PhysicsWorld } from '../physics/PhysicsWorld';
+import type { SafeZones } from '../world/SafeZones';
 import type { CombatEvents } from './events';
 
 /** Who or what caused a hit. Enemies only get angry at the player. */
@@ -18,6 +19,12 @@ export interface Hittable extends Victim {
   readonly isMachine: boolean;
 }
 
+/** The player, as enemies see them. */
+export interface PlayerVictim extends Victim {
+  /** Position of the feet. */
+  readonly position: Vector3;
+}
+
 /** What an attack does to whatever it hits. */
 export interface Strike {
   damage: number;
@@ -31,13 +38,18 @@ export interface Strike {
 /** Knows everything that can be hit, and passes on the damage. */
 export class Battlefield {
   /** Who the enemies fight. */
-  player: Victim | null = null;
+  player: PlayerVictim | null = null;
   private readonly hittables = new Map<HitShape, Hittable>();
 
   constructor(
     readonly physics: PhysicsWorld,
     readonly events: CombatEvents,
+    readonly safeZones: SafeZones,
   ) {}
+
+  get playerIsSafe(): boolean {
+    return this.player !== null && this.safeZones.contains(this.player.position);
+  }
 
   add(hittable: Hittable): void {
     this.hittables.set(hittable.hitBox, hittable);
@@ -87,7 +99,9 @@ export class Battlefield {
     }
   }
 
+  /** Everything that attacks the player goes through here. Does nothing in a safe zone. */
   hurtPlayer(damage: number, push: Vector3, point: Vector3): void {
+    if (this.playerIsSafe) return;
     this.player?.takeHit(damage, push);
     this.events.emit({ type: 'playerHurt', point: point.clone() });
   }

@@ -153,3 +153,9 @@ Where this differs from the text above, this newer version counts.
 
 - The metal parts of the enemies are shiny.
 - The metal parts of the weapons are shiny too.
+
+## Feedback on the test level (2026-12-24)
+
+- The test level is bigger.
+- It has a safe zone in which nothing can hit you.
+- You spawn in the safe zone.

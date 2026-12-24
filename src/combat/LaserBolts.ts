@@ -52,11 +52,13 @@ export class LaserBolts {
     const { direction, speed, range, strike, hits } = bolt.data;
     const start = bolt.pointAt(bolt.travelled);
     const distance = Math.min(speed * dt, range - bolt.travelled);
-    const stopped = this.battlefield.hitAlong(start, direction, distance, strike, hits);
+    const { battlefield } = this;
+    const stopped = battlefield.hitAlong(start, direction, distance, strike, hits);
 
     bolt.previousTravelled = bolt.travelled;
     bolt.travelled += stopped ? stopped.distanceTo(start) : distance;
+    const fizzles = hits === 'player' && battlefield.safeZones.contains(bolt.pointAt(bolt.travelled));
     // A spent bolt stays for one more step, so it is seen reaching its target.
-    bolt.spent = stopped !== null || bolt.travelled >= range;
+    bolt.spent = stopped !== null || fizzles || bolt.travelled >= range;
   }
 }

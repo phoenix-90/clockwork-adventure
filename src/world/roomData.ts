@@ -73,6 +73,14 @@ export interface LavaData {
   blobs: number;
 }
 
+/** A box in which nothing can hurt the player. Enemies stay out of it. */
+export interface SafeZoneData {
+  note?: string;
+  /** The middle of the underside. */
+  at: Triple;
+  size: Triple;
+}
+
 export interface CheckpointData {
   at: Triple;
   radius: number;
@@ -85,6 +93,7 @@ export interface RoomData {
   /** Falling below this height sends you back to the last checkpoint. */
   killHeight: number;
   checkpoints: CheckpointData[];
+  safeZones: SafeZoneData[];
   sky: { color: string; light: string; ground: string; brightness: number };
   sun: { from: Triple; color: string; brightness: number };
   boxes: BoxData[];

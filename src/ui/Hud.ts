@@ -9,6 +9,8 @@ export interface HudStatus {
   metresPerSecond: number;
   health: number;
   maxHealth: number;
+  /** True while nothing can hurt the player. */
+  safe: boolean;
   weaponName: string;
   weapon: WeaponStatus;
   /** True while looking through the scope. */
@@ -26,6 +28,7 @@ export class Hud {
   private readonly message = element('div', 'message');
   private readonly pain = element('div', 'pain');
   private readonly speed = element('div', 'speed');
+  private readonly safeLabel = element('div', 'safe-label', 'Safe zone');
   private readonly healthNumber = element('span');
   private readonly healthFill = element('div', 'fill');
   private readonly weaponName = element('div', 'weapon-name');
@@ -49,6 +52,7 @@ export class Hud {
         'div',
         'health',
         '',
+        this.safeLabel,
         element('div', 'health-label', 'Health ', this.healthNumber),
         element('div', 'bar', '', this.healthFill),
       ),
@@ -74,6 +78,7 @@ export class Hud {
     this.speed.textContent = `${status.metresPerSecond.toFixed(0)} m/s`;
     this.healthNumber.textContent = `${Math.ceil(status.health)}`;
     this.healthFill.style.scale = `${status.health / status.maxHealth} 1`;
+    this.safeLabel.hidden = !status.safe;
     this.weaponName.textContent = status.weaponName;
     this.updateWeapon(status.weapon);
 

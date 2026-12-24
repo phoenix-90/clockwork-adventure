@@ -28,6 +28,9 @@ const ANGRY_SECONDS = 6;
 /** Enemies never reappear closer to the player than this. */
 const RESPAWN_CLEARANCE = 12;
 
+/** Keeps the middle of an enemy this far from safe zones, so its body stays out as well. */
+export const SAFE_ZONE_DISTANCE = 0.75;
+
 /** What all enemies have in common: health, noticing the player, and coming back. */
 export abstract class Enemy implements Hittable {
   readonly isMachine = true;
@@ -124,6 +127,7 @@ export abstract class Enemy implements Hittable {
   }
 
   private wantsToHunt({ chest }: Prey): boolean {
+    if (this.battlefield.playerIsSafe) return false;
     if (this.angryFor > 0) return true;
     if (this.home.distanceTo(chest) > this.tuning.leash) return false;
     if (this.hunting) return true;

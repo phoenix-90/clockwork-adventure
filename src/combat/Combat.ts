@@ -2,6 +2,7 @@ import type { Vector3 } from 'three';
 import { AssetError } from '../core/assets';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { TargetPlacement } from '../world/roomData';
+import { SafeZones } from '../world/SafeZones';
 import { Arsenal, type ArsenalTuning } from './Arsenal';
 import { Battlefield } from './Battlefield';
 import { CombatEvents } from './events';
@@ -25,8 +26,9 @@ export class Combat {
     arsenalTuning: ArsenalTuning,
     targetsTuning: TargetsTuning,
     placements: TargetPlacement[],
+    safeZones = new SafeZones(),
   ) {
-    this.battlefield = new Battlefield(physics, this.events);
+    this.battlefield = new Battlefield(physics, this.events, safeZones);
     this.bolts = new LaserBolts(this.battlefield);
     this.arsenal = new Arsenal(arsenalTuning, this.battlefield, this.bolts);
     this.targets = placements.map((placement) => {

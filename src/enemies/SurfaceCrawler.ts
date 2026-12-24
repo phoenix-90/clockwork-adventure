@@ -48,6 +48,8 @@ export class SurfaceCrawler {
     private readonly physics: PhysicsWorld,
     /** It does not go down where the ground is lower than this. */
     private readonly dangerHeight: number,
+    /** It does not walk into these places. */
+    private readonly isForbidden: (point: Vector3) => boolean = () => false,
   ) {}
 
   get onFloor(): boolean {
@@ -70,7 +72,7 @@ export class SurfaceCrawler {
   /** Moves some distance on the way to `target`. Returns false if it could not. */
   moveTowards(target: Vector3, distance: number): boolean {
     const direction = this.chooseDirection(target);
-    return direction !== null && this.advance(direction, distance);
+    return direction !== null && this.advanceIfAllowed(direction, distance);
   }
 
   /** How far it still has to go sideways along its wall to be level with `target`. */
@@ -85,7 +87,19 @@ export class SurfaceCrawler {
     const climb = MathUtils.clamp(height - this.position.y, -1, 1);
     const wish = sideways.multiplyScalar(Math.sign(this.sidewaysTo(target)));
     const direction = this.alongSurface(wish.addScaledVector(WORLD_UP, climb));
-    return direction !== null && this.advance(direction, distance);
+    return direction !== null && this.advanceIfAllowed(direction, distance);
+  }
+
+  private advanceIfAllowed(direction: Vector3, distance: number): boolean {
+    const position = this.position.clone();
+    const up = this.up.clone();
+    const moved = this.advance(direction, distance);
+    // It may always walk out of a forbidden place, but never into one.
+    if (!this.isForbidden(this.position) || this.isForbidden(position)) return moved;
+    this.position.copy(position);
+    this.up.copy(up);
+    this.heading.copy(this.alongSurface(this.heading) ?? this.heading);
+    return false;
   }
 
   private advance(direction: Vector3, distance: number): boolean {

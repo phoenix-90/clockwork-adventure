@@ -1,24 +1,29 @@
 import {
+  Box3,
   Color,
   DirectionalLight,
   Fog,
   Group,
   HemisphereLight,
   MathUtils,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   OctahedronGeometry,
   PointLight,
+  Vector3,
   type BufferGeometry,
   type Scene,
 } from 'three';
 import type { SettingsData, ShapeDetail } from '../core/Settings';
 import type { MaterialLibrary } from './MaterialLibrary';
 import { centreOf, toRotation, toVector, type RoomData } from './roomData';
+import { createSafeZoneCurtain } from './safeZoneCurtain';
 import { boxShape, cogShape, cylinderShape } from './shapes';
 import { createSign } from './signs';
 
-const SHADOW_AREA = 38;
+/** Pixels along each side of the picture that holds the shadows. More is sharper but slower. */
+const SHADOW_RESOLUTION = 4096;
 /** Lets room files use small, easy numbers for lamp brightness. */
 const LAMP_POWER = 100;
 
@@ -48,6 +53,7 @@ export class RoomView {
       new HemisphereLight(sky.light, sky.ground, sky.brightness),
       ...room.lamps.map(createLamp),
       ...room.signs.map(createSign),
+      ...room.safeZones.map(createSafeZoneCurtain),
     );
   }
 
@@ -100,20 +106,38 @@ export class RoomView {
   private createSun(): DirectionalLight {
     const { from, color, brightness } = this.room.sun;
     const sun = new DirectionalLight(color, brightness);
-    sun.position.set(...from);
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.setScalar(SHADOW_RESOLUTION);
     sun.shadow.bias = -0.0008;
     sun.shadow.normalBias = 0.05;
+
+    // Shadows only exist inside the view of the sun, so fit that view around the whole room.
+    const bounds = boundsOf(this.room);
+    const middle = bounds.getCenter(new Vector3());
+    const towardsSun = toVector(from).normalize();
+    const seenFromSun = new Matrix4().lookAt(towardsSun, new Vector3(), new Vector3(0, 1, 0)).invert();
+    bounds.translate(middle.clone().negate()).applyMatrix4(seenFromSun);
+    const { x: halfWidth, y: halfHeight, z: halfDepth } = bounds.max;
+    sun.target.position.copy(middle);
+    sun.position.copy(middle).addScaledVector(towardsSun, halfDepth + 1);
     const { camera } = sun.shadow;
-    camera.left = -SHADOW_AREA;
-    camera.right = SHADOW_AREA;
-    camera.top = SHADOW_AREA;
-    camera.bottom = -SHADOW_AREA;
-    camera.far = 120;
+    camera.left = -halfWidth;
+    camera.right = halfWidth;
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
+    camera.near = 0;
+    camera.far = 2 * halfDepth + 2;
     return sun;
   }
 }
 
+/** A box around everything solid in a room. Turned boxes are small, so their turn is ignored. */
+function boundsOf(room: RoomData): Box3 {
+  const bounds = new Box3();
+  for (const { at, size } of room.boxes) {
+    bounds.union(new Box3().setFromCenterAndSize(centreOf(at, size[1]), toVector(size)));
+  }
+  return bounds;
+}
 function createLamp(data: RoomData['lamps'][number]): Group {
   const bulb = new Mesh(
     new OctahedronGeometry(0.22),

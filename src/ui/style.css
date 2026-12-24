@@ -194,6 +194,11 @@ body {
   text-align: right;
 }
 
+.safe-label {
+  font-size: 17px;
+  color: #8df0c4;
+}
+
 .speed {
   font-size: 15px;
   color: var(--muted);

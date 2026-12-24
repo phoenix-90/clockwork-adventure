@@ -6,7 +6,8 @@ import { NO_BUTTONS } from '../src/combat/Weapon';
 import { STEP_SECONDS } from '../src/core/GameLoop';
 import { Enemies, type EnemiesTuning } from '../src/enemies/Enemies';
 import { PhysicsWorld, type CharacterBody } from '../src/physics/PhysicsWorld';
-import type { EnemyPlacement, LavaData } from '../src/world/roomData';
+import type { EnemyPlacement, LavaData, SafeZoneData } from '../src/world/roomData';
+import { SafeZones } from '../src/world/SafeZones';
 
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
 export const arsenal = readAsset<ArsenalTuning>('data/weapons.json');
@@ -39,14 +40,22 @@ export class Arena {
   }
 
   /** Call after adding all boxes. */
-  setUp(placements: EnemyPlacement[], changes: Partial<EnemiesTuning> = {}, lava: LavaData[] = []): void {
+  setUp(
+    placements: EnemyPlacement[],
+    changes: Partial<EnemiesTuning> = {},
+    lava: LavaData[] = [],
+    safeZones: SafeZoneData[] = [],
+  ): void {
     this.physics.step();
-    this.combat = new Combat(this.physics, arsenal, {}, []);
+    this.combat = new Combat(this.physics, arsenal, {}, [], new SafeZones(safeZones));
     const tuning = { ...enemiesTuning, ...changes };
     const room = { enemies: placements, lava, killHeight: DANGER_HEIGHT };
     this.enemies = new Enemies(this.combat, tuning, room, PLAYER_WIDTH);
     this.damageTaken = 0;
-    this.combat.battlefield.player = { takeHit: (damage) => (this.damageTaken += damage) };
+    this.combat.battlefield.player = {
+      position: this.body.position,
+      takeHit: (damage) => (this.damageTaken += damage),
+    };
   }
 
   /** Lets time pass with the player standing at a point, until `watch` returns true. */

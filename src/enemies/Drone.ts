@@ -1,7 +1,7 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three';
 import type { Battlefield } from '../combat/Battlefield';
 import type { LaserBolts } from '../combat/LaserBolts';
-import { Enemy, type EnemyTuning, type Prey } from './Enemy';
+import { Enemy, SAFE_ZONE_DISTANCE, type EnemyTuning, type Prey } from './Enemy';
 
 export interface DroneTuning extends EnemyTuning {
   speed: number;
@@ -133,11 +133,13 @@ export class Drone extends Enemy {
     const speed = this.velocity.length();
     if (speed < 0.001) return;
     const direction = this.velocity.clone().divideScalar(speed);
-    const { physics } = this.battlefield;
+    const { physics, safeZones } = this.battlefield;
     const wall = physics.raycast(this.position, direction, speed * dt + BODY_RADIUS);
     // Slide along the wall instead of flying into it.
     if (wall) this.velocity.projectOnPlane(wall.normal);
-    this.position.addScaledVector(this.velocity, dt);
+    const next = this.position.clone().addScaledVector(this.velocity, dt);
+    if (safeZones.contains(next, SAFE_ZONE_DISTANCE)) this.velocity.set(0, 0, 0);
+    else this.position.copy(next);
   }
 
   private turn(dt: number, target: Vector3 | null): void {

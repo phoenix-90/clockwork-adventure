@@ -1,11 +1,16 @@
 {
-  "name": "Movement playground",
-  "spawn": { "at": [0, 0, 27], "facing": 0 },
+  "name": "Test level",
+  "spawn": { "at": [0, 0, 40], "facing": 0 },
   "killHeight": -6.4,
   "checkpoints": [
     { "at": [0, 0, 27], "radius": 6 },
     { "at": [0, 0, 4], "radius": 7 },
-    { "at": [0, 0, -25], "radius": 7 }
+    { "at": [0, 0, -25], "radius": 7 },
+    { "at": [0, 0, -38.5], "radius": 6 },
+    { "at": [0, 0, -66], "radius": 7 }
+  ],
+  "safeZones": [
+    { "note": "the safe room. It reaches into the walls, so only the doorway shows its light", "at": [0, -0.5, 38.2], "size": [17, 9, 14.6] }
   ],
   "sky": { "color": "#6b4a34", "light": "#ffeedd", "ground": "#5a4038", "brightness": 3.2 },
   "sun": { "from": [18, 34, 14], "color": "#ffcf94", "brightness": 5 },
@@ -14,12 +19,34 @@
     { "note": "floor: start", "at": [0, -6, 22], "size": [40, 6, 16], "material": "planks" },
     { "note": "floor: middle", "at": [0, -6, 2.5], "size": [40, 6, 13], "material": "iron" },
     { "note": "floor: end", "at": [0, -6, -27], "size": [40, 6, 14], "material": "planks" },
-    { "note": "molten metal under the pits", "at": [0, -8, -2], "size": [40, 1, 64], "material": "molten" },
+    { "note": "molten metal under the pits", "at": [0, -8, -28.5], "size": [40, 1, 117], "material": "molten" },
 
-    { "note": "wall: left", "at": [-20.5, -8, -2], "size": [1, 26, 66], "material": "brick" },
-    { "note": "wall: right", "at": [20.5, -8, -2], "size": [1, 26, 66], "material": "brick" },
-    { "note": "wall: behind start", "at": [0, -8, 30.5], "size": [42, 26, 1], "material": "brick" },
-    { "note": "wall: end", "at": [0, -8, -34.5], "size": [42, 26, 1], "material": "brick" },
+    { "note": "first hall, wall: left", "at": [-20.5, -8, -2], "size": [1, 26, 66], "material": "brick" },
+    { "note": "first hall, wall: right", "at": [20.5, -8, -2], "size": [1, 26, 66], "material": "brick" },
+    { "note": "second hall, wall: left", "at": [-20.5, -8, -61.5], "size": [1, 26, 53], "material": "brick" },
+    { "note": "second hall, wall: right", "at": [20.5, -8, -61.5], "size": [1, 26, 53], "material": "brick" },
+    { "note": "wall: end of the level", "at": [0, -8, -87.5], "size": [42, 26, 1], "material": "brick" },
+
+    { "note": "wall between safe room and first hall, with a doorway: left, right, below, above", "at": [-12, -8, 30.5], "size": [18, 26, 1], "material": "brick" },
+    { "at": [12, -8, 30.5], "size": [18, 26, 1], "material": "brick" },
+    { "at": [0, -8, 30.5], "size": [6, 8, 1], "material": "brick" },
+    { "at": [0, 5, 30.5], "size": [6, 13, 1], "material": "brick" },
+
+    { "note": "safe room: floor, walls, roof", "at": [0, -6, 38], "size": [18, 6, 14], "material": "planks" },
+    { "at": [-8.5, 0, 38], "size": [1, 8, 14], "material": "brick" },
+    { "at": [8.5, 0, 38], "size": [1, 8, 14], "material": "brick" },
+    { "at": [0, 0, 45.5], "size": [18, 8, 1], "material": "brick" },
+    { "at": [0, 8, 38.5], "size": [18, 1, 15], "material": "planks" },
+    { "note": "safe room: benches", "at": [-6.8, 0, 39], "size": [1.4, 0.7, 6], "material": "brass" },
+    { "at": [6.8, 0, 39], "size": [1.4, 0.7, 6], "material": "brass" },
+
+    { "note": "wall between first and second hall: left, below and above the doorway", "at": [-12, -8, -34.5], "size": [18, 26, 1], "material": "brick" },
+    { "at": [0, -8, -34.5], "size": [6, 8, 1], "material": "brick" },
+    { "at": [0, 5, -34.5], "size": [6, 13, 1], "material": "brick" },
+    { "note": "same wall: right of the doorway, around the upper opening on the balcony", "at": [4, -8, -34.5], "size": [2, 26, 1], "material": "brick" },
+    { "at": [7, -8, -34.5], "size": [4, 15.6, 1], "material": "brick" },
+    { "at": [7, 11.6, -34.5], "size": [4, 6.4, 1], "material": "brick" },
+    { "at": [15, -8, -34.5], "size": [12, 26, 1], "material": "brick" },
 
     { "note": "jump steps", "at": [-8, 0, 24], "size": [3, 1.2, 3], "material": "brass" },
     { "at": [-12, 0, 22], "size": [3, 2.4, 3], "material": "brass" },
@@ -59,18 +86,59 @@
 
     { "note": "end balcony", "at": [0, 7, -32], "size": [20, 0.6, 4], "material": "brass" },
     { "at": [-9, 0, -33], "size": [1, 7, 1], "material": "iron" },
-    { "at": [9, 0, -33], "size": [1, 7, 1], "material": "iron" }
+    { "at": [9, 0, -33], "size": [1, 7, 1], "material": "iron" },
+
+    { "note": "second hall, floor: entry", "at": [0, -6, -38.5], "size": [40, 6, 7], "material": "iron" },
+    { "note": "second hall, floor: clock tower yard", "at": [0, -6, -74.5], "size": [40, 6, 25], "material": "planks" },
+
+    { "note": "narrow beam over the lava lake", "at": [-15, -0.6, -52], "size": [0.7, 0.6, 20.4], "material": "brass" },
+    { "note": "beams to swing over the lava lake", "at": [0, 12, -47], "size": [40, 1, 1.4], "material": "iron" },
+    { "at": [0, 12, -56], "size": [40, 1, 1.4], "material": "iron" },
+
+    { "note": "high road from the balcony over the lava lake", "at": [7, 7, -38.5], "size": [3, 0.6, 7], "material": "copper" },
+    { "at": [7, 7, -46], "size": [3, 0.6, 4], "material": "copper" },
+    { "at": [9, 7.6, -53.5], "size": [3, 0.6, 4], "material": "copper" },
+    { "at": [7, 7, -61], "size": [3, 0.6, 4], "material": "copper" },
+
+    { "note": "clock tower", "at": [0, 0, -76], "size": [6, 6.6, 6], "material": "brick" },
+    { "at": [0, 6.6, -76], "size": [6, 0.4, 6], "material": "brass" },
+    { "note": "steps around the clock tower", "at": [5, 0, -71.5], "size": [3, 1.4, 3], "material": "brass" },
+    { "at": [5, 0, -76], "size": [3, 2.8, 3], "material": "brass" },
+    { "at": [5, 0, -80.5], "size": [3, 4.2, 3], "material": "brass" },
+    { "at": [0, 0, -80.5], "size": [3, 5.6, 3], "material": "brass" },
+
+    { "note": "walls to hide behind", "at": [-10, 0, -67], "size": [6, 3, 0.8], "material": "brick" },
+    { "at": [-14, 0, -73], "size": [0.8, 3, 8], "material": "brick" },
+    { "at": [-9, 0, -79], "size": [7, 3, 0.8], "material": "brick" },
+    { "at": [12, 0, -68], "size": [0.8, 3, 7], "material": "brick" },
+    { "note": "crates", "at": [15, 0, -74], "size": [3, 1.4, 3], "material": "brass" },
+    { "at": [11, 0, -77.5], "size": [2, 2.4, 2], "material": "copper" },
+
+    { "note": "shaft for wall jumps, and the ledge on top of it", "at": [17.2, 0, -83], "size": [0.6, 7, 5], "material": "brick" },
+    { "at": [13.4, 6.4, -84], "size": [7, 0.6, 4], "material": "brass" },
+    { "note": "top balcony, the end of the level", "at": [0, 9, -85], "size": [16, 0.6, 4], "material": "brass" }
   ],
 
   "cylinders": [
     { "note": "boiler", "at": [-15, 0, -28], "radius": 2.6, "height": 6, "material": "copper" },
     { "note": "boiler chimney", "at": [-15, 6, -28], "radius": 0.7, "height": 9, "material": "iron" },
-    { "note": "pipes along the walls", "at": [-19.4, 9, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
-    { "at": [-19.5, 7.6, -2], "radius": 0.3, "height": 64, "turn": [90, 0, 0], "material": "brass" },
-    { "at": [19.4, 13, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
+    { "note": "pipes along the walls. They are turned around their middle, 32 m above this place", "at": [-19.4, -23, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-19.5, -24.4, -2], "radius": 0.3, "height": 64, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [19.4, -19, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
     { "note": "pillars to run around", "at": [-3, 0, -26], "radius": 0.8, "height": 4, "material": "brass" },
     { "at": [4, 0, -24], "radius": 0.8, "height": 5.5, "material": "brass" },
-    { "at": [14, 0, -28], "radius": 1.4, "height": 3, "material": "copper" }
+    { "at": [14, 0, -28], "radius": 1.4, "height": 3, "material": "copper" },
+
+    { "note": "pillars through the lava lake", "at": [0, -7, -44.5], "radius": 1.3, "height": 7.4, "material": "copper" },
+    { "at": [-2.5, -7, -48], "radius": 1.3, "height": 8, "material": "copper" },
+    { "at": [0.5, -7, -51.5], "radius": 1.3, "height": 8.6, "material": "copper" },
+    { "at": [-2, -7, -55], "radius": 1.3, "height": 8, "material": "copper" },
+    { "at": [0, -7, -58.8], "radius": 1.3, "height": 7.4, "material": "copper" },
+    { "note": "posts under the high road", "at": [7, -7, -46], "radius": 0.4, "height": 14, "material": "iron" },
+    { "at": [9, -7, -53.5], "radius": 0.4, "height": 14.6, "material": "iron" },
+    { "at": [7, -7, -60.8], "radius": 0.4, "height": 14, "material": "iron" },
+    { "note": "boiler in the clock tower yard", "at": [-16, 0, -83], "radius": 2.6, "height": 7, "material": "copper" },
+    { "at": [-16, 7, -83], "radius": 0.7, "height": 9, "material": "iron" }
   ],
 
   "cogs": [
@@ -78,7 +146,11 @@
     { "at": [6.35, 14.6, -33.6], "radius": 2.2, "teeth": 9, "thickness": 0.5, "turn": [0, 0, 0], "spin": -21.3, "material": "copper" },
     { "at": [-6.2, 10.4, -33.6], "radius": 2, "teeth": 8, "thickness": 0.5, "turn": [0, 0, 0], "spin": -24, "material": "copper" },
     { "note": "side walls", "at": [-19.7, 4, 12], "radius": 2.2, "teeth": 10, "thickness": 0.4, "turn": [0, 90, 0], "spin": 20, "material": "brass" },
-    { "at": [19.7, 7, -12], "radius": 3.2, "teeth": 14, "thickness": 0.4, "turn": [0, 90, 0], "spin": -14, "material": "brass" }
+    { "at": [19.7, 7, -12], "radius": 3.2, "teeth": 14, "thickness": 0.4, "turn": [0, 90, 0], "spin": -14, "material": "brass" },
+    { "note": "clockwork at the end of the level", "at": [0, 13.6, -86.6], "radius": 4, "teeth": 16, "thickness": 0.5, "turn": [0, 0, 0], "spin": 10, "material": "brass" },
+    { "at": [6.3, 11.2, -86.6], "radius": 2.4, "teeth": 10, "thickness": 0.5, "turn": [0, 0, 0], "spin": -16, "material": "copper" },
+    { "note": "side walls of the second hall", "at": [19.7, 5, -52], "radius": 3.2, "teeth": 14, "thickness": 0.4, "turn": [0, 90, 0], "spin": 14, "material": "copper" },
+    { "note": "safe room", "at": [0, 4.4, 44.8], "radius": 1.8, "teeth": 12, "thickness": 0.3, "turn": [0, 0, 0], "spin": 15, "material": "brass" }
   ],
 
   "lamps": [
@@ -86,7 +158,11 @@
     { "at": [-14, 7.4, 1], "color": "#ffa04a", "brightness": 1.5, "range": 18 },
     { "at": [14, 13.6, 2], "color": "#6fd8ff", "brightness": 1.5, "range": 18 },
     { "at": [0, 6.2, -31], "color": "#ffb45e", "brightness": 1.5, "range": 22 },
-    { "at": [0, -5.5, -12], "color": "#ff6a1e", "brightness": 3, "range": 22 }
+    { "at": [0, -5.5, -12], "color": "#ff6a1e", "brightness": 3, "range": 22 },
+    { "note": "safe room", "at": [0, 6.4, 38], "color": "#9dffd0", "brightness": 1, "range": 18 },
+    { "note": "second hall", "at": [0, -5.5, -52], "color": "#ff6a1e", "brightness": 3, "range": 24 },
+    { "at": [0, 11.6, -66], "color": "#ffb45e", "brightness": 3, "range": 28 },
+    { "at": [0, 8.6, -76], "color": "#6fd8ff", "brightness": 1.2, "range": 18 }
   ],
 
   "signs": [
@@ -96,7 +172,12 @@
     { "at": [2.4, 0, 23.5], "turn": 0, "text": "Run and jump at the tall wall\nSpace as you hit it: kick off" },
     { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nTap E to lift your feet" },
     { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" },
-    { "at": [-1, 0, 15], "turn": 0, "text": "1: sword    2: rifle\nHold left mouse: power up rifle\nRight mouse: spin or scope    R: reload" }
+    { "at": [-1, 0, 15], "turn": 0, "text": "1: sword    2: rifle\nHold left mouse: power up rifle\nRight mouse: spin or scope    R: reload" },
+    { "at": [-5, 0, 33], "turn": 0, "text": "Safe zone\nNothing can hurt you here" },
+    { "at": [5, 0, 33], "turn": 0, "text": "Enemies ahead!\nThey cannot follow you in here" },
+    { "at": [5, 0, -36.5], "turn": 0, "text": "Jump from pillar to pillar\nor swing from the beams" },
+    { "at": [2.4, 0, -65], "turn": 0, "text": "Climb the clock tower\nand hook to the top balcony" },
+    { "at": [0, 9.6, -86], "turn": 0, "text": "You made it!\nThis is the end of the level" }
   ],
 
   "targets": [
@@ -106,7 +187,8 @@
     { "note": "for the rifle", "kind": "dummy", "at": [-16, 5.6, -1], "turn": 30 },
     { "kind": "dummy", "at": [-6, 0, -28] },
     { "kind": "disc", "at": [-6, 4, 4], "moveTo": [6, 4, 4], "moveTime": 4 },
-    { "kind": "disc", "at": [9, 2, -12], "moveTo": [17, 6, -12], "moveTime": 3 }
+    { "kind": "disc", "at": [9, 2, -12], "moveTo": [17, 6, -12], "moveTime": 3 },
+    { "note": "over the lava lake", "kind": "disc", "at": [-10, 4, -58], "moveTo": [-4, 8, -58], "moveTime": 3.5 }
   ],
 
   "enemies": [
@@ -115,11 +197,18 @@
     { "note": "over the big pit", "kind": "drone", "at": [6, 5, -15] },
     { "note": "end of the room: on the left wall and under the balcony", "kind": "spider", "at": [-19.8, 5, -23] },
     { "kind": "spider", "at": [4, 6.8, -31.5] },
-    { "kind": "drone", "at": [0, 4, -29] }
+    { "kind": "drone", "at": [0, 4, -29] },
+    { "note": "over the lava lake", "kind": "drone", "at": [-8, 6, -52] },
+    { "note": "clock tower yard: on the left wall, on the tower and under the top balcony", "kind": "spider", "at": [-19.8, 5, -68] },
+    { "kind": "spider", "at": [-3.2, 4.5, -76] },
+    { "kind": "spider", "at": [0, 8.8, -85] },
+    { "kind": "drone", "at": [10, 6, -70] },
+    { "kind": "drone", "at": [-8, 7, -82] }
   ],
 
   "lava": [
     { "note": "first pit", "at": [0, -7, 11.5], "size": [38, 3.2], "blobs": 3 },
-    { "note": "big pit", "at": [0, -7, -12], "size": [38, 14], "blobs": 11 }
+    { "note": "big pit", "at": [0, -7, -12], "size": [38, 14], "blobs": 11 },
+    { "note": "lava lake in the second hall", "at": [0, -7, -52], "size": [38, 18], "blobs": 14 }
   ]
 }

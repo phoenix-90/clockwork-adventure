@@ -2,7 +2,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Battlefield } from '../combat/Battlefield';
 import type { CombatEvent } from '../combat/events';
 import { randomIn, type Range } from '../core/range';
-import { Enemy, type EnemyTuning, type Prey } from './Enemy';
+import { Enemy, SAFE_ZONE_DISTANCE, type EnemyTuning, type Prey } from './Enemy';
 import { Flight, leapTime, leapVelocity } from './Flight';
 import { SpiderPath } from './SpiderPath';
 import { SurfaceCrawler } from './SurfaceCrawler';
@@ -118,7 +118,7 @@ export class Spider extends Enemy {
   ) {
     super(home, tuning, battlefield);
     const { physics } = battlefield;
-    this.crawler = new SurfaceCrawler(physics, dangerHeight);
+    this.crawler = new SurfaceCrawler(physics, dangerHeight, this.isForbidden);
     this.path = new SpiderPath(physics, this.crawler, dangerHeight);
     // A bit higher, because homes on the ground are exactly on its surface.
     const nearHome = home.clone().addScaledVector(WORLD_UP, 0.1);
@@ -420,7 +420,7 @@ export class Spider extends Enemy {
     const { position, up } = this.crawler;
     const middle = this.flight?.position ?? this.middle;
     const start = this.isInsideSolid(middle) ? position.clone().addScaledVector(up, 0.1) : middle;
-    this.flight = new Flight(this.battlefield.physics, start, velocity);
+    this.flight = new Flight(this.battlefield.physics, start, velocity, this.isForbidden);
     // Jumps over pits only hurt you when they were meant as an attack.
     this.leapHasHit = mood === 'falling' || this.mood !== 'crouching';
     this.setMood(mood);
@@ -456,6 +456,9 @@ export class Spider extends Enemy {
   }
 
   // Helpers
+
+  private readonly isForbidden = (point: Vector3): boolean =>
+    this.battlefield.safeZones.contains(point, SAFE_ZONE_DISTANCE);
 
   private windup(mood: SpiderMood, seconds: number): number {
     return this.mood === mood ? Math.min(1, this.moodAge / seconds) : 0;
