@@ -94,7 +94,8 @@ assets/       everything meant to be edited without touching code
   the drone's eye grows and whines before it shoots. Moving away in time avoids both.
 - **Enemies have a home.** They notice you when they see you and give up when you are far
   from it, which keeps the start of the room quiet. Shooting one makes it angry anyway.
-- **The drone survives any normal hit,** but not a rifle shot at (nearly) full power.
+- **The drone survives any single quick hit,** but a rifle shot that was powered up for
+  about 0.8 seconds or longer destroys it at once.
 - **Enemies come back after a while** in the playground, for practice. `respawnTime` 0 in
   `enemies.json` turns that off.
 - **Being defeated** sends you to the start of the room and restores everything.
