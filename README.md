@@ -16,8 +16,8 @@ typing mistake, the game shows which file it is in.
 
 | File | What it changes |
 | --- | --- |
-| `assets/data/player.json` | Walking, sprinting, jumping, gravity |
-| `assets/data/grapple.json` | Range, pull and swing of the grappling hook |
+| `assets/data/player.json` | Walking, sprinting, jumping, wall jumps, gravity |
+| `assets/data/grapple.json` | Range, flight, cooldown, reeling and swinging of the grappling hook |
 | `assets/data/controls.json` | Keys and mouse buttons |
 | `assets/data/materials.json` | Which texture belongs to which material |
 | `assets/textures/*.png` | The textures themselves (any paint program works) |

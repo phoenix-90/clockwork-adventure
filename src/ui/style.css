@@ -69,6 +69,10 @@ body {
   scale: 0.75;
 }
 
+.crosshair[data-hook='busy'] {
+  border-color: transparent;
+}
+
 .speed {
   position: absolute;
   right: 24px;

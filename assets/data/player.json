@@ -15,6 +15,11 @@
   "coyoteTime": 0.12,
   "jumpBufferTime": 0.12,
 
+  "wallJumpPushSpeed": 6,
+  "wallJumpUpSpeed": 8,
+  "maxWallJumps": 1,
+  "wallReach": 0.3,
+
   "stepHeight": 0.4,
   "maxSlopeDegrees": 50
 }

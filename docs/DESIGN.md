@@ -43,10 +43,20 @@ assets/       everything meant to be edited without touching code
 
 ## Gameplay choices
 
-- **Hook controls:** hold right mouse to be pulled in, hold Q to hang and swing.
-  The two can be swapped mid-flight. Jumping while hooked lets go with a hop.
-- **Hook hits instantly.** A flying hook could be added if this feels too easy.
-- **The rope does not wrap around corners.** It passes through obstacles.
+- **The hook is an object with position and velocity.** It starts with the player's
+  momentum, falls slightly, and has to turn around before it comes back. The
+  launcher corrects its aim for both, so it still hits what the crosshair is on.
+- **The rope only gets shorter by reeling in with E.** Swinging on Q alone keeps the
+  length it had when the hook hit.
+- **Pressing Q too early** is remembered while Q is held, and fires when the hook is
+  ready. After a miss, Q has to be pressed again.
+- **"No jumping during the grapple"** applies while the hook is stuck in a surface,
+  on the ground too. You can still jump while the hook is flying or returning.
+- **The rope does not wrap around corners.** It passes through obstacles, and so does
+  the hook on its way back.
+- **One wall jump per jump.** `maxWallJumps` in `player.json` sets the number, and a
+  power-up will raise it. Only touching the ground gives it back, grappling does not.
+- **A wall jump adds to your vertical speed.** Falling fast makes it weaker.
 - **Air movement keeps momentum.** Speed gained from the hook is only lost by
   touching the ground or steering against it.
 - **Falling into a pit** returns you to the last checkpoint. Whether it should

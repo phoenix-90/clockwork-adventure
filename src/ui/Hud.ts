@@ -1,6 +1,7 @@
 import { element } from './dom';
 
-export type HookState = 'out-of-range' | 'ready' | 'attached';
+/** 'busy' means the hook is flying, coming back or cooling down. */
+export type HookState = 'out-of-range' | 'ready' | 'attached' | 'busy';
 
 /** Information on top of the game. Health and weapon join in stage 2. */
 export class Hud {

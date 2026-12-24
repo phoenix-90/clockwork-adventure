@@ -5,8 +5,8 @@ export type Action =
   | 'right'
   | 'sprint'
   | 'jump'
-  | 'hookPull'
-  | 'hookSwing'
+  | 'hookFire'
+  | 'hookReel'
   | 'toggleView';
 
 /** Which keys trigger which action. Mouse buttons are "Mouse0" to "Mouse2". */

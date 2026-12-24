@@ -1,16 +1,16 @@
 {
   "range": 32,
-  "aimGraceTime": 0.15,
+  "launchSpeed": 60,
+  "hookGravity": 10,
+  "returnAcceleration": 250,
+  "returnSpeed": 50,
+  "cooldown": 0.3,
 
-  "pullAcceleration": 60,
-  "pullSpeed": 20,
-  "pullGravityScale": 0.25,
+  "reelAcceleration": 60,
+  "reelSpeed": 20,
+  "reelGravityScale": 0.25,
   "minRopeLength": 0.8,
 
   "swingAcceleration": 14,
-  "swingMaxSpeed": 16,
-  "swingRopeFraction": 0.7,
-  "swingShortenSpeed": 8,
-
-  "releaseHopSpeed": 10.5
+  "swingMaxSpeed": 16
 }

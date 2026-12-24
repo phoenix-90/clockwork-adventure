@@ -72,3 +72,21 @@ fulfil these requests belong in [DESIGN.md](DESIGN.md), not here.
 - **First stage:** a movement playground. One test room with walking, sprinting,
   jumping, the grapple, both camera views and the adjustable low-res look. No
   enemies yet.
+
+## Feedback on the movement playground (2026-12-24)
+
+Where this differs from the text above, this newer version counts.
+
+### Wall jump
+- A wall jump pushes you off the wall and up.
+- It should be physically realistic: multiple wall jumps in a row are not possible
+  until you have a power-up for it.
+
+### Grappling hook
+- Press Q to fire, release Q to let go.
+- E reels in while the grapple is held.
+- The right mouse button does nothing for the grapple.
+- No jumping during the grapple.
+- The hook has a position and momentum. It takes time to shoot out and to reel
+  back, so there is some time between grapples.
+- There is also a small, configurable cooldown between shots.

@@ -25,6 +25,9 @@
     { "at": [-12, 0, 22], "size": [3, 2.4, 3], "material": "brass" },
     { "at": [-16, 0, 19], "size": [3, 3.6, 3], "material": "brass" },
 
+    { "note": "wall jump practice: tall wall and ledge", "at": [5, 0, 27], "size": [0.6, 6, 4], "material": "brick" },
+    { "at": [8.9, 0, 27], "size": [2, 2.5, 4], "material": "brass" },
+
     { "note": "ramp up to the right gallery", "at": [12, 1.1, 20.5], "size": [4, 0.4, 10], "turn": [-17, 0, 0], "material": "copper" },
     { "note": "right gallery", "at": [16, 0, 27], "size": [8, 3, 5], "material": "iron" },
 
@@ -45,7 +48,7 @@
     { "at": [-16, 0, -1], "size": [5, 5.6, 4], "material": "copper" },
 
     { "note": "grapple tower", "at": [14, 0, 2], "size": [6, 11, 6], "material": "brick" },
-    { "at": [14, 11, 2], "size": [7, 0.5, 7], "material": "brass" },
+    { "at": [14, 11, 2], "size": [6, 0.5, 6], "material": "brass" },
 
     { "note": "beams to swing from", "at": [0, 12, -8], "size": [40, 1, 1.4], "material": "iron" },
     { "at": [0, 12, -15], "size": [40, 1, 1.4], "material": "iron" },
@@ -89,8 +92,9 @@
   "signs": [
     { "at": [-4, 0, 21.5], "turn": 0, "text": "Jump up the brass blocks\nor take the ramp" },
     { "at": [5, 0, 15], "turn": 0, "text": "Sprint and jump\nHold Shift + Space" },
-    { "at": [8, 0, 7], "turn": 0, "text": "Aim at the tower top\nHold right mouse: pull" },
-    { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nSpace: jump off the rope" },
+    { "at": [8, 0, 7], "turn": 0, "text": "Hold Q at the tower top\nAdd E to reel in" },
+    { "at": [2.4, 0, 23.5], "turn": 0, "text": "Jump at the tall wall\nSpace again: kick off" },
+    { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nTap E to lift your feet" },
     { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" }
   ]
 }

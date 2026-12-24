@@ -144,26 +144,23 @@ export class Game {
       player.grounded,
       seconds,
     );
-    if (!hook.attached) {
+    if (hook.phase === 'stowed') {
       rope.hide();
       return;
     }
-    playerModel.reachFor(hook.anchor);
+    const hookPosition = hook.drawPosition(blend);
+    playerModel.reachFor(hookPosition);
     const hand = cameraRig.modelVisible
       ? playerModel.hand
       : cameraRig.camera.localToWorld(FIRST_PERSON_HAND.clone());
-    rope.show(hand, hook.anchor);
+    rope.show(hand, hookPosition);
   }
 
   private hookState(): HookState {
-    const { player } = this;
-    if (player.hook.attached) return 'attached';
-    const target = player.hook.findTarget(
-      this.cameraRig.aimRay(),
-      player.chest,
-      player.collisionBody,
-    );
-    return target ? 'ready' : 'out-of-range';
+    const { hook } = this.player;
+    if (hook.attached) return 'attached';
+    if (!hook.ready) return 'busy';
+    return this.player.canHook(this.cameraRig.aimRay()) ? 'ready' : 'out-of-range';
   }
 
   private readIntent(): PlayerIntent {
@@ -175,8 +172,8 @@ export class Game {
       yaw: cameraRig.yaw,
       sprint: input.isHeld('sprint'),
       jump: input.wasPressed('jump'),
-      hookPull: input.isHeld('hookPull'),
-      hookSwing: input.isHeld('hookSwing'),
+      hookFire: input.isHeld('hookFire'),
+      hookReel: input.isHeld('hookReel'),
       aim: cameraRig.aimRay(),
     };
   }

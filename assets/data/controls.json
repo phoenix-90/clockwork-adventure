@@ -5,7 +5,7 @@
   "right": ["KeyD", "ArrowRight"],
   "sprint": ["ShiftLeft", "ShiftRight"],
   "jump": ["Space"],
-  "hookPull": ["Mouse2"],
-  "hookSwing": ["KeyQ"],
+  "hookFire": ["KeyQ"],
+  "hookReel": ["KeyE"],
   "toggleView": ["KeyV"]
 }

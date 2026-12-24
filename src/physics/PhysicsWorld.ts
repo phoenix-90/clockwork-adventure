@@ -4,6 +4,8 @@ import { Quaternion, Vector3 } from 'three';
 export interface RayHit {
   point: Vector3;
   distance: number;
+  /** Points away from the surface, with length 1. */
+  normal: Vector3;
 }
 
 export interface CharacterShape {
@@ -63,7 +65,7 @@ export class PhysicsWorld {
     maxDistance: number,
     ignore?: CharacterBody,
   ): RayHit | null {
-    const hit = this.world.castRay(
+    const hit = this.world.castRayAndGetNormal(
       new RAPIER.Ray(origin, direction),
       maxDistance,
       true,
@@ -73,7 +75,11 @@ export class PhysicsWorld {
     );
     if (!hit) return null;
     const distance = hit.timeOfImpact;
-    return { distance, point: origin.clone().addScaledVector(direction, distance) };
+    return {
+      distance,
+      point: origin.clone().addScaledVector(direction, distance),
+      normal: new Vector3(hit.normal.x, hit.normal.y, hit.normal.z),
+    };
   }
 
   /** Makes added shapes and moved characters visible to rays and movement. */
