@@ -23,7 +23,10 @@ const colors = {
   tankGreen: [96, 255, 88],
 };
 
-/** A box from corner to corner. Names starting with "glow" are fully lit in the game. */
+/**
+ * A box from corner to corner. Names starting with "glow" are fully lit in the game. Names
+ * starting with "matte" do not shine on models that are made of metal.
+ */
 function box(name, color, from, to, turn) {
   return { name, color: colors[color], from, to, ...turn };
 }
@@ -132,7 +135,7 @@ const tankPart = (name, color, start, end, radius, options) =>
 
 export const models = {
   'laser-sword': [
-    box('grip', 'leather', [-0.6, -0.6, -2.2], [0.6, 0.6, 3]),
+    box('matte_grip', 'leather', [-0.6, -0.6, -2.2], [0.6, 0.6, 3]),
     box('grip_ring', 'brass', [-0.75, -0.75, 0], [0.75, 0.75, 0.6]),
     box('pommel', 'brass', [-0.9, -0.9, 3], [0.9, 0.9, 4]),
     box('guard', 'brass', [-2.4, -0.7, -3], [2.4, 0.7, -2.2]),
@@ -145,12 +148,12 @@ export const models = {
   ],
 
   'steam-rifle': [
-    box('grip', 'wood', [-0.6, -2.8, 0], [0.6, 0.4, 1.6], { origin: [0, 0, 0.8], rotation: [-15, 0, 0] }),
-    box('stock', 'wood', [-0.7, -1.4, 1.6], [0.7, 1.2, 8.6]),
+    box('matte_grip', 'wood', [-0.6, -2.8, 0], [0.6, 0.4, 1.6], { origin: [0, 0, 0.8], rotation: [-15, 0, 0] }),
+    box('matte_stock', 'wood', [-0.7, -1.4, 1.6], [0.7, 1.2, 8.6]),
     box('butt', 'brass', [-0.8, -2, 8.6], [0.8, 1.4, 9.4]),
     box('body', 'brass', [-1, -0.4, -6], [1, 1.8, 1.6]),
     box('trigger', 'darkIron', [-0.2, -1.3, -1.2], [0.2, -0.4, -0.8]),
-    box('foregrip', 'wood', [-0.8, -0.7, -12], [0.8, 0.4, -6]),
+    box('matte_foregrip', 'wood', [-0.8, -0.7, -12], [0.8, 0.4, -6]),
     box('barrel', 'darkIron', [-0.6, 0.4, -20], [0.6, 1.6, -6]),
     box('coil', 'copper', [-0.95, 0.05, -9.6], [0.95, 1.95, -8.8]),
     box('coil', 'copper', [-0.95, 0.05, -12.8], [0.95, 1.95, -12]),

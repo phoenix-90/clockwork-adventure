@@ -6,10 +6,13 @@ import {
   HalfFloatType,
   LinearFilter,
   MathUtils,
+  Mesh,
   MeshStandardMaterial,
   RGBAFormat,
   Vector3,
   type BufferGeometry,
+  type Object3D,
+  type Quaternion,
   type Texture,
 } from 'three';
 
@@ -43,6 +46,24 @@ export function createMetal(map: Texture | null): MeshStandardMaterial {
     envMap: surroundings,
     envMapIntensity: REFLECTION_STRENGTH,
   });
+}
+
+/** Finds the shiny materials of a model. */
+export function findMetal(model: Object3D): MeshStandardMaterial[] {
+  const found: MeshStandardMaterial[] = [];
+  model.traverse((part) => {
+    if (part instanceof Mesh && part.material instanceof MeshStandardMaterial) found.push(part.material);
+  });
+  return found;
+}
+
+/**
+ * For things that are drawn in front of a camera that never turns: moves the reflections as
+ * if that camera looked around with `view`.
+ */
+export function turnReflections(metal: readonly MeshStandardMaterial[], view: Quaternion): void {
+  const surroundingsSeenFromView = view.clone().invert();
+  for (const { envMapRotation } of metal) envMapRotation.setFromQuaternion(surroundingsSeenFromView);
 }
 
 /**

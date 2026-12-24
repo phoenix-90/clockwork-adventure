@@ -149,6 +149,7 @@ Where this differs from the text above, this newer version counts.
 - No special rules, just good physical modelling.
 - Climbing up a narrow shaft by kicking from wall to wall is fine and stays possible.
 
-## Feedback on the look of enemies (2026-12-24)
+## Feedback on the look of enemies and weapons (2026-12-24)
 
 - The metal parts of the enemies are shiny.
+- The metal parts of the weapons are shiny too.

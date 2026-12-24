@@ -5,8 +5,11 @@ import {
   PerspectiveCamera,
   Scene,
   Vector3,
+  type MeshStandardMaterial,
   type Object3D,
+  type Quaternion,
 } from 'three';
+import { findMetal, turnReflections } from '../render/metal';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from './Arsenal';
 import type { LaserSword } from './LaserSword';
@@ -32,6 +35,7 @@ export class FirstPersonWeapons {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.05, 10);
   private readonly models: Record<WeaponId, Object3D>;
+  private readonly metal: MeshStandardMaterial[];
   private readonly glow: RifleGlow;
   private reloadTilt = 0;
 
@@ -43,13 +47,15 @@ export class FirstPersonWeapons {
       sword: library.create(arsenal.sword.tuning.model),
       rifle: library.create(arsenal.rifle.tuning.model),
     };
+    this.metal = WEAPON_IDS.flatMap((id) => findMetal(this.models[id]));
     this.glow = new RifleGlow(this.models.rifle, arsenal.rifle);
     const light = new DirectionalLight('#ffdcae', 3.5);
     light.position.set(1, 3, 2);
     this.scene.add(light, new HemisphereLight('#ffeedd', '#5a4038', 3), ...WEAPON_IDS.map((id) => this.models[id]));
   }
 
-  update(seconds: number): void {
+  /** `view` is where the player looks in the world. */
+  update(seconds: number, view: Quaternion): void {
     const { arsenal, models } = this;
     const reloading = Number(arsenal.rifle.reloading);
     this.reloadTilt = MathUtils.damp(this.reloadTilt, reloading, RELOAD_TILT_SPEED, seconds);
@@ -59,6 +65,7 @@ export class FirstPersonWeapons {
     poseRifle(models.rifle, arsenal.rifle, this.reloadTilt);
     models[arsenal.currentId].position.y -= (1 - arsenal.drawn) * 0.6;
     this.glow.update(seconds);
+    turnReflections(this.metal, view);
     this.scene.updateMatrixWorld();
   }
 

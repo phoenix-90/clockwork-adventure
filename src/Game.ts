@@ -140,10 +140,13 @@ export class Game {
     const models = await ModelLibrary.load({
       matte: [
         'player',
-        ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
         ...Object.values(targetsTuning).map(({ model }) => model),
       ],
-      metal: [enemiesTuning.spider.model, enemiesTuning.drone.model],
+      metal: [
+        ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
+        enemiesTuning.spider.model,
+        enemiesTuning.drone.model,
+      ],
     });
     return new Game(
       { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, room, materials, models, physics, sounds },
@@ -216,7 +219,7 @@ export class Game {
     if (settings.values.impactFrames && !paused) cameraRig.shake(impactEffects.shake);
 
     this.roomView.animate(seconds);
-    firstPersonWeapons.update(seconds);
+    firstPersonWeapons.update(seconds, cameraRig.camera.quaternion);
     this.drawPlayer(blend, seconds);
 
     const { camera, modelVisible } = cameraRig;

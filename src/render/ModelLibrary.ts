@@ -14,11 +14,13 @@ import { AssetError } from '../core/assets';
 import type { SettingsData } from '../core/Settings';
 import { createMetal, roundOff } from './metal';
 
-/** How everything on a model looks that does not glow. */
+/** What a model is made of. On metal ones, everything shines that does not glow or is matte. */
 export type Finish = 'matte' | 'metal';
 
 /** Boxes whose name starts with this are drawn fully lit. */
 const GLOW_PREFIX = 'glow';
+/** On a metal model, boxes whose name starts with this do not shine, like wood and leather. */
+const MATTE_PREFIX = 'matte';
 const FLASH_SECONDS = 0.15;
 const FLASH_BRIGHTNESS = 0.45;
 
@@ -78,7 +80,7 @@ export class ModelLibrary {
     const glows = mesh.name.startsWith(GLOW_PREFIX);
     if (glows) {
       mesh.material = new MeshBasicMaterial({ map, fog: false });
-    } else if (finish === 'metal') {
+    } else if (finish === 'metal' && !mesh.name.startsWith(MATTE_PREFIX)) {
       mesh.material = createMetal(map);
       roundOff(mesh.geometry);
     } else {
