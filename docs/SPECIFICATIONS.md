@@ -148,3 +148,7 @@ Where this differs from the text above, this newer version counts.
   that can be gained becomes much smaller after the first kick.
 - No special rules, just good physical modelling.
 - Climbing up a narrow shaft by kicking from wall to wall is fine and stays possible.
+
+## Feedback on the look of enemies (2026-12-24)
+
+- The metal parts of the enemies are shiny.

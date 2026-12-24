@@ -3,8 +3,8 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  MeshStandardMaterial,
   NearestFilter,
-  type MeshStandardMaterial,
   type Object3D,
   type Texture,
 } from 'three';
@@ -12,6 +12,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AssetError } from '../core/assets';
 import type { SettingsData } from '../core/Settings';
+import { createMetal, roundOff } from './metal';
+
+/** How everything on a model looks that does not glow. */
+export type Finish = 'matte' | 'metal';
 
 /** Boxes whose name starts with this are drawn fully lit. */
 const GLOW_PREFIX = 'glow';
@@ -22,24 +26,32 @@ const FLASH_BRIGHTNESS = 0.45;
 export class ModelLibrary {
   private readonly textures = new Set<Texture>();
 
-  private constructor(private readonly models: Map<string, Object3D>) {
-    for (const model of models.values()) {
+  private constructor(
+    private readonly models: Map<string, Object3D>,
+    finishes: Map<string, Finish>,
+  ) {
+    for (const [name, model] of models) {
+      const finish = finishes.get(name) ?? 'matte';
       model.traverse((part) => {
-        if (part instanceof Mesh) this.useGameMaterial(part);
+        if (part instanceof Mesh) this.useGameMaterial(part, finish);
       });
       joinBoxes(model);
     }
   }
 
-  static async load(names: string[]): Promise<ModelLibrary> {
+  static async load(names: Record<Finish, string[]>): Promise<ModelLibrary> {
     const loader = new GLTFLoader();
-    const entries = [...new Set(names)].map(async (name) => {
+    const finishes = new Map<string, Finish>([
+      ...names.matte.map((name) => [name, 'matte'] as const),
+      ...names.metal.map((name) => [name, 'metal'] as const),
+    ]);
+    const entries = [...finishes.keys()].map(async (name) => {
       const file = await loader.loadAsync(`models/${name}.glb`).catch(() => {
         throw new AssetError(`Could not load assets/models/${name}.glb`);
       });
       return [name, file.scene as Object3D] as const;
     });
-    return new ModelLibrary(new Map(await Promise.all(entries)));
+    return new ModelLibrary(new Map(await Promise.all(entries)), finishes);
   }
 
   /** Makes a new copy with its own materials, so it can flash by itself. */
@@ -60,13 +72,18 @@ export class ModelLibrary {
     }
   }
 
-  /** Blockbench exports realistic materials. The game uses simpler, flatter ones. */
-  private useGameMaterial(mesh: Mesh): void {
+  /** Blockbench exports realistic materials. The game uses its own ones. */
+  private useGameMaterial(mesh: Mesh, finish: Finish): void {
     const { map } = mesh.material as MeshStandardMaterial;
     const glows = mesh.name.startsWith(GLOW_PREFIX);
-    mesh.material = glows
-      ? new MeshBasicMaterial({ map, fog: false })
-      : new MeshLambertMaterial({ map });
+    if (glows) {
+      mesh.material = new MeshBasicMaterial({ map, fog: false });
+    } else if (finish === 'metal') {
+      mesh.material = createMetal(map);
+      roundOff(mesh.geometry);
+    } else {
+      mesh.material = new MeshLambertMaterial({ map });
+    }
     mesh.castShadow = !glows;
     if (map) this.textures.add(map);
   }
@@ -114,8 +131,10 @@ export function findPart(model: Object3D, name: string, modelName: string): Obje
 export function flashAfterHit(model: Object3D, secondsSinceHit: number): void {
   const amount = FLASH_BRIGHTNESS * Math.max(0, 1 - secondsSinceHit / FLASH_SECONDS);
   model.traverse((part) => {
-    if (part instanceof Mesh && part.material instanceof MeshLambertMaterial) {
-      part.material.emissive.setScalar(amount);
+    if (!(part instanceof Mesh)) return;
+    const { material } = part;
+    if (material instanceof MeshLambertMaterial || material instanceof MeshStandardMaterial) {
+      material.emissive.setScalar(amount);
     }
   });
 }

@@ -137,13 +137,14 @@ export class Game {
           SoundPlayer.load(COMBAT_SOUNDS, data),
         ),
       ]);
-    const models = await ModelLibrary.load([
-      'player',
-      ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
-      ...Object.values(targetsTuning).map(({ model }) => model),
-      enemiesTuning.spider.model,
-      enemiesTuning.drone.model,
-    ]);
+    const models = await ModelLibrary.load({
+      matte: [
+        'player',
+        ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
+        ...Object.values(targetsTuning).map(({ model }) => model),
+      ],
+      metal: [enemiesTuning.spider.model, enemiesTuning.drone.model],
+    });
     return new Game(
       { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, room, materials, models, physics, sounds },
       canvas,

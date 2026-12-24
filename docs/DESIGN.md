@@ -131,6 +131,9 @@ assets/       everything meant to be edited without touching code
 - **Being defeated** sends you to the start of the room and restores everything.
 - **Low-res look:** the 3D picture is drawn at a small size and enlarged with hard
   pixels. The HUD stays sharp so it can be read.
+- **Enemies are shiny metal** (`src/render/metal.ts`). They reflect a simple painted hall with
+  lamps, not the real room, which would cost much more. Their box faces catch the light as if
+  they were slightly rounded, so highlights move across them.
 - **Low-poly look:** adjustable through how many sides round shapes get.
 
 ## Checking the game in an automated browser
@@ -154,6 +157,7 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 
 - 16 Blockbench units are 1 metre, and models look towards north (-Z).
 - Boxes whose name starts with `glow` are drawn fully lit.
+- On enemies, everything that does not glow is metal. Its colour comes from the texture.
 - Weapons have their grip at the centre of the grid.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.
