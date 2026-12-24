@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NO_BUTTONS } from '../src/combat/Weapon';
 import { toVector, type EnemyPlacement, type RoomData } from '../src/world/roomData';
 import { SafeZones } from '../src/world/SafeZones';
@@ -96,6 +96,22 @@ describe('safe zone', () => {
       arena.wait(1, OUTSIDE);
       expect(attack(button, new Vector3(0, 0, -0.1))).toBeGreaterThan(0);
     });
+  });
+
+  it.each([
+    ['out of it', INSIDE, -1],
+    ['into it', new Vector3(0, 0, -6), 1],
+  ])('stops a piercing shot on its way %s, but not before', (_, player, towards) => {
+    setUp({ kind: 'drone', at: [0, 1.2, -3] }, { kind: 'drone', at: [0, 1.2, 3] });
+    // They would not stay where they are.
+    const hits = arena.enemies.drones.map((drone) => vi.spyOn(drone, 'takeHit').mockReturnValue());
+    const origin = player.clone().add(new Vector3(0, 1.2, towards === 1 ? 0 : 3));
+    const strike = { damage: 10, color: '#ffffff', knockback: 0, piercing: true };
+    const direction = new Vector3(0, 0, towards);
+    const stopped = arena.combat.battlefield.hitAlong(origin, direction, 50, strike, 'enemies');
+    expect(stopped?.z).toBeCloseTo(0);
+    const [outside, inside] = hits.map(({ mock }) => mock.calls.length);
+    expect([outside, inside]).toEqual(towards === 1 ? [1, 0] : [0, 1]);
   });
 
   it('is never entered by enemies, even when they fight right next to it', () => {

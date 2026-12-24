@@ -2,11 +2,11 @@ import type { Quaternion, Scene, Vector3 } from 'three';
 import { FireDummyView } from '../enemies/FireDummyView';
 import { makeGlow } from '../render/glow';
 import type { ModelLibrary } from '../render/ModelLibrary';
-import { Sparks } from '../render/Sparks';
+import { HOT_METAL, Sparks } from '../render/Sparks';
 import { BoltsView } from './BoltsView';
 import type { Combat } from './Combat';
 import type { CombatEvent, ImpactEvent } from './events';
-import { ImpactStar } from './ImpactStar';
+import { ImpactStars } from './ImpactStars';
 import type { PracticeTarget } from './PracticeTarget';
 import { PracticeTargetView } from './PracticeTargetView';
 import { atStrength } from './SteamRifle';
@@ -17,19 +17,24 @@ export interface CombatPicture {
   /** Seconds since the last picture. 0 while nothing moves. */
   seconds: number;
   cameraRotation: Quaternion;
-  impactFrame: boolean;
+  /** Seconds since the last picture, also while nothing moves. */
+  realSeconds: number;
+  showStars: boolean;
   /** Tells where new bolts come out of the weapon. */
   muzzle: () => Vector3;
 }
+
+/** Enough for a shot at full power through eight victims. */
+const MOST_SPARKS = 600;
 
 /** Draws the fight: targets, laser bolts and hits. */
 export class CombatView {
   private readonly bolts = new BoltsView();
   /** Bits of laser light that fly off where a bolt or blade hits. */
-  private readonly sparks = new Sparks();
+  private readonly sparks = new Sparks(HOT_METAL, MOST_SPARKS);
   /** Bits of metal from broken targets. */
   private readonly pieces = new Sparks();
-  private readonly star = new ImpactStar();
+  private readonly stars = new ImpactStars();
   private readonly targets: (PracticeTargetView | FireDummyView)[];
 
   constructor(
@@ -42,17 +47,19 @@ export class CombatView {
       this.bolts.group,
       makeGlow(this.sparks.mesh),
       this.pieces.mesh,
-      this.star.mesh,
+      this.stars.group,
       ...this.targets.map(({ group }) => group),
     );
   }
 
-  update({ events, blend, seconds, cameraRotation, impactFrame, muzzle }: CombatPicture): void {
+  update(picture: CombatPicture): void {
+    const { events, blend, seconds, realSeconds, cameraRotation, showStars, muzzle } = picture;
     this.bolts.update(this.combat.bolts, blend, muzzle);
     for (const event of events) if (event.type === 'impact') this.showImpact(event);
     const { sparks, pieces } = this;
     for (const target of this.targets) target.update({ seconds, cameraRotation, sparks, pieces });
-    this.star.update(impactFrame, cameraRotation);
+    this.stars.group.visible = showStars;
+    this.stars.update(realSeconds, cameraRotation);
     this.sparks.update(seconds);
     this.pieces.update(seconds);
   }
@@ -62,9 +69,11 @@ export class CombatView {
       this.sparks.burst(point, color, 10, 5);
       return;
     }
-    const count = Math.round(atStrength(this.combat.arsenal.rifle.tuning.impact.sparks, shotStrength));
+    const { sparks, frameTime } = this.combat.arsenal.rifle.tuning.impact;
+    const count = Math.round(atStrength(sparks, shotStrength));
     this.sparks.burst(point, color, count, atStrength([6, 13], shotStrength));
-    this.star.place(point, color, atStrength([0.8, 2.4], shotStrength));
+    const size = atStrength([0.8, 2.4], shotStrength);
+    this.stars.place(point, color, size, atStrength(frameTime, shotStrength));
   }
 }
 

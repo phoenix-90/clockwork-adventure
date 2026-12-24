@@ -33,12 +33,15 @@ export interface RifleTuning extends WeaponTuning {
   impact: {
     /** Seconds the game stands still. */
     freezeTime: PowerRange;
-    /** Seconds the black and white impact frames last. */
+    /** Seconds that the black and white impact frames last, and the star at each victim. */
     frameTime: PowerRange;
     shake: PowerRange;
     sparks: PowerRange;
   };
 }
+
+/** Rounding may leave a shot at full power just below 1. */
+const FULL_STRENGTH = 0.9999;
 
 /** Picks the value for a shot strength between 0 (quick shot) and 1 (full power). */
 export function atStrength([quick, full]: PowerRange, strength: number): number {
@@ -47,7 +50,8 @@ export function atStrength([quick, full]: PowerRange, strength: number): number 
 
 /**
  * Shoots when the trigger is released. Holding the trigger powers up the shot, which
- * uses more of the charge, and never more than what is left. R reloads.
+ * uses more of the charge, and never more than what is left. A shot at full power goes
+ * through everyone in its way. R reloads.
  */
 export class SteamRifle implements Weapon {
   /** From 0 (empty) to 1 (full). */
@@ -174,6 +178,7 @@ export class SteamRifle implements Weapon {
         color: this.colorOf(strength),
         knockback: atStrength(tuning.knockback, strength),
         shotStrength: strength,
+        piercing: strength >= FULL_STRENGTH,
       },
       hits: 'enemies',
     });

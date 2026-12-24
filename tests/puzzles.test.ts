@@ -175,6 +175,18 @@ describe('button', () => {
     expect(count('broken')).toBe(0);
   });
 
+  it('is turned on by a piercing shot, which then hits the wall and nothing behind it', () => {
+    const behind = { ...BUTTON, name: 'behind', at: [0, 1.5, -10.25], turn: 180 } as SwitchData;
+    setUp({ switches: [BUTTON, behind], doors: [{ ...DOOR, switches: ['behind'] }] });
+    const start = new Vector3(0, 1.5, -5);
+    const strike = { damage: 300, color: '#ffffff', knockback: 0, piercing: true };
+    const ahead = new Vector3(0, 0, -1);
+    const stopped = combat.battlefield.hitAlong(start, ahead, 20, strike, 'enemies');
+    expect([isOn(0), isOn(1)]).toEqual([true, false]);
+    // The surface of the closed door.
+    expect(stopped?.z).toBeCloseTo(-9.8);
+  });
+
   it.each([
     [0, [0, 0, 1]],
     [90, [1, 0, 0]],

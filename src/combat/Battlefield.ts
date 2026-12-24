@@ -33,6 +33,8 @@ export interface Strike {
   knockback: number;
   /** Only for rifle shots: from 0 (quick shot) to 1 (full power). */
   shotStrength?: number;
+  /** Goes through everyone it hits, at full strength, until something solid stops it. */
+  piercing?: boolean;
 }
 
 /** Knows everything that can be hit, and passes on the damage. */
@@ -56,8 +58,9 @@ export class Battlefield {
   }
 
   /**
-   * Hits the first thing on a line. Returns where the line was stopped, if it was. The edge of
-   * a safe zone stops it like a wall.
+   * Hits the first thing on a line, or everyone up to the first wall if the strike is piercing.
+   * Returns where the line was stopped, if it was. The edge of a safe zone stops it like a wall.
+   * `struck` remembers who the same attack went through, so that nobody is hit twice.
    */
   hitAlong(
     origin: Vector3,
@@ -65,21 +68,28 @@ export class Battlefield {
     distance: number,
     strike: Strike,
     hits: 'enemies' | 'player',
+    struck = new Set<HitShape>(),
   ): Vector3 | null {
     const edge = this.safeZones.findEdge(origin, direction, distance);
     const reach = edge ? edge.distanceTo(origin) : distance;
-    const hit = this.physics.raycast(origin, direction, reach, undefined, hits);
-    if (!hit) {
-      if (edge) this.land(strike, edge, direction);
-      return edge;
-    }
-    if (hit.player) {
-      this.hurtPlayer(strike.damage, direction.clone().multiplyScalar(strike.knockback), hit.point);
-    } else {
+    // Rays still see whoever died in this step.
+    const canBeHit = (hitBox: HitShape) =>
+      !struck.has(hitBox) && this.hittables.get(hitBox)?.alive !== false;
+    const findNext = () => this.physics.raycast(origin, direction, reach, undefined, hits, canBeHit);
+    const byPlayer = hits === 'enemies';
+
+    for (let hit = findNext(); hit; hit = findNext()) {
       const victim = hit.hitBox && this.hittables.get(hit.hitBox);
-      this.land(strike, hit.point, direction, victim, hits === 'enemies');
+      if (hit.player) {
+        this.hurtPlayer(strike.damage, direction.clone().multiplyScalar(strike.knockback), hit.point);
+      } else {
+        this.land(strike, hit.point, direction, victim, byPlayer, struck.size > 0);
+      }
+      if (!victim || !strike.piercing) return hit.point;
+      struck.add(victim.hitBox);
     }
-    return hit.point;
+    if (edge) this.land(strike, edge, direction, undefined, byPlayer, struck.size > 0);
+    return edge;
   }
 
   /** Hits everything around `direction` that is not behind a wall or the edge of a safe zone. */
@@ -131,17 +141,18 @@ export class Battlefield {
     direction: Vector3,
     victim?: Hittable,
     byPlayer = true,
+    followUp = false,
   ): void {
     const { damage, color, knockback, shotStrength } = strike;
     const hurt = byPlayer && victim !== undefined;
-    this.events.emit({ type: 'impact', point, color, hurt, shotStrength });
+    this.events.emit({ type: 'impact', point, color, hurt, shotStrength, followUp });
     if (!victim) return;
     victim.takeHit(damage, direction.clone().multiplyScalar(knockback));
-    this.reportIfBroken(victim);
+    this.reportIfBroken(victim, followUp);
   }
 
-  private reportIfBroken({ alive, isMachine, hitBox }: Hittable): void {
+  private reportIfBroken({ alive, isMachine, hitBox }: Hittable, followUp = false): void {
     if (alive || !isMachine) return;
-    this.events.emit({ type: 'broken', point: hitBox.center.clone() });
+    this.events.emit({ type: 'broken', point: hitBox.center.clone(), followUp });
   }
 }

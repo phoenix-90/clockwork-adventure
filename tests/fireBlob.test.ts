@@ -125,6 +125,29 @@ describe('fire blob', () => {
     expect(happened('broken')).toHaveLength(0);
   });
 
+  it('does not stop a piercing shot, which goes on through the enemies behind it', () => {
+    arena.addBox(0, -1, -8, [6, 1, 6]);
+    const blob = setUp(SPOT, [
+      { kind: 'drone', at: [0, 1, -4] },
+      { kind: 'spider', at: [0, 0, -8] },
+    ]);
+    waitForJump(blob);
+    const [drone] = arena.enemies.drones;
+    const [spider] = arena.enemies.spiders;
+    // All in one line, wherever they were.
+    blob.hitBox.moveTo(new Vector3(0, 0.6, 0));
+    drone.hitBox.moveTo(new Vector3(0, 0.6, -3));
+    spider.hitBox.moveTo(new Vector3(0, 0.6, -6));
+    arena.physics.step();
+
+    const strike = { damage: 300, color: '#fff', knockback: 11, piercing: true };
+    const start = new Vector3(0, 0.6, 5);
+    arena.combat.battlefield.hitAlong(start, new Vector3(0, 0, -1), 20, strike, 'enemies');
+    expect(blob.alive).toBe(false);
+    expect(drone.alive).toBe(false);
+    expect(spider.health.max - spider.health.current).toBe(300);
+  });
+
   it('leaves lava bits that land on the floor and are gone after a few seconds', () => {
     const blob = setUp(SPOT);
     waitForJump(blob);

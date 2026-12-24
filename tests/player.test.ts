@@ -288,11 +288,11 @@ describe('grappling hook', () => {
 
   it('comes back after a miss and does not fire again by itself', () => {
     standAt(0, 0, 27);
-    const sky = new Vector3(0, 60, 20);
-    playUntil(() => player.hook.phase === 'returning', HOLD, sky);
+    const farWall = new Vector3(0, 8, -34);
+    playUntil(() => player.hook.phase === 'returning', HOLD, farWall);
     expect(player.hook.position.distanceTo(player.chest)).toBeGreaterThan(grapple.range - 2);
-    playUntil(() => player.hook.phase === 'stowed', HOLD, sky);
-    play(1, HOLD, sky);
+    playUntil(() => player.hook.phase === 'stowed', HOLD, farWall);
+    play(1, HOLD, farWall);
     expect(player.hook.phase).toBe('stowed');
   });
 

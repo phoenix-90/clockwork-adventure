@@ -51,6 +51,18 @@ function molten(seed) {
   };
 }
 
+/** Dusty glass with daylight behind it, in dark bars. The dirt gathers along the bars. */
+function skylight(glass, bars, paneSize, seed) {
+  const toBar = (p) => Math.min(p, paneSize - 1 - p);
+  return (x, y) => {
+    const distance = Math.min(toBar(x % paneSize), toBar(y % paneSize));
+    if (distance === 0) return shade(bars, 0.85 + noise(x, y, seed) * 0.3);
+    const pane = noise(Math.floor(x / paneSize), Math.floor(y / paneSize), seed);
+    const dirt = noise(x, y, seed + 1) * (distance < 3 ? 0.28 : 0.1);
+    return shade(glass, 0.86 + pane * 0.14 - dirt);
+  };
+}
+
 const textures = {
   'brass.png': plates([190, 142, 62], 16, 1),
   'iron.png': plates([92, 94, 102], 32, 2),
@@ -58,6 +70,7 @@ const textures = {
   'brick.png': bricks([134, 74, 56], 4),
   'planks.png': planks([128, 88, 54], 5),
   'molten.png': molten(6),
+  'skylight.png': skylight([240, 196, 128], [70, 52, 42], 16, 7),
 };
 
 mkdirSync(outputDir, { recursive: true });

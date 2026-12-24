@@ -236,13 +236,13 @@ export class Game {
     this.drawPlayer(blend, seconds);
 
     const { camera, modelVisible } = cameraRig;
-    const impactFrame = settings.values.impactFrames ? impactEffects.frame : 'none';
     this.combatView.update({
       events,
       blend,
       seconds,
       cameraRotation: camera.quaternion,
-      impactFrame: impactFrame !== 'none',
+      realSeconds: frameSeconds,
+      showStars: settings.values.impactFrames,
       muzzle: () => (modelVisible ? this.playerModel.muzzle : firstPersonWeapons.muzzle(camera)),
     });
     this.puzzlesView.update(blend, seconds);
@@ -264,7 +264,7 @@ export class Game {
       scoped,
     });
     const weaponInView = settings.values.view === 'first' && !scoped;
-    this.screen.showImpactFrame(impactFrame);
+    this.screen.showImpactFrame(settings.values.impactFrames ? impactEffects.frame : 'none');
     this.screen.draw(this.scene, weaponInView ? firstPersonWeapons : undefined);
   }
 

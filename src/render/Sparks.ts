@@ -23,7 +23,7 @@ export interface SparkStyle {
 }
 
 const MAX_SPARKS = 300;
-const HOT_METAL: SparkStyle = { size: 0.09, lifetime: 0.45, gravity: 14 };
+export const HOT_METAL: SparkStyle = { size: 0.09, lifetime: 0.45, gravity: 14 };
 export const STEAM: SparkStyle = { size: 0.2, lifetime: 0.9, gravity: -2.5 };
 /** Big puffs, for steam that hurts. */
 export const HOT_CLOUD: SparkStyle = { size: 0.6, lifetime: 0.9, gravity: -1 };
@@ -35,16 +35,20 @@ export class Sparks {
   private readonly sparks: Spark[] = [];
   private next = 0;
 
-  constructor(private readonly style: SparkStyle = HOT_METAL) {
+  /** With more than `capacity` sparks at once, the oldest disappear early. */
+  constructor(
+    private readonly style: SparkStyle = HOT_METAL,
+    private readonly capacity = MAX_SPARKS,
+  ) {
     const { size } = style;
     this.mesh = new InstancedMesh(
       new BoxGeometry(size, size, size),
       new MeshBasicMaterial({ fog: false }),
-      MAX_SPARKS,
+      capacity,
     );
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
-    for (let i = 0; i < MAX_SPARKS; i++) {
+    for (let i = 0; i < capacity; i++) {
       this.sparks.push({ position: new Vector3(), velocity: new Vector3(), secondsLeft: 0 });
       this.mesh.setColorAt(i, new Color());
     }
@@ -58,7 +62,7 @@ export class Sparks {
       spark.velocity.randomDirection().multiplyScalar(speed * (0.4 + Math.random() * 0.6));
       spark.secondsLeft = this.style.lifetime * (0.5 + Math.random() * 0.5);
       this.mesh.setColorAt(this.next, new Color(color));
-      this.next = (this.next + 1) % MAX_SPARKS;
+      this.next = (this.next + 1) % this.capacity;
     }
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
   }

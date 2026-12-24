@@ -173,3 +173,9 @@ Where this differs from the text above, this newer version counts.
 - There is another room on the other side of the safe room, with simple door puzzles and a flat
   area with lots of dummies to train with.
 - Some of the dummies look like the enemies but do not act like them.
+
+## Feedback: ceilings and piercing shots (2026-12-24)
+
+- The rooms have a ceiling.
+- A shot of the fully charged gun pierces enemies: it goes through them and keeps its power until it
+  hits a wall.

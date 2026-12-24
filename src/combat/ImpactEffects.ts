@@ -6,7 +6,11 @@ export type ImpactFrame = 'none' | 'light' | 'dark';
 
 const SHAKE_FADE_PER_SECOND = 9;
 
-/** Makes rifle hits feel heavy: the game freezes, flashes black and white, and shakes. */
+/**
+ * Makes rifle hits feel heavy: the game freezes, flashes black and white, and shakes. A shot that
+ * goes through several victims only does so for the first. One freeze after another would feel
+ * like stuttering. The others keep the shaking going.
+ */
 export class ImpactEffects {
   /** From 0 (calm) to 1 (strongest). */
   shake = 0;
@@ -30,10 +34,11 @@ export class ImpactEffects {
     for (const event of events) {
       if (event.type !== 'impact' || !event.hurt || event.shotStrength === undefined) continue;
       const strength = event.shotStrength;
+      this.shake = Math.max(this.shake, atStrength(this.tuning.shake, strength));
+      if (event.followUp) continue;
       this.freezeLeft = atStrength(this.tuning.freezeTime, strength);
       this.frameTime = atStrength(this.tuning.frameTime, strength);
       this.frameLeft = this.frameTime;
-      this.shake = Math.max(this.shake, atStrength(this.tuning.shake, strength));
     }
   }
 

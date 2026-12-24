@@ -21,12 +21,17 @@ export type MaterialsData = Record<
     tileSize: number;
     /** 0 (normal) to 1 (fully lit from within). */
     glow?: number;
+    /** False for glass and the like, which lets the sun through. */
+    castsShadow?: boolean;
   }
 >;
 
 /** All room materials by name. */
 export class MaterialLibrary {
-  private constructor(private readonly materials: Map<string, MeshLambertMaterial>) {}
+  private constructor(
+    private readonly data: MaterialsData,
+    private readonly materials: Map<string, MeshLambertMaterial>,
+  ) {}
 
   static async load(data: MaterialsData): Promise<MaterialLibrary> {
     const loader = new TextureLoader();
@@ -47,7 +52,7 @@ export class MaterialLibrary {
       }
       return [name, material] as const;
     });
-    return new MaterialLibrary(new Map(await Promise.all(entries)));
+    return new MaterialLibrary(data, new Map(await Promise.all(entries)));
   }
 
   get(name: string): MeshLambertMaterial {
@@ -57,6 +62,10 @@ export class MaterialLibrary {
       throw new AssetError(`Unknown material "${name}". Known materials: ${known}`);
     }
     return material;
+  }
+
+  castsShadow(name: string): boolean {
+    return this.data[name]?.castsShadow ?? true;
   }
 
   applySettings(settings: Readonly<SettingsData>): void {

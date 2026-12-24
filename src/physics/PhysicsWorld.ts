@@ -156,14 +156,24 @@ export class PhysicsWorld {
     return new CharacterBody(this.world, body, collider, mover, shape.height);
   }
 
-  /** Finds the first solid surface along a ray. `direction` must have length 1. */
+  /**
+   * Finds the first solid surface along a ray. `direction` must have length 1. The ray goes
+   * through hit boxes that `stopsAt` returns false for.
+   */
   raycast(
     origin: Vector3,
     direction: Vector3,
     maxDistance: number,
     ignore?: CharacterBody,
     sight: RaySight = 'level',
+    stopsAt?: (hitBox: HitShape) => boolean,
   ): RayHit | null {
+    const sees =
+      stopsAt &&
+      ((collider: RAPIER.Collider) => {
+        const hitBox = this.hitBoxes.get(collider.handle);
+        return !hitBox || stopsAt(hitBox);
+      });
     const hit = this.world.castRayAndGetNormal(
       new RAPIER.Ray(origin, direction),
       maxDistance,
@@ -171,6 +181,8 @@ export class PhysicsWorld {
       undefined,
       RAY_GROUPS[sight],
       ignore?.collider,
+      undefined,
+      sees,
     );
     if (!hit) return null;
     const distance = hit.timeOfImpact;

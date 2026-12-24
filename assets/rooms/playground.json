@@ -13,8 +13,8 @@
   "safeZones": [
     { "note": "the safe room. It reaches into the walls, so only the doorway shows its light", "at": [0, -0.5, 38.2], "size": [17, 9, 14.6] }
   ],
-  "sky": { "color": "#6b4a34", "light": "#ffeedd", "ground": "#5a4038", "brightness": 3.2 },
-  "sun": { "from": [18, 34, 14], "color": "#ffcf94", "brightness": 5 },
+  "sky": { "color": "#6b4a34", "light": "#ffeedd", "ground": "#6a4c40", "brightness": 3.2 },
+  "sun": { "from": [18, 34, 14], "color": "#ffcf94", "brightness": 6 },
 
   "boxes": [
     { "note": "floor: start", "at": [0, -6, 22], "size": [40, 6, 16], "material": "planks" },
@@ -150,12 +150,48 @@
     { "at": [-17.5, 0, 94], "size": [5, 3.6, 6], "material": "copper" },
     { "note": "shooting room: hides the button from the plate", "at": [0, 0, 90], "size": [6, 3.2, 0.6], "material": "brick" },
     { "note": "running room: walls to run around or jump over", "at": [13.5, 0, 94], "size": [0.8, 1.4, 6], "material": "brass" },
-    { "at": [17, 0, 91], "size": [6, 1.4, 0.8], "material": "brass" }
+    { "at": [17, 0, 91], "size": [6, 1.4, 0.8], "material": "brass" },
+
+    { "note": "first hall, ceiling: planks along the walls and at both ends", "at": [-17.5, 18, -2], "size": [7, 1, 66], "material": "planks" },
+    { "at": [17.5, 18, -2], "size": [7, 1, 66], "material": "planks" },
+    { "at": [0, 18, -34], "size": [28, 1, 2], "material": "planks" },
+    { "at": [0, 18, 30], "size": [28, 1, 2], "material": "planks" },
+    { "note": "its skylight: one box for all windows. Its edges are hidden in the planks", "at": [0, 18.3, -2], "size": [32, 0.3, 66], "material": "skylight" },
+    { "note": "its girders: two along the skylight, the others across. The lower ones end higher than the cogs", "at": [-4, 17.6, -2], "size": [1.2, 1.2, 64], "material": "iron" },
+    { "at": [4, 17.6, -2], "size": [1.2, 1.2, 64], "material": "iron" },
+    { "at": [0, 17.3, 19], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, 9], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, -1], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, -11], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, -21], "size": [40, 1.2, 0.8], "material": "iron" },
+
+    { "note": "second hall, ceiling: planks along the walls and at both ends", "at": [-17.5, 18, -61.5], "size": [7, 1, 53], "material": "planks" },
+    { "at": [17.5, 18, -61.5], "size": [7, 1, 53], "material": "planks" },
+    { "at": [0, 18, -87], "size": [28, 1, 2], "material": "planks" },
+    { "at": [0, 18, -36], "size": [28, 1, 2], "material": "planks" },
+    { "note": "its skylight", "at": [0, 18.3, -62], "size": [32, 0.3, 52], "material": "skylight" },
+    { "note": "its girders", "at": [-4, 17.6, -61.5], "size": [1.2, 1.2, 51], "material": "iron" },
+    { "at": [4, 17.6, -61.5], "size": [1.2, 1.2, 51], "material": "iron" },
+    { "at": [0, 17.3, -46], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, -56], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, -66], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, -76], "size": [40, 1.2, 0.8], "material": "iron" },
+
+    { "note": "training yard, ceiling: planks along the walls and at both ends", "at": [-17.5, 18, 64], "size": [7, 1, 38], "material": "planks" },
+    { "at": [17.5, 18, 64], "size": [7, 1, 38], "material": "planks" },
+    { "at": [0, 18, 46], "size": [28, 1, 2], "material": "planks" },
+    { "at": [0, 18, 82], "size": [28, 1, 2], "material": "planks" },
+    { "note": "its skylight", "at": [0, 18.3, 64], "size": [32, 0.3, 36], "material": "skylight" },
+    { "note": "its girders", "at": [-4, 17.6, 64], "size": [1.2, 1.2, 36], "material": "iron" },
+    { "at": [4, 17.6, 64], "size": [1.2, 1.2, 36], "material": "iron" },
+    { "at": [0, 17.3, 56], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, 64], "size": [40, 1.2, 0.8], "material": "iron" },
+    { "at": [0, 17.3, 72], "size": [40, 1.2, 0.8], "material": "iron" }
   ],
 
   "cylinders": [
     { "note": "boiler", "at": [-15, 0, -28], "radius": 2.6, "height": 6, "material": "copper" },
-    { "note": "boiler chimney", "at": [-15, 6, -28], "radius": 0.7, "height": 9, "material": "iron" },
+    { "note": "boiler chimney. All chimneys end inside the planks of the ceiling", "at": [-15, 6, -28], "radius": 0.7, "height": 12.2, "material": "iron" },
     { "note": "pipes along the walls. They are turned around their middle, 32 m above this place", "at": [-19.4, -23, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
     { "at": [-19.5, -24.4, -2], "radius": 0.3, "height": 64, "turn": [90, 0, 0], "material": "brass" },
     { "at": [19.4, -19, -2], "radius": 0.45, "height": 64, "turn": [90, 0, 0], "material": "copper" },
@@ -172,11 +208,11 @@
     { "at": [9, -7, -53.5], "radius": 0.4, "height": 14.6, "material": "iron" },
     { "at": [7, -7, -60.8], "radius": 0.4, "height": 14, "material": "iron" },
     { "note": "boiler in the clock tower yard", "at": [-16, 0, -83], "radius": 2.6, "height": 7, "material": "copper" },
-    { "at": [-16, 7, -83], "radius": 0.7, "height": 9, "material": "iron" },
+    { "at": [-16, 7, -83], "radius": 0.7, "height": 11.2, "material": "iron" },
     { "note": "training yard: boilers in the corners, and pipes turned around their middle", "at": [-17.4, 0, 48.8], "radius": 2, "height": 5, "material": "copper" },
-    { "at": [-17.4, 5, 48.8], "radius": 0.6, "height": 13, "material": "iron" },
+    { "at": [-17.4, 5, 48.8], "radius": 0.6, "height": 13.2, "material": "iron" },
     { "at": [17.4, 0, 48.8], "radius": 2, "height": 5, "material": "copper" },
-    { "at": [17.4, 5, 48.8], "radius": 0.6, "height": 13, "material": "iron" },
+    { "at": [17.4, 5, 48.8], "radius": 0.6, "height": 13.2, "material": "iron" },
     { "at": [-19.4, -9, 64], "radius": 0.45, "height": 36, "turn": [90, 0, 0], "material": "copper" },
     { "at": [19.4, -9, 64], "radius": 0.45, "height": 36, "turn": [90, 0, 0], "material": "brass" }
   ],

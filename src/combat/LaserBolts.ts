@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import type { HitShape } from '../physics/PhysicsWorld';
 import type { Battlefield, Strike } from './Battlefield';
 
 export interface BoltData {
@@ -16,6 +17,8 @@ export class Bolt {
   travelled = 0;
   previousTravelled = 0;
   spent = false;
+  /** Everyone it went through. */
+  readonly struck = new Set<HitShape>();
 
   constructor(readonly data: BoltData) {}
 
@@ -52,7 +55,7 @@ export class LaserBolts {
     const { direction, speed, range, strike, hits } = bolt.data;
     const start = bolt.pointAt(bolt.travelled);
     const distance = Math.min(speed * dt, range - bolt.travelled);
-    const stopped = this.battlefield.hitAlong(start, direction, distance, strike, hits);
+    const stopped = this.battlefield.hitAlong(start, direction, distance, strike, hits, bolt.struck);
 
     bolt.previousTravelled = bolt.travelled;
     bolt.travelled += stopped ? stopped.distanceTo(start) : distance;

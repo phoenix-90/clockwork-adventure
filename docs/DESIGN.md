@@ -90,9 +90,14 @@ assets/       everything meant to be edited without touching code
   shooting. Putting the rifle away or pausing lets go of a powered-up shot without firing.
 - **Power colours** go from blue over violet and pink to gold. They show on the rifle, the
   ring around the crosshair, the charge bar and the laser itself.
+- **A rifle shot at full power goes through everyone in its way,** with full damage and push for each,
+  until a wall, a closed door or the edge of a safe zone stops it. Any weaker shot stops at the first
+  hit. `piercing` on a `Strike` does this, so other weapons can use it too. In third person the shot
+  leaves from the eyes, so behind a close victim it drifts away from the crosshair.
 - **Impact frames:** a rifle hit freezes the game for a moment, turns the picture black
   and white, and shakes it. All of it grows with power. The flashes and the shaking can be
-  turned off in the settings, because they are unpleasant or unsafe for some people.
+  turned off in the settings, because they are unpleasant or unsafe for some people. A shot through
+  several victims freezes and flashes only for the first, or it would feel like stuttering.
 - **The rifle's laser is a fast bolt** that has to travel, not an instant beam.
 - **You can fight while grappling.** The left hand holds the rope, the right the weapon.
 - **The hook ignores targets** and only sticks to the level itself.
@@ -152,6 +157,10 @@ assets/       everything meant to be edited without touching code
   door leads back to the yard. Nothing is won there yet.
 - **The test level has two halls** behind the safe room. The second one can be crossed on pillars,
   on a narrow beam, by swinging, or on a high road from the balcony of the first hall.
+- **The high rooms have ceilings with skylights.** The windows are as solid as walls, but the sun shines
+  through them: `"castsShadow": false` in `materials.json` does that for a material. You can hang from
+  the ceiling with the hook, and angry spiders may walk on it.
+- **Drones stay 1.8 m below ceilings,** or the girders would hide you from them.
 - **Build long walls from pieces** of up to about 65 m. The physics gets slightly less exact with
   longer boxes, which makes wall kicks weaker.
 - **Low-res look:** the 3D picture is drawn at a small size and enlarged with hard
@@ -190,6 +199,12 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - Plates and keys must be reachable, and keys work through walls: keep them more than 1.2 m away
   from places where they should be out of reach.
 - Leave a way out of every room whose door closes again.
+
+## Rules for ceilings in room files
+
+- Planks have their underside at 18 m, windows at 18.3 m with their edges hidden in the planks, and
+  girders are lower. Boxes that overlap must not have their undersides at the same height, or they flicker.
+- Cogs stay below 18 m, and chimneys end inside planks, not under glass.
 
 ## Rules for models
 

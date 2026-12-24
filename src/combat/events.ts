@@ -7,7 +7,6 @@ export type CombatEvent =
   | { type: 'shot'; strength: number }
   | {
       type:
-        | 'broken'
         | 'playerHurt'
         | 'spiderSteps'
         | 'spiderRears'
@@ -24,8 +23,20 @@ export type CombatEvent =
         | 'doorCloses';
       point: Vector3;
     }
+  | BrokenEvent
   | BlobEvent
   | ImpactEvent;
+
+/** A machine falls apart. */
+export interface BrokenEvent extends MaybeFollowUp {
+  type: 'broken';
+  point: Vector3;
+}
+
+interface MaybeFollowUp {
+  /** True if the same shot went through somebody else before, so this is not its first hit. */
+  followUp?: boolean;
+}
 
 /** A fire blob leaves the lava, falls back into it, or bursts. */
 export interface BlobEvent {
@@ -34,7 +45,7 @@ export interface BlobEvent {
   radius: number;
 }
 
-export interface ImpactEvent {
+export interface ImpactEvent extends MaybeFollowUp {
   type: 'impact';
   point: Vector3;
   color: string;

@@ -218,6 +218,126 @@ describe('steam rifle', () => {
   });
 });
 
+describe('a rifle shot at full power', () => {
+  const ahead = new Vector3(0, 1.2, -100);
+  const { damage, knockback, fullPowerTime, boltSpeed } = tuning.rifle;
+  const [, fullDamage] = damage;
+  /** Every hit in the order it happened: who, how much damage, and how strong the push is. */
+  let hits: [index: number, damage: number, push: number][];
+
+  /** `lasting` targets survive everything. The others break as usual. */
+  function setUpRow(placements: TargetPlacement[], lasting = true): void {
+    setUp(...placements);
+    hits = [];
+    combat.targets.forEach((target, index) => {
+      const takeHit = target.takeHit.bind(target);
+      vi.spyOn(target, 'takeHit').mockImplementation((amount, push) => {
+        hits.push([index, amount, push.length()]);
+        takeHit(lasting ? 0 : amount, push);
+      });
+    });
+    combat.arsenal.select('rifle');
+    fight(tuning.switchTime + 0.05, NOTHING, ahead);
+    combat.events.take();
+  }
+
+  function shoot(held = fullPowerTime + 0.1): void {
+    fight(held, ATTACK, ahead);
+    fight(1, NOTHING, ahead);
+  }
+
+  const victims = () => hits.map(([index]) => index);
+  const row = (...distances: number[]) => distances.map((distance) => dummyAt(0, -distance));
+  const impacts = () => combat.events.take().filter((event) => event.type === 'impact');
+
+  it('goes through everyone with full damage and push, and stops at the wall', () => {
+    physics.addBox(new Vector3(0, 2, -60), new Vector3(8, 4, 0.2), new Quaternion());
+    setUpRow([...row(5, 6, 8, 20, 21, 50), dummyAt(0, -62)]);
+    shoot();
+    const everything = [fullDamage, expect.closeTo(knockback[1])];
+    expect(hits).toEqual([0, 1, 2, 3, 4, 5].map((index) => [index, ...everything]));
+    const seen = impacts();
+    expect(seen.map(({ hurt }) => hurt)).toEqual([...Array(6).fill(true), false]);
+    expect(seen.at(-1)?.point.z).toBeCloseTo(-59.9);
+  });
+
+  it('is the only one that does so', () => {
+    setUpRow(row(5, 8));
+    // One step short of full power.
+    shoot(fullPowerTime - STEP_SECONDS);
+    expect(victims()).toEqual([0]);
+    expect(hits[0][1]).toBeLessThan(fullDamage);
+    combat.arsenal.reset();
+    shoot(0.05);
+    expect(victims()).toEqual([0, 0]);
+  });
+
+  it('does not happen when the charge is not full', () => {
+    setUpRow(row(5, 8));
+    shoot(0.05);
+    shoot();
+    expect(victims()).toEqual([0, 0]);
+  });
+
+  it('hits each victim once, also when they overlap or stay in the bolt', () => {
+    setUpRow([...row(5, 5, 5.3, 5.6), { ...dummyAt(0, -9), moveTo: [0, 0, -40], moveTime: 0.3 }]);
+    shoot();
+    expect(victims().sort()).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('hits a victim once that flies along with it', () => {
+    setUpRow(row(5));
+    const [target] = combat.targets;
+    fight(fullPowerTime + 0.1, ATTACK, ahead);
+    for (let i = 0; i < 30; i++) {
+      fight(STEP_SECONDS, NOTHING, ahead);
+      const [bolt] = combat.bolts.flying;
+      if (bolt && hits.length > 0) target.placement.at[2] = bolt.pointAt(bolt.travelled).z - 1;
+    }
+    expect(boltSpeed * STEP_SECONDS).toBeGreaterThan(1);
+    expect(target.position.z).toBeLessThan(-40);
+    expect(victims()).toEqual([0]);
+  });
+
+  it('goes on through whoever it destroys', () => {
+    setUpRow(row(5, 5.7, 10), false);
+    shoot();
+    expect(victims()).toEqual([0, 1, 2]);
+    expect(combat.targets.map(({ alive }) => alive)).toEqual([false, false, false]);
+  });
+
+  it('ends at the end of its range', () => {
+    setUpRow(row(tuning.rifle.range - 5, tuning.rifle.range + 5));
+    // Level with the eyes, so that the floor is not in the way.
+    const level = new Vector3(0, EYE_HEIGHT, -200);
+    fight(fullPowerTime + 0.1, ATTACK, level);
+    fight(2, NOTHING, level);
+    expect(victims()).toEqual([0]);
+    expect(combat.bolts.flying).toHaveLength(0);
+  });
+
+  it('is not stopped by somebody who died in the same step', () => {
+    setUpRow(row(5, 6), false);
+    const eyes = new Vector3(0, 1, -4);
+    const strike = { damage: 100, color: '#ffffff', knockback: 0 };
+    const quickBolt = () =>
+      combat.battlefield.hitAlong(eyes, new Vector3(0, 0, -1), 5, strike, 'enemies');
+    quickBolt();
+    quickBolt();
+    expect(victims()).toEqual([0, 1]);
+  });
+
+  it('says which hits are not its first', () => {
+    setUpRow(row(5, 8, 11), false);
+    shoot();
+    const events = combat.events.take();
+    const followUps = (type: 'impact' | 'broken') =>
+      events.flatMap((event) => (event.type === type ? [event.followUp] : []));
+    expect(followUps('broken')).toEqual([false, true, true]);
+    expect(followUps('impact').slice(0, 3)).toEqual([false, true, true]);
+  });
+});
+
 describe('practice targets', () => {
   const ahead = new Vector3(0, 1.2, -2);
 
@@ -258,12 +378,13 @@ describe('practice targets', () => {
 });
 
 describe('impact effects', () => {
-  const hit = (shotStrength?: number): CombatEvent => ({
+  const hit = (shotStrength?: number, followUp = false): CombatEvent => ({
     type: 'impact',
     point: new Vector3(),
     color: '#ffffff',
     hurt: true,
     shotStrength,
+    followUp,
   });
 
   it('freeze the game for a moment, only for rifle hits', () => {
@@ -275,6 +396,26 @@ describe('impact effects', () => {
     effects.step(0.2);
     effects.update(0.2);
     expect([effects.frozen, effects.frame]).toEqual([false, 'none']);
+  });
+
+  it('freeze the game once for a shot through a crowd, and keep it shaking', () => {
+    const effects = new ImpactEffects(tuning.rifle.impact);
+    const [, longestFreeze] = tuning.rifle.impact.freezeTime;
+    let frozenSteps = 0;
+    const pass = () => {
+      effects.step(STEP_SECONDS);
+      effects.update(STEP_SECONDS);
+      if (effects.frozen) frozenSteps++;
+    };
+    effects.handle([hit(1), hit(1, true)]);
+    while (effects.frozen) pass();
+    for (let i = 0; i < 6; i++) {
+      effects.handle([hit(1, true)]);
+      expect([effects.frozen, effects.frame]).toEqual([false, 'none']);
+      expect(effects.shake).toBe(tuning.rifle.impact.shake[1]);
+      pass();
+    }
+    expect(frozenSteps * STEP_SECONDS).toBeLessThanOrEqual(longestFreeze);
   });
 });
 

@@ -98,7 +98,7 @@ export class RoomView {
 
   private addMesh(geometry: BufferGeometry, material: string): Mesh {
     const mesh = new Mesh(geometry, this.materials.get(material));
-    mesh.castShadow = true;
+    mesh.castShadow = this.materials.castsShadow(material);
     mesh.receiveShadow = true;
     this.solids.add(mesh);
     return mesh;

@@ -44,6 +44,13 @@ const POWER_SHOT_STRENGTH = 0.35;
 /** At this distance in metres, a sound is half as loud. */
 const HALF_VOLUME_DISTANCE = 18;
 const HUM_RANGE = 26;
+/** A shot through a crowd makes many sounds at nearly the same time, which would be too loud. */
+const FOLLOW_UP_VOLUME = 0.5;
+
+interface PlacedEvent {
+  point: Vector3;
+  followUp?: boolean;
+}
 
 /** Lets you hear the fight. */
 export class CombatSounds {
@@ -85,31 +92,33 @@ export class CombatSounds {
         break;
       }
       case 'spiderSteps':
-        this.player.play('spiderSteps', { volume: loudness(event.point, listener) ** 2 });
+        this.player.play('spiderSteps', { volume: loudness(event, listener) ** 2 });
         break;
       case 'blobJumps':
       case 'blobLands':
       case 'blobBursts': {
         // They never stop jumping, so you only hear the ones nearby. Small ones sound higher.
         const pitch = 1.35 - 0.6 * event.radius;
-        this.player.play(event.type, { volume: loudness(event.point, listener) ** 3, pitch });
+        this.player.play(event.type, { volume: loudness(event, listener) ** 3, pitch });
         break;
       }
       default: {
-        const volume = 'point' in event ? loudness(event.point, listener) : 1;
+        const volume = 'point' in event ? loudness(event, listener) : 1;
         this.player.play(event.type, { volume });
       }
     }
   }
 
-  private playImpact({ point, hurt, shotStrength }: ImpactEvent, listener: Vector3): void {
-    const volume = loudness(point, listener);
+  private playImpact(event: ImpactEvent, listener: Vector3): void {
+    const { hurt, shotStrength } = event;
+    const volume = loudness(event, listener);
     if (!hurt) this.player.play('laserOnWall', { volume });
     else if (shotStrength === undefined) this.player.play('swordHit', { volume });
     else this.player.play('rifleHit', { volume, pitch: 1.25 - 0.45 * shotStrength });
   }
 }
 
-function loudness(point: Vector3, listener: Vector3): number {
-  return 1 / (1 + point.distanceTo(listener) / HALF_VOLUME_DISTANCE);
+function loudness({ point, followUp }: PlacedEvent, listener: Vector3): number {
+  const share = followUp ? FOLLOW_UP_VOLUME : 1;
+  return share / (1 + point.distanceTo(listener) / HALF_VOLUME_DISTANCE);
 }

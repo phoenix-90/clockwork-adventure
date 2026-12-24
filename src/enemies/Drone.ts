@@ -27,11 +27,14 @@ export interface DroneTuning extends EnemyTuning {
 /** The gun, relative to the middle of the drone. */
 const MUZZLE = new Vector3(0, -0.27, -0.46);
 const WALL_CLEARANCE = 1.6;
+/** Stays this far below ceilings, or their beams would hide you from it. */
+const HEADROOM = 1.8;
 const BODY_RADIUS = 0.5;
 const STRAFE_TURN_SECONDS = 3.5;
 const TURN_SPEED = 7;
 /** How far it leans into its movement, in radians per m/s. */
 const LEAN = 0.05;
+const WORLD_UP = new Vector3(0, 1, 0);
 const FEELERS = [
   new Vector3(1, 0, 0),
   new Vector3(-1, 0, 0),
@@ -98,8 +101,12 @@ export class Drone extends Enemy {
     const toPrey = chest.clone().sub(this.position);
     const distance = Math.hypot(toPrey.x, toPrey.z);
     const ahead = toPrey.clone().setY(0).normalize();
-    const climb = MathUtils.clamp((toPrey.y + hoverHeight) * 2, -speed, speed);
-    if (!inSight) return ahead.multiplyScalar(speed).setY(Math.max(climb, speed * 0.4));
+    const highest = this.spaceAbove() - HEADROOM;
+    const climbTo = (height: number) =>
+      MathUtils.clamp(Math.min(height, highest) * 2, -speed, speed);
+    const climb = climbTo(toPrey.y + hoverHeight);
+    // It looks over whatever is in the way.
+    if (!inSight) return ahead.multiplyScalar(speed).setY(Math.max(climb, climbTo(speed * 0.2)));
 
     this.strafeAge += dt;
     if (this.strafeAge > STRAFE_TURN_SECONDS) {
@@ -112,6 +119,12 @@ export class Drone extends Enemy {
     const forward = MathUtils.clamp((tooFar - tooClose) * 2, -speed, speed);
     const sideways = new Vector3(-ahead.z, 0, ahead.x).multiplyScalar(strafeSpeed * this.strafeSide);
     return ahead.multiplyScalar(forward).add(sideways).setY(climb);
+  }
+
+  /** Metres to the next solid thing above it, as far as it matters for climbing. */
+  private spaceAbove(): number {
+    const reach = HEADROOM + this.tuning.speed;
+    return this.battlefield.physics.raycast(this.position, WORLD_UP, reach)?.distance ?? reach;
   }
 
   private returnHome(): Vector3 {
