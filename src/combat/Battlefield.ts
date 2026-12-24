@@ -104,7 +104,9 @@ export class Battlefield {
       const toPoint = point.clone().sub(origin).normalize();
       if (this.physics.raycast(origin, toPoint, distance)) continue;
       if (this.safeZones.findEdge(origin, toPoint, distance)) continue;
-      this.land(strike, point, toPoint, victim);
+      // Never up or down, which would lift drones out of reach and press spiders into the floor.
+      const away = hitBox.center.clone().sub(origin).setY(0).normalize();
+      this.land(strike, point, away, victim);
     }
   }
 

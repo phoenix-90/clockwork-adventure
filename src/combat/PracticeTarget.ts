@@ -1,27 +1,43 @@
 import { Vector3 } from 'three';
-import type { HitBox, PhysicsWorld } from '../physics/PhysicsWorld';
+import type { FireColors } from '../enemies/FireBlob';
+import type { HitShape, PhysicsWorld } from '../physics/PhysicsWorld';
 import { toVector, type TargetPlacement, type Triple } from '../world/roomData';
-import type { Hittable } from './Battlefield';
+import type { Battlefield, Hittable } from './Battlefield';
 import { Health } from './Health';
 
-/** The format of the entries in assets/data/targets.json. */
-export interface TargetTuning {
-  model: string;
+interface AnyTargetTuning {
   size: Triple;
   health: number;
   respawnTime: number;
 }
+
+export interface MachineTargetTuning extends AnyTargetTuning {
+  model: string;
+  /** The origin of the model is in its middle, instead of between its feet. */
+  centered?: boolean;
+  fire?: undefined;
+}
+
+/** A ball of fire. It has no model, blocks nobody, and bursts instead of falling apart. */
+export interface FireTargetTuning extends AnyTargetTuning {
+  fire: FireColors;
+  model?: undefined;
+}
+
+export type TargetTuning = MachineTargetTuning | FireTargetTuning;
 
 /** How strongly a target that was knocked back returns to its place, and calms down. */
 const RETURN_PULL = 60;
 const RETURN_DAMPING = 9;
 /** A target never comes back on top of the player. */
 const RESPAWN_CLEARANCE = 1.6;
+/** This long after a hit it is back in its place, and needs no more work until the next one. */
+const SETTLE_SECONDS = 3;
 
 /** Something to practise on. It breaks, and comes back after a while. */
 export class PracticeTarget implements Hittable {
-  readonly isMachine = true;
-  readonly hitBox: HitBox;
+  readonly isMachine: boolean;
+  readonly hitBox: HitShape;
   readonly health: Health;
   /** Middle of the underside. */
   readonly position: Vector3;
@@ -35,12 +51,14 @@ export class PracticeTarget implements Hittable {
   constructor(
     readonly placement: TargetPlacement,
     readonly tuning: TargetTuning,
-    physics: PhysicsWorld,
+    private readonly battlefield: Battlefield,
   ) {
+    this.isMachine = !tuning.fire;
     this.health = new Health(tuning.health);
     this.position = toVector(placement.at);
-    this.hitBox = physics.addHitBox(toVector(tuning.size));
+    this.hitBox = createHitShape(tuning, battlefield.physics);
     this.moveHitBox();
+    battlefield.add(this);
   }
 
   get alive(): boolean {
@@ -52,7 +70,11 @@ export class PracticeTarget implements Hittable {
     this.health.damage(damage);
     this.knockSpeed.add(push).setY(0);
     this.secondsSinceHit = 0;
-    if (!this.alive) this.hitBox.setSolid(false);
+    if (this.alive) return;
+    this.hitBox.setSolid(false);
+    if (this.isMachine) return;
+    const point = this.hitBox.center.clone();
+    this.battlefield.events.emit({ type: 'blobBursts', point, radius: this.tuning.size[1] / 2 });
   }
 
   step(dt: number, playerFeet: Vector3): void {
@@ -64,9 +86,9 @@ export class PracticeTarget implements Hittable {
       return;
     }
     this.age += dt;
+    if (!this.placement.moveTo && this.secondsSinceHit > SETTLE_SECONDS) return;
     this.springBack(dt);
-    this.position.copy(this.placeOnPath()).add(this.knockedBy);
-    this.moveHitBox();
+    this.updatePlace();
   }
 
   restore(): void {
@@ -75,7 +97,13 @@ export class PracticeTarget implements Hittable {
     this.secondsSinceHit = Infinity;
     this.knockedBy.set(0, 0, 0);
     this.knockSpeed.set(0, 0, 0);
+    this.updatePlace();
     this.hitBox.setSolid(true);
+  }
+
+  private updatePlace(): void {
+    this.position.copy(this.placeOnPath()).add(this.knockedBy);
+    this.moveHitBox();
   }
 
   /** Goes back and forth, slowing down at both ends. */
@@ -97,4 +125,11 @@ export class PracticeTarget implements Hittable {
     center.y += this.tuning.size[1] / 2;
     this.hitBox.moveTo(center);
   }
+}
+
+function createHitShape({ fire, size }: TargetTuning, physics: PhysicsWorld): HitShape {
+  if (!fire) return physics.addHitBox(toVector(size));
+  const ball = physics.addHitBall();
+  ball.setRadius(size[1] / 2);
+  return ball;
 }

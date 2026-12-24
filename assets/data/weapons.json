@@ -5,8 +5,8 @@
     "name": "Laser sword",
     "model": "laser-sword",
     "color": "#8dffc4",
-    "swing": { "damage": 25, "time": 0.32, "hitMoment": 0.35, "reach": 2.8, "arcDegrees": 110 },
-    "spin": { "damage": 44, "time": 0.7, "hitMoment": 0.4, "reach": 3.2, "arcDegrees": 360 }
+    "swing": { "damage": 25, "knockback": 3, "time": 0.32, "hitMoment": 0.35, "reach": 2.8, "arcDegrees": 110 },
+    "spin": { "damage": 44, "knockback": 8, "time": 0.7, "hitMoment": 0.4, "reach": 3.2, "arcDegrees": 360 }
   },
 
   "rifle": {

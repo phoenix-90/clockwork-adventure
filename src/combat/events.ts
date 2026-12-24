@@ -16,7 +16,12 @@ export type CombatEvent =
         | 'spiderLands'
         | 'spiderVents'
         | 'droneAims'
-        | 'droneShoots';
+        | 'droneShoots'
+        | 'switchOn'
+        | 'switchOff'
+        | 'keyTaken'
+        | 'doorOpens'
+        | 'doorCloses';
       point: Vector3;
     }
   | BlobEvent

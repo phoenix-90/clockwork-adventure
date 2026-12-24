@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { NO_BUTTONS, type WeaponButtons } from '../src/combat/Weapon';
 import { Arena, arsenal, enemiesTuning } from './Arena';
 
 let arena: Arena;
@@ -46,6 +47,33 @@ describe('laser drone', () => {
     arena.wait(5);
     expect(arena.damageTaken).toBe(0);
     expect(arena.enemies.drones[0].position.z).toBeLessThan(-4.5);
+  });
+
+  it('is pushed away by the sword, further by a spin', () => {
+    const { swing, spin } = arsenal.sword;
+    /** Without a speed of its own, only the push moves it. */
+    const hovering = { drone: { ...drone, speed: 0, strafeSpeed: 0 } };
+    const pushedBy = (move: Partial<WeaponButtons>, seconds: number) => {
+      arena.setUp([{ kind: 'drone', at: [0, 3.5, -1.5] }], hovering);
+      arena.wait(seconds, new Vector3(), undefined, { ...NO_BUTTONS, ...move });
+      arena.wait(0.5);
+      expect(arena.enemies.drones[0].position.y).toBeCloseTo(3.5);
+      return distance() - 1.5;
+    };
+    const swung = pushedBy({ attack: true }, swing.time);
+    expect(swung).toBeGreaterThan(0.2);
+    expect(pushedBy({ secondary: true }, spin.time)).toBeGreaterThan(swung + 0.5);
+  });
+
+  it('keeps shooting at a player who follows it and never stops swinging', () => {
+    arena.setUp([{ kind: 'drone', at: [0, 3, -2] }], { drone: { ...drone, health: 1e6 } });
+    const { position } = arena.enemies.drones[0];
+    for (let t = 0; t < 10; t += 0.05) {
+      const player = position.clone().add(new Vector3(0, 0, 2)).setY(0);
+      arena.wait(0.05, player, undefined, { ...NO_BUTTONS, attack: true });
+    }
+    const shots = arena.combat.events.take().filter(({ type }) => type === 'droneShoots');
+    expect(shots.length).toBeGreaterThanOrEqual(3);
   });
 
   it('comes back after a while, but not near the player', () => {

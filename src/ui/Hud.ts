@@ -11,6 +11,8 @@ export interface HudStatus {
   maxHealth: number;
   /** True while nothing can hurt the player. */
   safe: boolean;
+  /** One for each door key the player holds. */
+  keyColors: readonly string[];
   weaponName: string;
   weapon: WeaponStatus;
   /** True while looking through the scope. */
@@ -28,6 +30,7 @@ export class Hud {
   private readonly message = element('div', 'message');
   private readonly pain = element('div', 'pain');
   private readonly speed = element('div', 'speed');
+  private readonly keys = element('div', 'keys');
   private readonly safeLabel = element('div', 'safe-label', 'Safe zone');
   private readonly healthNumber = element('span');
   private readonly healthFill = element('div', 'fill');
@@ -35,6 +38,7 @@ export class Hud {
   private readonly weaponFill = element('div', 'fill');
   private readonly weaponSpending = element('div', 'spending');
   private lastHealth = 0;
+  private lastKeyColors = '';
 
   constructor(
     parent: HTMLElement,
@@ -52,6 +56,7 @@ export class Hud {
         'div',
         'health',
         '',
+        this.keys,
         this.safeLabel,
         element('div', 'health-label', 'Health ', this.healthNumber),
         element('div', 'bar', '', this.healthFill),
@@ -81,6 +86,7 @@ export class Hud {
     this.safeLabel.hidden = !status.safe;
     this.weaponName.textContent = status.weaponName;
     this.updateWeapon(status.weapon);
+    this.updateKeys(status.keyColors);
 
     if (status.health < this.lastHealth) replay(this.pain);
     this.lastHealth = status.health;
@@ -95,6 +101,18 @@ export class Hud {
   showMessage(text: string): void {
     this.message.textContent = text;
     replay(this.message);
+  }
+
+  private updateKeys(colors: readonly string[]): void {
+    const joined = colors.join();
+    if (joined === this.lastKeyColors) return;
+    this.lastKeyColors = joined;
+    const icons = colors.map((color) => {
+      const icon = element('div', 'key');
+      icon.style.background = color;
+      return icon;
+    });
+    this.keys.replaceChildren(...icons);
   }
 
   private updateWeapon({ level, spending, color, hint }: WeaponStatus): void {

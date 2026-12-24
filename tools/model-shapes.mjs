@@ -21,6 +21,8 @@ const colors = {
   rifleLaser: [120, 200, 255],
   enemyLaser: [255, 60, 44],
   tankGreen: [96, 255, 88],
+  /** The game gives these parts their real colour. */
+  plain: [255, 255, 255],
 };
 
 /**
@@ -132,6 +134,16 @@ function onTank(along, right = 0, above = 0) {
 }
 const tankPart = (name, color, start, end, radius, options) =>
   round(name, color, onTank((start + end) / 2), radius, end - start, { tilt: TANK_TILT, ...options });
+
+/** Four bars that make a square, seen from above. They reach from `inner` to `outer`. */
+function square(name, color, inner, outer, bottom, top, length = outer) {
+  return [
+    box(name, color, [-length, bottom, -outer], [length, top, -inner]),
+    box(name, color, [-length, bottom, inner], [length, top, outer]),
+    box(name, color, [-outer, bottom, -length], [-inner, top, length]),
+    box(name, color, [inner, bottom, -length], [outer, top, length]),
+  ];
+}
 
 export const models = {
   'laser-sword': [
@@ -296,5 +308,52 @@ export const models = {
       box('rotor_blade', 'copper', [-9, 12, -0.9], [9, 12.5, 0.9]),
       box('rotor_blade', 'copper', [-0.9, 12, -9], [0.9, 12.5, 9]),
     ]),
+  ],
+  // Puzzles. The game presses the `top` and the `knob` in, and colours the lamps.
+
+  // Lies on the floor and is walked over, so it has to stay flat.
+  'floor-plate': [
+    box('base', 'darkIron', [-14, 0, -14], [14, 0.4, 14]),
+    ...square('rim', 'brass', 12.9, 15, 0, 0.9),
+    ...[[-14, -14], [14, -14], [-14, 14], [14, 14]].map(([x, z]) =>
+      box('bolt', 'copper', [x - 0.7, 0.9, z - 0.7], [x + 0.7, 1.3, z + 0.7]),
+    ),
+    group('lamp', [0, 0, 0], square('glow_lamp', 'plain', 13.5, 14.5, 0.9, 1.2, 12.6)),
+    group('top', [0, 0, 0], [
+      box('plate', 'copper', [-12.6, 0.4, -12.6], [12.6, 1.4, 12.6]),
+      ...square('inlay', 'brass', 9.4, 10.6, 1.4, 1.6),
+      ...[0, 45].map((angle) =>
+        box('inlay', 'brass', [-4, 1.4, -4], [4, angle ? 1.6 : 1.65, 4], { origin: [0, 0, 0], rotation: [0, angle, 0] }),
+      ),
+    ]),
+  ],
+
+  // Its back is at z = 0, on the wall.
+  'wall-button': [
+    ...round('back', 'brass', [0, 0, -0.6], 6.4, 1.2),
+    ...[[-4.4, -4.4], [4.4, -4.4], [-4.4, 4.4], [4.4, 4.4]].map(([x, y]) =>
+      box('bolt', 'iron', [x - 0.6, y - 0.6, -1.7], [x + 0.6, y + 0.6, -1.2]),
+    ),
+    group('lamp', [0, 0, 0], round('glow_lamp', 'plain', [0, 0, -1.3], 5.4, 1)),
+    ...round('ring', 'copper', [0, 0, -1.5], 4.4, 2),
+    group('knob', [0, 0, -2], [
+      ...round('knob', 'brass', [0, 0, -3], 3.6, 3),
+      ...round('knob_cap', 'red', [0, 0, -4.7], 2.6, 0.6),
+    ]),
+  ],
+
+  // Its centre is the middle of the key, because it floats.
+  'door-key': [
+    group('colored', [0, 0, 0], [
+      ...Array.from({ length: 8 }, (_, i) =>
+        box('bow', 'plain', [-1.35, 6, -0.5], [1.35, 7, 0.5], { origin: [0, 3.8, 0], rotation: [0, 0, i * 45] }),
+      ),
+      box('glow_gem', 'plain', [-0.9, 2.9, -0.7], [0.9, 4.7, 0.7], { origin: [0, 3.8, 0], rotation: [0, 0, 45] }),
+    ]),
+    box('collar', 'copper', [-1.1, -0.2, -0.8], [1.1, 0.8, 0.8]),
+    box('shaft', 'brass', [-0.55, -7, -0.55], [0.55, 0, 0.55]),
+    box('collar', 'copper', [-0.85, -2, -0.7], [0.85, -1.4, 0.7]),
+    box('tooth', 'brass', [0.5, -6.8, -0.4], [3, -5.6, 0.4]),
+    box('tooth', 'brass', [0.5, -4.8, -0.4], [2.2, -3.8, 0.4]),
   ],
 };

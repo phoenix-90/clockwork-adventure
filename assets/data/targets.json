@@ -7,8 +7,13 @@
   },
   "disc": {
     "model": "target-disc",
+    "centered": true,
     "size": [1.15, 1.15, 0.4],
     "health": 80,
     "respawnTime": 3
-  }
+  },
+
+  "spider-dummy": { "looksLike": "spider", "respawnTime": 3 },
+  "drone-dummy": { "looksLike": "drone", "respawnTime": 3 },
+  "fire-blob-dummy": { "looksLike": "fireBlob", "respawnTime": 3 }
 }

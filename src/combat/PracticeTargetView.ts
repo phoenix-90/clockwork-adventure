@@ -1,44 +1,75 @@
-import { Group, MathUtils, type Object3D, type Quaternion } from 'three';
-import { flashAfterHit, type ModelLibrary } from '../render/ModelLibrary';
+import { Box3, Group, MathUtils, type Object3D, type Quaternion } from 'three';
+import { flashAfterHit } from '../render/ModelLibrary';
 import { scatterPieces, type Sparks } from '../render/Sparks';
 import { HealthBar } from './HealthBar';
 import type { PracticeTarget } from './PracticeTarget';
 
 const WOBBLE_SECONDS = 0.5;
+/** In radians. */
+const LARGEST_WOBBLE = 0.15;
+/** Wide models tilt less, so that their feet move up and down by no more than this. */
+const WOBBLE_LIFT = 0.08;
 const ROTOR_SPEED = 12;
+
+export interface TargetPicture {
+  /** Seconds since the last picture. 0 while nothing moves. */
+  seconds: number;
+  cameraRotation: Quaternion;
+  /** Bits of light. */
+  sparks: Sparks;
+  /** Bits of metal. */
+  pieces: Sparks;
+}
 
 /** Draws a practice target: model, reaction to hits, and a health bar once damaged. */
 export class PracticeTargetView {
   readonly group = new Group();
-  private readonly model: Object3D;
   private readonly rotor: Object3D | undefined;
   private readonly bar: HealthBar;
+  private readonly wobble: number;
   private wasAlive = true;
+  private wasReacting = false;
 
   constructor(
     private readonly target: PracticeTarget,
-    library: ModelLibrary,
+    private readonly model: Object3D,
   ) {
-    this.model = library.create(target.tuning.model);
+    const { placement, tuning, health } = target;
+    const [, height] = tuning.size;
+    const halfWidth = new Box3().setFromObject(model, true).max.x;
+    this.wobble = Math.min(LARGEST_WOBBLE, WOBBLE_LIFT / halfWidth);
     // Models look towards -Z, which is away from the start.
-    this.model.rotation.y = Math.PI + MathUtils.degToRad(target.placement.turn ?? 0);
-    this.rotor = this.model.getObjectByName('rotor');
-    this.bar = new HealthBar(target.health, '#7fe0ff');
-    this.bar.group.position.y = target.tuning.size[1] + 0.4;
-    this.group.add(this.model, this.bar.group);
+    model.rotation.y = Math.PI + MathUtils.degToRad(placement.turn ?? 0);
+    if (tuning.model && tuning.centered) model.position.y = height / 2;
+    this.rotor = model.getObjectByName('rotor');
+    this.bar = new HealthBar(health, '#7fe0ff');
+    this.bar.group.position.y = height + 0.4;
+    this.group.add(model, this.bar.group);
   }
 
-  update(seconds: number, cameraRotation: Quaternion, sparks: Sparks): void {
-    const { target, model } = this;
-    if (this.wasAlive && !target.alive) scatterPieces(sparks, target.hitBox.center, 36, 7);
+  update({ seconds, cameraRotation, pieces }: TargetPicture): void {
+    const { target, group } = this;
+    if (this.wasAlive && !target.alive) scatterPieces(pieces, target.hitBox.center, 36, 7);
     this.wasAlive = target.alive;
-    this.group.visible = target.alive;
-    this.group.position.copy(target.position);
+    group.visible = target.alive;
+    if (!target.alive) return;
 
-    flashAfterHit(model, target.secondsSinceHit);
-    const wobble = Math.max(0, 1 - target.secondsSinceHit / WOBBLE_SECONDS);
-    model.rotation.z = Math.sin(target.secondsSinceHit * 30) * wobble * 0.15 || 0;
+    group.position.copy(target.position);
+    this.reactToHit();
     this.rotor?.rotateY(ROTOR_SPEED * seconds);
     this.bar.update(cameraRotation);
+  }
+
+  private reactToHit(): void {
+    const { model, wobble } = this;
+    const { secondsSinceHit } = this.target;
+    const reacting = secondsSinceHit < WOBBLE_SECONDS;
+    // Once more afterwards, so that it ends up straight and without a flash.
+    if (reacting || this.wasReacting) {
+      flashAfterHit(model, secondsSinceHit);
+      const share = 1 - secondsSinceHit / WOBBLE_SECONDS;
+      model.rotation.z = reacting ? Math.sin(secondsSinceHit * 30) * share * wobble : 0;
+    }
+    this.wasReacting = reacting;
   }
 }

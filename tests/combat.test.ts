@@ -2,18 +2,20 @@ import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ArsenalTuning } from '../src/combat/Arsenal';
-import { Combat, type TargetsTuning } from '../src/combat/Combat';
+import { Combat } from '../src/combat/Combat';
 import { COMBAT_SOUNDS } from '../src/combat/CombatSounds';
 import type { CombatEvent } from '../src/combat/events';
 import { ImpactEffects } from '../src/combat/ImpactEffects';
 import { NO_BUTTONS, type WeaponButtons } from '../src/combat/Weapon';
 import { STEP_SECONDS } from '../src/core/GameLoop';
+import { resolveTargets, type TargetsData } from '../src/enemies/dummies';
 import { PhysicsWorld, type CharacterBody } from '../src/physics/PhysicsWorld';
 import type { RoomData, TargetPlacement } from '../src/world/roomData';
+import { enemiesTuning, PLAYER_WIDTH } from './Arena';
 
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
 const tuning = readAsset<ArsenalTuning>('data/weapons.json');
-const targets = readAsset<TargetsTuning>('data/targets.json');
+const targets = resolveTargets(readAsset<TargetsData>('data/targets.json'), enemiesTuning, PLAYER_WIDTH);
 const EYE_HEIGHT = 1.62;
 const ATTACK = { attack: true };
 const NOTHING = {};
@@ -65,6 +67,21 @@ describe('laser sword', () => {
     fight(STEP_SECONDS, { secondary: true }, ahead);
     fight(spin.time, NOTHING, ahead);
     expect([0, 1, 2, 3].map(damageTo)).toEqual(Array(4).fill(spin.damage));
+  });
+
+  it('pushes targets away from you, further with a spin', () => {
+    /** How far each target is from its place after one move. */
+    const pushes = (move: Partial<WeaponButtons>) => {
+      setUp(dummyAt(0, -2), dummyAt(2, 0), dummyAt(-2, 0), dummyAt(0, 2));
+      fight(STEP_SECONDS, move, ahead);
+      fight(spin.hitMoment * spin.time + 0.1, NOTHING, ahead);
+      return combat.targets.map(({ position }) => position.length() - 2);
+    };
+    const [swung, ...missed] = pushes(ATTACK);
+    expect(swung).toBeGreaterThan(0.05);
+    expect(missed).toEqual([0, 0, 0]);
+    for (const spun of pushes({ secondary: true })) expect(spun).toBeGreaterThan(swung + 0.1);
+    expect(swing.knockback).toBeLessThan(tuning.rifle.knockback[0]);
   });
 
   it('does not reach far targets', () => {
@@ -281,7 +298,10 @@ describe('model files', () => {
 
   it('exist for everything that is used', () => {
     const room = readAsset<RoomData>('rooms/playground.json');
-    for (const { kind } of room.targets) expect(partNames(targets[kind].model)).not.toHaveLength(0);
+    for (const { kind } of room.targets) {
+      const { model } = targets[kind];
+      if (model) expect(partNames(model)).not.toHaveLength(0);
+    }
     expect(partNames(tuning.sword.model)).toContain('glow_blade');
     expect(partNames(tuning.rifle.model)).toContain('barrel');
   });

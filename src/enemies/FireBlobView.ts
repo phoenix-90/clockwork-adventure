@@ -6,8 +6,9 @@ import {
   PlaneGeometry,
   ShaderMaterial,
   type BufferGeometry,
+  type Vector3,
 } from 'three';
-import type { FireBlob, FireColors } from './FireBlob';
+import type { FireColors } from './FireBlob';
 
 /** Flames reach this far from the middle, compared to the radius of the ball. */
 const FLAME_REACH = 2.6;
@@ -100,6 +101,13 @@ const LICKS_FRAGMENT_SHADER = `
   }
 `;
 
+/** What it draws: a fire blob, or a dummy of one. */
+export interface FireBall {
+  readonly alive: boolean;
+  readonly radius: number;
+  drawPosition(blend: number): Vector3;
+}
+
 /** Draws a fire blob. The flame licks come and go by themselves, however the blob moves. */
 export class FireBlobView {
   readonly group = new Group();
@@ -107,7 +115,7 @@ export class FireBlobView {
   private readonly time = { value: Math.random() * 50 };
 
   constructor(
-    private readonly blob: FireBlob,
+    private readonly blob: FireBall,
     colors: FireColors,
   ) {
     const licks = this.addMesh(

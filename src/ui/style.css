@@ -194,6 +194,21 @@ body {
   text-align: right;
 }
 
+.keys {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+/* The colour of the key is its background, cut out in the shape of a key. */
+.key {
+  width: 36px;
+  height: 18px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath fill-rule='evenodd' d='M6 0a6 6 0 1 0 5.7 8H17v3h3V8h1v3h3V4H11.7A6 6 0 0 0 6 0Zm0 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
 .safe-label {
   font-size: 17px;
   color: #8df0c4;

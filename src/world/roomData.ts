@@ -81,6 +81,44 @@ export interface SafeZoneData {
   size: Triple;
 }
 
+/** Something that opens doors. Turning it on is the puzzle. */
+export interface SwitchData {
+  note?: string;
+  /** Doors refer to it by this name. */
+  name: string;
+  /** Stand on a plate, or hit a button with any weapon. */
+  kind: 'plate' | 'button';
+  /** Plate: the middle of its underside. Button: the middle of its back, on the wall. */
+  at: Triple;
+  /** Rotation around the vertical axis, in degrees. At 0 a button faces +Z, like a sign. */
+  turn?: number;
+  /** Seconds it stays on after you leave or hit it. Without this it stays on for good. */
+  staysOn?: number;
+}
+
+/** A key that you take by touching it. */
+export interface KeyData {
+  note?: string;
+  /** Doors refer to it by this name. */
+  name: string;
+  /** The middle of the key, which floats. */
+  at: Triple;
+  color: string;
+}
+
+/** A solid box that slides up out of the way. Put wall above it to slide into. */
+export interface DoorData {
+  note?: string;
+  /** The middle of its underside while it is closed. */
+  at: Triple;
+  size: Triple;
+  material: string;
+  /** Names of switches. It is open while all of them are on. */
+  switches?: string[];
+  /** Name of a key. It opens for good when you come close with that key. */
+  key?: string;
+}
+
 export interface CheckpointData {
   at: Triple;
   radius: number;
@@ -104,6 +142,9 @@ export interface RoomData {
   targets: TargetPlacement[];
   enemies: EnemyPlacement[];
   lava: LavaData[];
+  switches: SwitchData[];
+  keys: KeyData[];
+  doors: DoorData[];
 }
 
 export function toVector(triple: Triple): Vector3 {

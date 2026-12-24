@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { crosshairPoint, type AimRay } from '../physics/aim';
-import type { CharacterBody, PhysicsWorld } from '../physics/PhysicsWorld';
+import type { CharacterBody, MovingBox, PhysicsWorld } from '../physics/PhysicsWorld';
 
 export interface GrappleTuning {
   /** Rope length. A hook that gets this far without hitting anything comes back. */
@@ -56,6 +56,8 @@ export class GrapplingHook {
 
   private readonly previousPosition = new Vector3();
   private ropeLength = 0;
+  /** The door that the hook is stuck in, and where that door was. */
+  private stuckIn: { box: MovingBox; place: Vector3 } | null = null;
   private cooldownLeft = 0;
   private fireWasHeld = false;
   /** Pressing fire early is remembered for as long as the button is held. */
@@ -96,7 +98,7 @@ export class GrapplingHook {
     if (this.phase === 'stowed') {
       this.cooldownLeft -= dt;
       if (this.shotRequested && this.ready) this.launch(aim, owner);
-    } else if (this.phase !== 'returning' && !buttons.fire) {
+    } else if (this.phase !== 'returning' && (!buttons.fire || this.lostHold())) {
       this.startReturn();
     }
 
@@ -190,10 +192,17 @@ export class GrapplingHook {
       this.velocity.set(0, 0, 0);
       this.phase = 'attached';
       this.ropeLength = hit.point.distanceTo(owner.chest);
+      const box = hit.movingBox;
+      this.stuckIn = box ? { box, place: box.center.clone() } : null;
       return;
     }
     this.position.addScaledVector(direction, speed * dt);
     if (this.position.distanceTo(owner.chest) >= this.tuning.range) this.startReturn();
+  }
+
+  /** A door shakes the hook off when it moves. */
+  private lostHold(): boolean {
+    return this.attached && this.stuckIn !== null && !this.stuckIn.box.center.equals(this.stuckIn.place);
   }
 
   private startReturn(): void {

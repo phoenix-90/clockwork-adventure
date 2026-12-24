@@ -166,3 +166,10 @@ Where this differs from the text above, this newer version counts.
 - Hits of the rifle knock enemies back a little, more when the gun is charged up more.
 - The sword does a little more damage.
 - Everything made of light or laser glows, and so does the green part of the spider.
+
+## Feedback: sword knockback and training room (2026-12-24)
+
+- Hits of the sword knock enemies back too.
+- There is another room on the other side of the safe room, with simple door puzzles and a flat
+  area with lots of dummies to train with.
+- Some of the dummies look like the enemies but do not act like them.

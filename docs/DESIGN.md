@@ -30,7 +30,8 @@ src/physics   the only code that talks to Rapier
 src/world     turns room files into visuals and colliders
 src/player    movement, grappling hook, camera, player model
 src/combat    weapons, laser bolts, damage, hit effects, practice targets
-src/enemies   spider, drone, fire blobs and their lava bits
+src/enemies   spider, drone, fire blobs and their lava bits, dummies that look like them
+src/puzzles   switches, keys and doors
 src/render    screen output, the low-res look, loading of models, sparks
 src/ui        HUD and menu (plain HTML/CSS)
 src/Game.ts   connects the parts
@@ -110,7 +111,11 @@ assets/       everything meant to be edited without touching code
   It lies on its back for 2.5 seconds. Above a pit, the fall destroys it.
 - **Rifle shots push enemies back,** more with more power (`knockback` in `weapons.json`). A spider
   on the floor slides 0.2 to 2 metres, and stops at walls, pits and safe zones. In a leap, the push
-  shortens the leap or knocks it down. The sword does not push, or enemies would leave its reach.
+  shortens the leap or knocks it down.
+- **Sword hits push too,** always level and away from you. A swing pushes a little, so enemies stay in
+  reach and can still fight back: with the push of a quick shot, constant swinging would lock a
+  spider completely. A spin throws them back about a metre, out of biting range, and knocks a
+  spider out of a leap. It does not stop a bite that has already begun.
 - **Spiders wait in ambush** on the surface closest to their place in the room file, so put
   that place next to a wall or ceiling. They go back there when you get away.
 - **Both enemies warn you.** The spider rears up, ducks or shakes before it attacks, and
@@ -136,6 +141,15 @@ assets/       everything meant to be edited without touching code
 - **No attack crosses the edge of a safe zone,** in or out. Lasers spark on it as on a wall, and
   the sword does not reach through. `Battlefield` checks this for all weapons, new ones too.
   The grappling hook is not a weapon, so it does pass.
+- **Dummies that look like enemies** are practice targets. In `targets.json` they only say which enemy
+  they look like, and take model, size and health from `enemies.json`. Their health bars are blue.
+- **Door puzzles need no extra button.** You stand on plates, hit buttons with any weapon, and touch
+  keys. Lamps on a door show which of its switches are on, and blink when their time is nearly up.
+  A closing door goes back up when somebody is under it. Being defeated resets all puzzles.
+- **The hook lets go of a door** as soon as the door moves.
+- **The training yard and the puzzle rooms** are on the other side of the safe room. Each puzzle
+  teaches one thing: hit a button, find a key, use two switches at once, and be quick. The last
+  door leads back to the yard. Nothing is won there yet.
 - **The test level has two halls** behind the safe room. The second one can be crossed on pillars,
   on a narrow beam, by swinging, or on a high road from the balcony of the first hall.
 - **Build long walls from pieces** of up to about 65 m. The physics gets slightly less exact with
@@ -170,6 +184,13 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
   `tools/make-textures.mjs` and `tools/make-sounds.mjs`. They are ordinary files and can be changed or replaced.
 - There is no music, and walking, jumping and the hook make no sound yet.
 
+## Rules for doors in room files
+
+- A door slides up by its own height, so put wall above it that is at least 0.25 m thicker.
+- Plates and keys must be reachable, and keys work through walls: keep them more than 1.2 m away
+  from places where they should be out of reach.
+- Leave a way out of every room whose door closes again.
+
 ## Rules for models
 
 - 16 Blockbench units are 1 metre, and models look towards north (-Z).
@@ -185,4 +206,6 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - `steam-spider` needs `leg_1` to `leg_8` (odd is right, even is left, front to back),
   `left_jaw`, `right_jaw` and `nose_cog`. Each leg contains a group `shin_1` to `shin_8`
   with everything below the knee, and its pivot point is that knee.
+- `floor-plate` needs `top` and `lamp`, `wall-button` needs `knob` and `lamp`, and `door-key` needs
+  `colored`, which takes the colour from the room file.
 - `laser-drone` needs `rotor` and `eye`. Its centre is the middle of its body.

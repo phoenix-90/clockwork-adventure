@@ -3,6 +3,7 @@
   "spawn": { "at": [0, 0, 40], "facing": 0 },
   "killHeight": -6.4,
   "checkpoints": [
+    { "at": [0, 0, 50], "radius": 6 },
     { "at": [0, 0, 27], "radius": 6 },
     { "at": [0, 0, 4], "radius": 7 },
     { "at": [0, 0, -25], "radius": 7 },
@@ -35,8 +36,7 @@
     { "note": "safe room: floor, walls, roof", "at": [0, -6, 38], "size": [18, 6, 14], "material": "planks" },
     { "at": [-8.5, 0, 38], "size": [1, 8, 14], "material": "brick" },
     { "at": [8.5, 0, 38], "size": [1, 8, 14], "material": "brick" },
-    { "at": [0, 0, 45.5], "size": [18, 8, 1], "material": "brick" },
-    { "at": [0, 8, 38.5], "size": [18, 1, 15], "material": "planks" },
+    { "at": [0, 8, 38], "size": [18, 1, 14], "material": "planks" },
     { "note": "safe room: benches", "at": [-6.8, 0, 39], "size": [1.4, 0.7, 6], "material": "brass" },
     { "at": [6.8, 0, 39], "size": [1.4, 0.7, 6], "material": "brass" },
 
@@ -116,7 +116,41 @@
 
     { "note": "shaft for wall jumps, and the ledge on top of it", "at": [17.2, 0, -83], "size": [0.6, 7, 5], "material": "brick" },
     { "at": [13.4, 6.4, -84], "size": [7, 0.6, 4], "material": "brass" },
-    { "note": "top balcony, the end of the level", "at": [0, 9, -85], "size": [16, 0.6, 4], "material": "brass" }
+    { "note": "top balcony, the end of the level", "at": [0, 9, -85], "size": [16, 0.6, 4], "material": "brass" },
+
+    { "note": "wall between safe room and training yard, with a doorway: left, right, above", "at": [-11.5, -1, 45.5], "size": [19, 19, 1], "material": "brick" },
+    { "at": [11.5, -1, 45.5], "size": [19, 19, 1], "material": "brick" },
+    { "at": [0, 4, 45.5], "size": [4, 14, 1], "material": "brick" },
+    { "note": "training yard: doorstep, floor, side walls", "at": [0, -1, 45.5], "size": [4, 1, 1], "material": "iron" },
+    { "at": [0, -1, 64], "size": [40, 1, 36], "material": "planks" },
+    { "at": [-20.5, -1, 64], "size": [1, 19, 36], "material": "brick" },
+    { "at": [20.5, -1, 64], "size": [1, 19, 36], "material": "brick" },
+
+    { "note": "wall between yard and puzzle rooms: left, middle, right, then above the two doorways", "at": [-18, -1, 82.5], "size": [6, 19, 1], "material": "brick" },
+    { "at": [0, -1, 82.5], "size": [24, 19, 1], "material": "brick" },
+    { "at": [18, -1, 82.5], "size": [6, 19, 1], "material": "brick" },
+    { "at": [-13.5, 3.6, 82.5], "size": [3, 14.4, 1], "material": "brick" },
+    { "at": [13.5, 3.6, 82.5], "size": [3, 14.4, 1], "material": "brick" },
+    { "note": "puzzle rooms: floor with doorsteps, roof, outer walls", "at": [0, -1, 90], "size": [40, 1, 14], "material": "iron" },
+    { "at": [-13.5, -1, 82.5], "size": [3, 1, 1], "material": "iron" },
+    { "at": [13.5, -1, 82.5], "size": [3, 1, 1], "material": "iron" },
+    { "at": [0, 7.4, 90], "size": [40, 0.6, 14], "material": "planks" },
+    { "at": [-20.5, -1, 90.5], "size": [1, 9, 15], "material": "brick" },
+    { "at": [20.5, -1, 90.5], "size": [1, 9, 15], "material": "brick" },
+    { "at": [0, -1, 97.5], "size": [40, 9, 1], "material": "brick" },
+    { "note": "wall between key room and shooting room: before, behind and above the door", "at": [-6.5, 0, 85.75], "size": [1, 7.4, 5.5], "material": "brick" },
+    { "at": [-6.5, 0, 94.25], "size": [1, 7.4, 5.5], "material": "brick" },
+    { "at": [-6.5, 3.6, 90], "size": [1, 3.8, 3], "material": "brick" },
+    { "note": "wall between shooting room and running room: before, behind and above the door", "at": [6.5, 0, 84], "size": [1, 7.4, 2], "material": "brick" },
+    { "at": [6.5, 0, 92.5], "size": [1, 7.4, 9], "material": "brick" },
+    { "at": [6.5, 3.6, 86.5], "size": [1, 3.8, 3], "material": "brick" },
+
+    { "note": "key room: steps up to the ledge with the key", "at": [-9, 0, 95.4], "size": [2.6, 1.2, 2.6], "material": "brass" },
+    { "at": [-12.6, 0, 95.4], "size": [2.6, 2.4, 2.6], "material": "brass" },
+    { "at": [-17.5, 0, 94], "size": [5, 3.6, 6], "material": "copper" },
+    { "note": "shooting room: hides the button from the plate", "at": [0, 0, 90], "size": [6, 3.2, 0.6], "material": "brick" },
+    { "note": "running room: walls to run around or jump over", "at": [13.5, 0, 94], "size": [0.8, 1.4, 6], "material": "brass" },
+    { "at": [17, 0, 91], "size": [6, 1.4, 0.8], "material": "brass" }
   ],
 
   "cylinders": [
@@ -138,7 +172,13 @@
     { "at": [9, -7, -53.5], "radius": 0.4, "height": 14.6, "material": "iron" },
     { "at": [7, -7, -60.8], "radius": 0.4, "height": 14, "material": "iron" },
     { "note": "boiler in the clock tower yard", "at": [-16, 0, -83], "radius": 2.6, "height": 7, "material": "copper" },
-    { "at": [-16, 7, -83], "radius": 0.7, "height": 9, "material": "iron" }
+    { "at": [-16, 7, -83], "radius": 0.7, "height": 9, "material": "iron" },
+    { "note": "training yard: boilers in the corners, and pipes turned around their middle", "at": [-17.4, 0, 48.8], "radius": 2, "height": 5, "material": "copper" },
+    { "at": [-17.4, 5, 48.8], "radius": 0.6, "height": 13, "material": "iron" },
+    { "at": [17.4, 0, 48.8], "radius": 2, "height": 5, "material": "copper" },
+    { "at": [17.4, 5, 48.8], "radius": 0.6, "height": 13, "material": "iron" },
+    { "at": [-19.4, -9, 64], "radius": 0.45, "height": 36, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [19.4, -9, 64], "radius": 0.45, "height": 36, "turn": [90, 0, 0], "material": "brass" }
   ],
 
   "cogs": [
@@ -150,7 +190,9 @@
     { "note": "clockwork at the end of the level", "at": [0, 13.6, -86.6], "radius": 4, "teeth": 16, "thickness": 0.5, "turn": [0, 0, 0], "spin": 10, "material": "brass" },
     { "at": [6.3, 11.2, -86.6], "radius": 2.4, "teeth": 10, "thickness": 0.5, "turn": [0, 0, 0], "spin": -16, "material": "copper" },
     { "note": "side walls of the second hall", "at": [19.7, 5, -52], "radius": 3.2, "teeth": 14, "thickness": 0.4, "turn": [0, 90, 0], "spin": 14, "material": "copper" },
-    { "note": "safe room", "at": [0, 4.4, 44.8], "radius": 1.8, "teeth": 12, "thickness": 0.3, "turn": [0, 0, 0], "spin": 15, "material": "brass" }
+    { "note": "safe room, above the way to the training yard", "at": [0, 5.9, 44.8], "radius": 1.6, "teeth": 12, "thickness": 0.3, "turn": [0, 0, 0], "spin": 15, "material": "brass" },
+    { "note": "training yard, above the puzzle rooms", "at": [0, 10.5, 81.7], "radius": 4, "teeth": 16, "thickness": 0.5, "turn": [0, 0, 0], "spin": 12, "material": "brass" },
+    { "at": [6.35, 12.6, 81.7], "radius": 2.2, "teeth": 9, "thickness": 0.5, "turn": [0, 0, 0], "spin": -21.3, "material": "copper" }
   ],
 
   "lamps": [
@@ -162,7 +204,11 @@
     { "note": "safe room", "at": [0, 6.4, 38], "color": "#9dffd0", "brightness": 1, "range": 18 },
     { "note": "second hall", "at": [0, -5.5, -52], "color": "#ff6a1e", "brightness": 3, "range": 24 },
     { "at": [0, 11.6, -66], "color": "#ffb45e", "brightness": 3, "range": 28 },
-    { "at": [0, 8.6, -76], "color": "#6fd8ff", "brightness": 1.2, "range": 18 }
+    { "at": [0, 8.6, -76], "color": "#6fd8ff", "brightness": 1.2, "range": 18 },
+    { "note": "training yard", "at": [0, 9, 60], "color": "#ffb45e", "brightness": 3, "range": 28 },
+    { "note": "puzzle rooms: key, shooting, running", "at": [-12, 6.4, 88], "color": "#ffb45e", "brightness": 1, "range": 16 },
+    { "at": [0, 6.4, 86], "color": "#6fd8ff", "brightness": 1, "range": 16 },
+    { "at": [12, 6.4, 88], "color": "#9dffd0", "brightness": 1, "range": 16 }
   ],
 
   "signs": [
@@ -174,7 +220,14 @@
     { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" },
     { "at": [-1, 0, 15], "turn": 0, "text": "1: sword    2: rifle\nHold left mouse: power up rifle\nRight mouse: spin or scope    R: reload" },
     { "at": [-5, 0, 33], "turn": 0, "text": "Safe zone\nNo attack gets in or out" },
-    { "at": [5, 0, 33], "turn": 0, "text": "Enemies ahead!\nThey cannot follow you in here" },
+    { "at": [5, 0, 33], "turn": 0, "text": "Enemies ahead!\nTraining yard behind you" },
+    { "at": [4, 0, 43.6], "turn": 180, "text": "Training yard\nDummies and door puzzles" },
+    { "at": [4, 0, 50], "turn": 180, "text": "Dummies never fight back\nThey come back after a while" },
+    { "at": [-7.4, 0, 79.5], "turn": 180, "text": "Door puzzles\nHit the button to open the door" },
+    { "at": [9.6, 0, 80.5], "turn": 180, "text": "Way out of the puzzle rooms\nOpens from the inside" },
+    { "at": [-9.6, 0, 91.4], "turn": 180, "text": "This door needs a key\nIt is up on the ledge" },
+    { "at": [-3.4, 0, 88.4], "turn": -90, "text": "Step on the plate, then shoot\nthe button before the light goes out" },
+    { "at": [10.6, 0, 90.6], "turn": -90, "text": "Step on all three plates\nbefore the first light goes out" },
     { "at": [5, 0, -36.5], "turn": 0, "text": "Jump from pillar to pillar\nor swing from the beams" },
     { "at": [2.4, 0, -65], "turn": 0, "text": "Climb the clock tower\nand hook to the top balcony" },
     { "at": [0, 9.6, -86], "turn": 0, "text": "You made it!\nThis is the end of the level" }
@@ -188,7 +241,38 @@
     { "kind": "dummy", "at": [-6, 0, -28] },
     { "kind": "disc", "at": [-6, 4, 4], "moveTo": [6, 4, 4], "moveTime": 4 },
     { "kind": "disc", "at": [9, 2, -12], "moveTo": [17, 6, -12], "moveTime": 3 },
-    { "note": "over the lava lake", "kind": "disc", "at": [-10, 4, -58], "moveTo": [-4, 8, -58], "moveTime": 3.5 }
+    { "note": "over the lava lake", "kind": "disc", "at": [-10, 4, -58], "moveTo": [-4, 8, -58], "moveTime": 3.5 },
+
+    { "note": "training yard, left: a crowd for the sword", "kind": "dummy", "at": [-14, 0, 55], "turn": 180 },
+    { "kind": "dummy", "at": [-12, 0, 55], "turn": 180 },
+    { "kind": "dummy", "at": [-10, 0, 55], "turn": 180 },
+    { "kind": "dummy", "at": [-15, 0, 57.5], "turn": 180 },
+    { "kind": "dummy", "at": [-13, 0, 57.5], "turn": 180 },
+    { "kind": "dummy", "at": [-11, 0, 57.5], "turn": 180 },
+    { "kind": "dummy", "at": [-9, 0, 57.5], "turn": 180 },
+    { "note": "right: a ring to stand in and spin", "kind": "dummy", "at": [12, 0, 54.5], "turn": 0 },
+    { "kind": "dummy", "at": [13.8, 0, 55.2], "turn": -45 },
+    { "kind": "dummy", "at": [14.5, 0, 57], "turn": -90 },
+    { "kind": "dummy", "at": [13.8, 0, 58.8], "turn": -135 },
+    { "kind": "dummy", "at": [12, 0, 59.5], "turn": 180 },
+    { "kind": "dummy", "at": [10.2, 0, 58.8], "turn": 135 },
+    { "kind": "dummy", "at": [9.5, 0, 57], "turn": 90 },
+    { "note": "middle: spiders, one of them walking", "kind": "spider-dummy", "at": [-4, 0, 62], "turn": 180 },
+    { "kind": "spider-dummy", "at": [1, 0, 64], "turn": 180 },
+    { "kind": "spider-dummy", "at": [6, 0, 62], "turn": 180 },
+    { "kind": "spider-dummy", "at": [-15, 0, 66], "turn": 90, "moveTo": [-7, 0, 66], "moveTime": 4 },
+    { "note": "drones, standing in the air and flying", "kind": "drone-dummy", "at": [10, 1.6, 65], "turn": 180 },
+    { "kind": "drone-dummy", "at": [14, 2.6, 66], "turn": 180 },
+    { "kind": "drone-dummy", "at": [-10, 3.5, 71], "turn": 180, "moveTo": [-2, 5, 71], "moveTime": 3 },
+    { "kind": "drone-dummy", "at": [16, 4, 72], "turn": 180, "moveTo": [5, 3, 72], "moveTime": 4 },
+    { "note": "fire blobs, floating and jumping", "kind": "fire-blob-dummy", "at": [-17, 1, 61] },
+    { "kind": "fire-blob-dummy", "at": [17, 1, 62] },
+    { "kind": "fire-blob-dummy", "at": [2, 0.2, 69], "moveTo": [2, 4, 69], "moveTime": 1.2 },
+    { "note": "far end: for the rifle", "kind": "dummy", "at": [-4, 0, 79], "turn": 180 },
+    { "kind": "dummy", "at": [4, 0, 79], "turn": 180 },
+    { "kind": "dummy", "at": [8, 0, 79], "turn": 180 },
+    { "kind": "disc", "at": [-6, 5, 78], "turn": 180, "moveTo": [6, 5, 78], "moveTime": 3 },
+    { "kind": "disc", "at": [10, 7, 77], "turn": 180, "moveTo": [-10, 7, 77], "moveTime": 5 }
   ],
 
   "enemies": [
@@ -210,5 +294,25 @@
     { "note": "first pit", "at": [0, -7, 11.5], "size": [38, 3.2], "blobs": 3 },
     { "note": "big pit", "at": [0, -7, -12], "size": [38, 14], "blobs": 11 },
     { "note": "lava lake in the second hall", "at": [0, -7, -52], "size": [38, 18], "blobs": 14 }
+  ],
+
+  "switches": [
+    { "note": "yard: opens the puzzle rooms", "name": "entrance", "kind": "button", "at": [-10.8, 1.5, 82], "turn": 180 },
+    { "note": "shooting room", "name": "shooting plate", "kind": "plate", "at": [-4, 0, 85], "staysOn": 9 },
+    { "name": "shooting button", "kind": "button", "at": [3.5, 4.6, 97], "turn": 180, "staysOn": 9 },
+    { "note": "running room", "name": "running plate 1", "kind": "plate", "at": [9, 0, 95], "staysOn": 7 },
+    { "name": "running plate 2", "kind": "plate", "at": [18, 0, 95], "staysOn": 7 },
+    { "name": "running plate 3", "kind": "plate", "at": [18, 0, 87], "staysOn": 7 }
+  ],
+
+  "keys": [
+    { "note": "key room: on the ledge", "name": "brass key", "at": [-18, 4.7, 93], "color": "#ffc24a" }
+  ],
+
+  "doors": [
+    { "note": "yard to key room", "at": [-13.5, 0, 82.5], "size": [3, 3.6, 0.5], "material": "iron", "switches": ["entrance"] },
+    { "note": "key room to shooting room", "at": [-6.5, 0, 90], "size": [0.5, 3.6, 3], "material": "brass", "key": "brass key" },
+    { "note": "shooting room to running room", "at": [6.5, 0, 86.5], "size": [0.5, 3.6, 3], "material": "iron", "switches": ["shooting plate", "shooting button"] },
+    { "note": "running room back to the yard", "at": [13.5, 0, 82.5], "size": [3, 3.6, 0.5], "material": "copper", "switches": ["running plate 1", "running plate 2", "running plate 3"] }
   ]
 }

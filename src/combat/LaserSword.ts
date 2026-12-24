@@ -4,6 +4,8 @@ import type { Weapon, WeaponButtons, WeaponStatus, WeaponTuning, Wielder } from 
 
 export interface SwordAttack {
   damage: number;
+  /** Speed in m/s at which it pushes back what it hits. */
+  knockback: number;
   /** Seconds for the whole move. */
   time: number;
   /** When the blade hits, as a share of the move (0 to 1). */
@@ -68,9 +70,9 @@ export class LaserSword implements Weapon {
   }
 
   private hit({ eyes, aim, body }: Wielder): void {
-    const { reach, arcDegrees, damage } = this.tuning[this.move];
+    const { reach, arcDegrees, damage, knockback } = this.tuning[this.move];
     const direction = aimDirection(this.battlefield.physics, aim, eyes, reach, body);
-    const strike = { damage, color: this.tuning.color, knockback: 0 };
+    const strike = { damage, color: this.tuning.color, knockback };
     this.battlefield.hitArc(eyes, direction, reach, arcDegrees, strike);
   }
 }

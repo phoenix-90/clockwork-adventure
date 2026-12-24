@@ -10,7 +10,7 @@ import { LaserBolts } from './LaserBolts';
 import { PracticeTarget, type TargetTuning } from './PracticeTarget';
 import type { WeaponButtons, Wielder } from './Weapon';
 
-/** The format of assets/data/targets.json. */
+/** All kinds of targets by name. `resolveTargets` makes this out of assets/data/targets.json. */
 export type TargetsTuning = Record<string, TargetTuning>;
 
 /** All fighting rules together. Has no graphics, so tests can run it directly. */
@@ -34,9 +34,8 @@ export class Combat {
     this.targets = placements.map((placement) => {
       const tuning = targetsTuning[placement.kind];
       if (!tuning) throw new AssetError(`Unknown target "${placement.kind}" in the room file`);
-      return new PracticeTarget(placement, tuning, physics);
+      return new PracticeTarget(placement, tuning, this.battlefield);
     });
-    for (const target of this.targets) this.battlefield.add(target);
     physics.step();
   }
 

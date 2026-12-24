@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { NO_BUTTONS } from '../src/combat/Weapon';
 import type { Spider, SpiderMood, SpiderTuning } from '../src/enemies/Spider';
 import { DANGER_HEIGHT, Arena, arsenal, CHEST, enemiesTuning } from './Arena';
 
@@ -10,6 +11,8 @@ const SIMPLE: Partial<SpiderTuning> = {
   leap: { ...tuning.leap, range: [0, 0] },
   steam: { ...tuning.steam, patience: Infinity },
 };
+const SWING = { ...NO_BUTTONS, attack: true };
+const SPIN = { ...NO_BUTTONS, secondary: true };
 const STRONG_HIT = new Vector3(0, 0, -tuning.knockOffPush);
 
 let arena: Arena;
@@ -355,6 +358,51 @@ describe('steam spider: losing its grip', () => {
     spider.takeHit(100, STRONG_HIT);
     arena.wait(3);
     expect(spider.alive).toBe(false);
+  });
+});
+
+describe('steam spider: against the sword', () => {
+  const { swing, spin } = arsenal.sword;
+  beforeEach(addFloor);
+
+  it('is pushed back, further by a spin', () => {
+    const pushedBy = (buttons: typeof SWING, seconds: number) => {
+      const spider = addSpider([0, 0, -2]);
+      arena.wait(seconds, new Vector3(), undefined, buttons);
+      expect(spider.position.y).toBeCloseTo(0);
+      return -2 - spider.position.z;
+    };
+    const swung = pushedBy(SWING, swing.time);
+    expect(swung).toBeGreaterThan(0.1);
+    expect(pushedBy(SPIN, spin.time)).toBeGreaterThan(swung + 0.4);
+  });
+
+  it('is thrown out of biting range by a spin', () => {
+    const spider = addSpider([0, 0, -6]);
+    waitFor(spider, 'rearing', 3);
+    arena.wait(spin.time + 0.1, new Vector3(), undefined, SPIN);
+    expect(spider.middle.distanceTo(CHEST)).toBeGreaterThan(tuning.bite.reach + 0.1);
+  });
+
+  it('is knocked out of a leap by a well-timed spin', () => {
+    const spider = addSpider([0, 0, -9], {});
+    waitFor(spider, 'leaping', 1);
+    arena.wait(1, new Vector3(), () => spider.middle.distanceTo(CHEST) < 5);
+    arena.wait(1, new Vector3(), () => spider.mood !== 'leaping', SPIN);
+    expect(spider.mood).toBe('falling');
+    expect(arena.damageTaken).toBe(0);
+  });
+
+  it('keeps fighting back when you never stop swinging', () => {
+    // Without circling it stays in front of the blade.
+    const inFront = { ...SIMPLE, circleTime: [0, 0] as [number, number], health: 1e6 };
+    const damageWhile = (buttons: typeof SWING) => {
+      addSpider([0, 0, -6], inFront);
+      arena.wait(30, new Vector3(), undefined, buttons);
+      return arena.damageTaken;
+    };
+    const unhindered = damageWhile(NO_BUTTONS);
+    expect(damageWhile(SWING)).toBeGreaterThan(unhindered / 2);
   });
 });
 

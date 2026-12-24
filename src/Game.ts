@@ -11,6 +11,7 @@ import { GameLoop } from './core/GameLoop';
 import { Input, type Bindings } from './core/Input';
 import { Settings } from './core/Settings';
 import { SoundPlayer, type SoundTuning } from './core/SoundPlayer';
+import { resolveTargets, type TargetsData } from './enemies/dummies';
 import { Enemies, type EnemiesTuning } from './enemies/Enemies';
 import { EnemiesView } from './enemies/EnemiesView';
 import { PhysicsWorld } from './physics/PhysicsWorld';
@@ -19,6 +20,8 @@ import type { GrappleTuning } from './player/GrapplingHook';
 import { PlayerController, type PlayerIntent, type PlayerTuning } from './player/PlayerController';
 import { PlayerModel } from './player/PlayerModel';
 import { RopeView } from './player/RopeView';
+import { Puzzles } from './puzzles/Puzzles';
+import { PUZZLE_MODELS, PuzzlesView } from './puzzles/PuzzlesView';
 import { ModelLibrary } from './render/ModelLibrary';
 import { Screen } from './render/Screen';
 import { Hud, type HookState } from './ui/Hud';
@@ -53,6 +56,7 @@ export class Game {
   readonly player: PlayerController;
   readonly health: Health;
   readonly combat: Combat;
+  readonly puzzles: Puzzles;
   readonly enemies: Enemies;
   readonly cameraRig: CameraRig;
   readonly settings = new Settings(window.localStorage);
@@ -64,6 +68,7 @@ export class Game {
   private readonly playerModel: PlayerModel;
   private readonly firstPersonWeapons: FirstPersonWeapons;
   private readonly combatView: CombatView;
+  private readonly puzzlesView: PuzzlesView;
   private readonly enemiesView: EnemiesView;
   private readonly combatSounds: CombatSounds;
   private readonly impactEffects: ImpactEffects;
@@ -90,12 +95,14 @@ export class Game {
         this.player.push(push);
       },
     };
+    this.puzzles = new Puzzles(room, this.combat.battlefield);
     this.enemies = new Enemies(this.combat, files.enemiesTuning, room, playerTuning.radius * 2);
     this.checkpoints = new Checkpoints(room);
 
     this.cameraRig = new CameraRig(physics);
     this.roomView = new RoomView(room, materials, this.scene);
     this.combatView = new CombatView(this.combat, models, this.scene);
+    this.puzzlesView = new PuzzlesView(this.puzzles, models, materials, this.scene);
     this.enemiesView = new EnemiesView(this.enemies, models, files.enemiesTuning.fireBlob.colors, this.scene);
     this.sounds = files.sounds;
     this.combatSounds = new CombatSounds(this.sounds, this.combat.arsenal.rifle);
@@ -124,12 +131,12 @@ export class Game {
   }
 
   static async load(canvas: HTMLCanvasElement, ui: HTMLElement): Promise<Game> {
-    const [playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, room, materials, physics, sounds] =
+    const [playerTuning, grappleTuning, arsenalTuning, targetsData, enemiesTuning, bindings, room, materials, physics, sounds] =
       await Promise.all([
         loadJson<PlayerTuning>('data/player.json'),
         loadJson<GrappleTuning>('data/grapple.json'),
         loadJson<ArsenalTuning>('data/weapons.json'),
-        loadJson<TargetsTuning>('data/targets.json'),
+        loadJson<TargetsData>('data/targets.json'),
         loadJson<EnemiesTuning>('data/enemies.json'),
         loadJson<Bindings>('data/controls.json'),
         loadJson<RoomData>('rooms/playground.json'),
@@ -139,15 +146,17 @@ export class Game {
           SoundPlayer.load(COMBAT_SOUNDS, data),
         ),
       ]);
+    const targetsTuning = resolveTargets(targetsData, enemiesTuning, playerTuning.radius * 2);
     const models = await ModelLibrary.load({
       matte: [
         'player',
-        ...Object.values(targetsTuning).map(({ model }) => model),
+        ...Object.values(targetsTuning).flatMap(({ model }) => model ?? []),
       ],
       metal: [
         ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
         enemiesTuning.spider.model,
         enemiesTuning.drone.model,
+        ...PUZZLE_MODELS,
       ],
     });
     return new Game(
@@ -175,6 +184,7 @@ export class Game {
     this.checkpoints.reset();
     this.health.refill();
     this.combat.reset();
+    this.puzzles.reset();
     this.enemies.reset();
     this.impactEffects.reset();
     this.player.teleport(this.checkpoints.spawn);
@@ -195,6 +205,7 @@ export class Game {
       reload: input.wasPressed('reload'),
     };
     this.enemies.step(dt, { chest: player.chest, velocity: player.velocity });
+    this.puzzles.step(dt, player.position);
     combat.step(dt, buttons, wielder, player.position);
 
     const respawnAt = this.checkpoints.update(player.position);
@@ -234,6 +245,7 @@ export class Game {
       impactFrame: impactFrame !== 'none',
       muzzle: () => (modelVisible ? this.playerModel.muzzle : firstPersonWeapons.muzzle(camera)),
     });
+    this.puzzlesView.update(blend, seconds);
     this.enemiesView.update(blend, seconds, camera.quaternion);
     const humming = this.enemies.drones.filter(({ alive }) => alive).map(({ position }) => position);
     this.combatSounds.update(events, camera.position, humming, !paused);
@@ -246,6 +258,7 @@ export class Game {
       health: this.health.current,
       maxHealth: this.health.max,
       safe: combat.battlefield.playerIsSafe,
+      keyColors: this.puzzles.heldKeys.map(({ data }) => data.color),
       weaponName: combat.arsenal.current.tuning.name,
       weapon: combat.arsenal.current.status,
       scoped,

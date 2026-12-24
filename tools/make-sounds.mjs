@@ -278,6 +278,56 @@ const sounds = {
         boom(t) * 0.8 * fade(t, 0.18) + fire(t) * fade(t, 0.2) + crackle(t) * 0.35 * fade(t, 0.3);
     },
   },
+  'switch-on': {
+    seconds: 0.5,
+    make: () => {
+      const latch = hiss(26, steady(2200));
+      const metal = clang(260, 0.07);
+      const chime = tone((t) => (t < 0.12 ? 660 : 990));
+      return (t) => latch(t) * 0.6 * fade(t, 0.02) + metal(t) * 0.6 + chime(t) * 0.35 * fade(t, 0.12, 0.05);
+    },
+  },
+  'switch-off': {
+    seconds: 0.45,
+    make: () => {
+      const latch = hiss(27, steady(1500));
+      const metal = clang(200, 0.07);
+      const chime = tone((t) => (t < 0.12 ? 520 : 350));
+      return (t) => latch(t) * 0.6 * fade(t, 0.02) + metal(t) * 0.6 + chime(t) * 0.3 * fade(t, 0.1, 0.05);
+    },
+  },
+  'key-taken': {
+    seconds: 0.9,
+    make: () => {
+      const notes = [[784, 0], [988, 0.08], [1319, 0.16]].map(([pitch, start]) => ({
+        bell: clang(pitch, 0.22),
+        start,
+      }));
+      return (t) => notes.reduce((sum, { bell, start }) => sum + bell(t, start), 0);
+    },
+  },
+  'door-opens': {
+    seconds: 1.3,
+    make: () => {
+      const steam = hiss(28, slide(5000, 900, 0.8));
+      const grinding = hiss(29, (t) => 420 + 260 * Math.sin(t * 90));
+      const chain = tone(steady(58), buzz);
+      const bolt = clang(150, 0.12);
+      return (t) =>
+        bolt(t) * 0.7 + steam(t) * 0.6 * fade(t, 0.18) + (grinding(t) + chain(t) * 0.2) * swell(t, 1.25);
+    },
+  },
+  'door-closes': {
+    seconds: 1.5,
+    make: () => {
+      const grinding = hiss(30, (t) => 380 + 220 * Math.sin(t * 80));
+      const chain = tone(steady(50), buzz);
+      const thump = tone((t) => 95 - 50 * Math.min(1, Math.max(0, t - 1) / 0.2));
+      const slam = clang(120, 0.13);
+      return (t) =>
+        (grinding(t) + chain(t) * 0.2) * swell(t, 1.1) + thump(t) * fade(t, 0.12, 1) + slam(t, 1) * 0.6;
+    },
+  },
   'drone-hum': {
     seconds: 1,
     loop: true,

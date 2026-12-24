@@ -31,6 +31,11 @@ export const COMBAT_SOUNDS = [
   'blobJumps',
   'blobLands',
   'blobBursts',
+  'switchOn',
+  'switchOff',
+  'keyTaken',
+  'doorOpens',
+  'doorCloses',
 ] as const;
 export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 

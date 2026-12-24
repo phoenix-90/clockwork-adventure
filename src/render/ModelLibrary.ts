@@ -28,6 +28,7 @@ const FLASH_BRIGHTNESS = 0.45;
 /** All .glb models by name. */
 export class ModelLibrary {
   private readonly textures = new Set<Texture>();
+  private readonly stillModels = new Map<string, Object3D>();
 
   private constructor(
     private readonly models: Map<string, Object3D>,
@@ -61,11 +62,14 @@ export class ModelLibrary {
   create(name: string): Object3D {
     const model = this.models.get(name);
     if (!model) throw new AssetError(`The model "${name}" is not loaded`);
-    const copy = model.clone(true);
-    copy.traverse((part) => {
-      if (part instanceof Mesh) part.material = part.material.clone();
-    });
-    return copy;
+    return copyModel(model);
+  }
+
+  /** Like `create`, but only its rotor can move. Everything else is joined, to draw it faster. */
+  createStill(name: string): Object3D {
+    const still = this.stillModels.get(name) ?? joinGroups(this.create(name));
+    this.stillModels.set(name, still);
+    return copyModel(still);
   }
 
   applySettings(settings: Readonly<SettingsData>): void {
@@ -91,6 +95,29 @@ export class ModelLibrary {
     mesh.castShadow = !glows;
     if (map) this.textures.add(map);
   }
+}
+
+function copyModel(model: Object3D): Object3D {
+  const copy = model.clone(true);
+  copy.traverse((part) => {
+    if (part instanceof Mesh) part.material = part.material.clone();
+  });
+  return copy;
+}
+
+/** Takes all boxes out of their groups and joins them. The rotor stays apart, so it can spin. */
+function joinGroups(model: Object3D): Object3D {
+  const rotor = model.getObjectByName('rotor');
+  if (rotor) model.attach(rotor).remove(rotor);
+  const boxes: Mesh[] = [];
+  model.traverse((part) => {
+    if (part instanceof Mesh) boxes.push(part);
+  });
+  for (const box of boxes) model.attach(box);
+  model.clear().add(...boxes);
+  joinBoxes(model);
+  if (rotor) model.add(rotor);
+  return model;
 }
 
 /**

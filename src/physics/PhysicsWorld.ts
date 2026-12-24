@@ -8,6 +8,8 @@ export interface RayHit {
   normal: Vector3;
   /** Set when the ray hit something that can be damaged. */
   hitBox?: HitShape;
+  /** Set when the ray hit a part of the level that can move. */
+  movingBox?: MovingBox;
   /** True when the ray hit the player. */
   player: boolean;
 }
@@ -62,6 +64,7 @@ const UPRIGHT = { x: 0, y: 0, z: 0, w: 1 };
 export class PhysicsWorld {
   private readonly world = new RAPIER.World({ x: 0, y: 0, z: 0 });
   private readonly hitBoxes = new Map<number, HitShape>();
+  private readonly movingBoxes = new Map<number, MovingBox>();
 
   private constructor() {}
 
@@ -76,6 +79,20 @@ export class PhysicsWorld {
 
   addCylinder(center: Vector3, radius: number, height: number, rotation: Quaternion): void {
     this.addSolid(RAPIER.ColliderDesc.cylinder(height / 2, radius), center, rotation);
+  }
+
+  /** Adds a box that is as solid as the walls, but can move. */
+  addMovingBox(center: Vector3, size: Vector3): MovingBox {
+    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
+    const shape = RAPIER.ColliderDesc.cuboid(size.x / 2, size.y / 2, size.z / 2);
+    const collider = this.world.createCollider(
+      shape.setCollisionGroups(collisionGroups(LEVEL)),
+      body,
+    );
+    const box = new MovingBox(body);
+    box.moveTo(center);
+    this.movingBoxes.set(collider.handle, box);
+    return box;
   }
 
   /** Adds a solid, movable box that can be hit by weapons. */
@@ -108,6 +125,19 @@ export class PhysicsWorld {
     if (!found) return null;
     const { x, y, z } = found.translation();
     return { center: new Vector3(x, y, z), hitBox: this.hitBoxes.get(found.handle) };
+  }
+
+  /** True if the player or a hit box is at least partly in an upright box. */
+  isOccupied(center: Vector3, size: Vector3): boolean {
+    const box = new RAPIER.Cuboid(size.x / 2, size.y / 2, size.z / 2);
+    let occupied = false;
+    // Asks every collider, because a search only knows where they were in the last step.
+    this.world.forEachCollider((collider) => {
+      const kind = collider.collisionGroups() >>> 16;
+      if (occupied || !(kind & (HIT_BOX | CHARACTER)) || !collider.isEnabled()) return;
+      occupied = collider.intersectsShape(box, center, UPRIGHT);
+    });
+    return occupied;
   }
 
   addCharacter(shape: CharacterShape): CharacterBody {
@@ -149,6 +179,7 @@ export class PhysicsWorld {
       point: origin.clone().addScaledVector(direction, distance),
       normal: new Vector3(hit.normal.x, hit.normal.y, hit.normal.z),
       hitBox: this.hitBoxes.get(hit.collider.handle),
+      movingBox: this.movingBoxes.get(hit.collider.handle),
       player: hit.collider.collisionGroups() >>> 16 === CHARACTER,
     };
   }
@@ -161,6 +192,18 @@ export class PhysicsWorld {
   private addSolid(shape: RAPIER.ColliderDesc, center: Vector3, rotation: Quaternion): void {
     shape.setTranslation(center.x, center.y, center.z).setRotation(rotation);
     this.world.createCollider(shape.setCollisionGroups(collisionGroups(LEVEL)));
+  }
+}
+
+/** An upright part of the level that can move, such as a door. */
+export class MovingBox {
+  readonly center = new Vector3();
+
+  constructor(private readonly body: RAPIER.RigidBody) {}
+
+  moveTo(center: Vector3): void {
+    this.center.copy(center);
+    this.body.setTranslation(center, true);
   }
 }
 
