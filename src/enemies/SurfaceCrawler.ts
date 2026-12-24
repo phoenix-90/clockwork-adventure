@@ -117,6 +117,21 @@ export class SurfaceCrawler {
     return this.stepAlong(direction, distance);
   }
 
+  /** Is pushed over its surface without turning. Stops at walls, edges and forbidden places. */
+  slide(displacement: Vector3): void {
+    const direction = this.alongSurface(displacement);
+    if (!direction) return;
+    const distance = displacement.dot(direction);
+    if (this.look(direction, FRONT_REACH + distance)) return;
+    const above = this.position.clone().addScaledVector(direction, distance);
+    above.addScaledVector(this.up, RAY_HEIGHT);
+    const down = this.up.clone().negate();
+    const ground = this.physics.raycast(above, down, RAY_HEIGHT + GROUND_REACH);
+    if (!ground || ground.distance === 0 || this.isForbidden(ground.point)) return;
+    this.position.copy(ground.point);
+    this.up.copy(ground.normal);
+  }
+
   /** Turns on the spot. */
   face(target: Vector3): void {
     const direction = this.alongSurface(target.clone().sub(this.position));

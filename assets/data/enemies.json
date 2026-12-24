@@ -17,7 +17,8 @@
     "leap": { "damage": 20, "range": [3.5, 11], "windup": 0.45, "recovery": 0.7, "push": 8, "wait": 4 },
     "steam": { "damage": 5, "every": 0.35, "radius": 3.2, "windup": 0.6, "time": 1.8, "patience": 2.2, "wait": 5 },
 
-    "knockOffPush": 5,
+    "slideShare": 0.6,
+    "knockOffPush": 6.5,
     "stunTime": 2.5
   },
 

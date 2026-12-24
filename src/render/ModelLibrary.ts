@@ -12,12 +12,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AssetError } from '../core/assets';
 import type { SettingsData } from '../core/Settings';
+import { makeGlow } from './glow';
 import { createMetal, roundOff } from './metal';
 
 /** What a model is made of. On metal ones, everything shines that does not glow or is matte. */
 export type Finish = 'matte' | 'metal';
 
-/** Boxes whose name starts with this are drawn fully lit. */
+/** Boxes whose name starts with this are made of light: fully lit, with a halo. */
 const GLOW_PREFIX = 'glow';
 /** On a metal model, boxes whose name starts with this do not shine, like wood and leather. */
 const MATTE_PREFIX = 'matte';
@@ -80,6 +81,7 @@ export class ModelLibrary {
     const glows = mesh.name.startsWith(GLOW_PREFIX);
     if (glows) {
       mesh.material = new MeshBasicMaterial({ map, fog: false });
+      makeGlow(mesh);
     } else if (finish === 'metal' && !mesh.name.startsWith(MATTE_PREFIX)) {
       mesh.material = createMetal(map);
       roundOff(mesh.geometry);

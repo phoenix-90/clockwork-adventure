@@ -107,8 +107,10 @@ assets/       everything meant to be edited without touching code
   metres away, bites when you are near, and blows steam when you stay near for too long.
 - **It aims a leap before it jumps** and cannot steer in the air, so stepping aside works.
 - **Rifle shots knock a spider off a wall** when powered up for about 1.4 seconds or more.
-  It lies on its back for 2.5 seconds. Above a pit, the fall destroys it. On the floor it
-  stands too firmly.
+  It lies on its back for 2.5 seconds. Above a pit, the fall destroys it.
+- **Rifle shots push enemies back,** more with more power (`knockback` in `weapons.json`). A spider
+  on the floor slides 0.2 to 2 metres, and stops at walls, pits and safe zones. In a leap, the push
+  shortens the leap or knocks it down. The sword does not push, or enemies would leave its reach.
 - **Spiders wait in ambush** on the surface closest to their place in the room file, so put
   that place next to a wall or ceiling. They go back there when you get away.
 - **Both enemies warn you.** The spider rears up, ducks or shakes before it attacks, and
@@ -140,6 +142,11 @@ assets/       everything meant to be edited without touching code
   longer boxes, which makes wall kicks weaker.
 - **Low-res look:** the 3D picture is drawn at a small size and enlarged with hard
   pixels. The HUD stays sharp so it can be read.
+- **Things made of light glow** (`src/render/glow.ts`): lasers, the spider's tank, lamps, sparks, fire
+  blobs, lava bits and the curtain of a safe zone. They are drawn a second time on black, blurred,
+  and added to the picture. `makeGlow` marks an object as made of light. The lava itself, signs and
+  health bars do not glow. Impact frames have no glow, so they stay hard black and white. The
+  setting `Glowing lights` turns it off, which saves about 2.5 ms per picture on the test computer.
 - **Enemies and weapons are shiny metal** (`src/render/metal.ts`). They reflect a simple painted hall with
   lamps, not the real room, which would cost much more. Their box faces catch the light as if
   they were slightly rounded, so highlights move across them. The first person weapon has its
@@ -166,7 +173,7 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 ## Rules for models
 
 - 16 Blockbench units are 1 metre, and models look towards north (-Z).
-- Boxes whose name starts with `glow` are drawn fully lit.
+- Boxes whose name starts with `glow` are made of light: fully lit, with a soft halo.
 - On enemies and weapons, everything that does not glow is shiny metal, except boxes whose
   name starts with `matte`, like wood and leather. The colour comes from the texture.
 - Weapons have their grip at the centre of the grid.

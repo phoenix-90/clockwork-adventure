@@ -1,4 +1,5 @@
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { makeGlow } from '../render/glow';
 import type { Bolt, LaserBolts } from './LaserBolts';
 
 const LENGTH = 2.2;
@@ -44,7 +45,7 @@ export class BoltsView {
 
   private add(bolt: Bolt, muzzle: Vector3): DrawnBolt {
     const material = new MeshBasicMaterial({ color: bolt.data.strike.color, fog: false });
-    const mesh = new Mesh(this.geometry, material);
+    const mesh = makeGlow(new Mesh(this.geometry, material));
     const thickness = 1 + POWER_THICKNESS * (bolt.data.strike.shotStrength ?? 0);
     mesh.scale.set(thickness, thickness, 1);
     const drawn = { mesh, fromMuzzle: muzzle.sub(bolt.data.origin) };

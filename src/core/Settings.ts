@@ -11,6 +11,8 @@ export interface SettingsData {
   shapeDetail: ShapeDetail;
   crispTextures: boolean;
   shadows: boolean;
+  /** Soft halos around everything that is made of light. */
+  glow: boolean;
   viewDistance: number;
   /** The black and white flashes and the shaking when a rifle shot hits. */
   impactFrames: boolean;
@@ -28,6 +30,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   shapeDetail: 'low',
   crispTextures: true,
   shadows: true,
+  glow: true,
   viewDistance: 120,
   impactFrames: true,
   volume: 70,

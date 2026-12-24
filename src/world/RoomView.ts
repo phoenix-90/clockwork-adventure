@@ -16,6 +16,7 @@ import {
   type Scene,
 } from 'three';
 import type { SettingsData, ShapeDetail } from '../core/Settings';
+import { makeGlow } from '../render/glow';
 import type { MaterialLibrary } from './MaterialLibrary';
 import { centreOf, toRotation, toVector, type RoomData } from './roomData';
 import { createSafeZoneCurtain } from './safeZoneCurtain';
@@ -144,7 +145,7 @@ function createLamp(data: RoomData['lamps'][number]): Group {
     new MeshBasicMaterial({ color: data.color }),
   );
   const lamp = new Group();
-  lamp.add(bulb, new PointLight(data.color, data.brightness * LAMP_POWER, data.range));
+  lamp.add(makeGlow(bulb), new PointLight(data.color, data.brightness * LAMP_POWER, data.range));
   lamp.position.set(...data.at);
   return lamp;
 }

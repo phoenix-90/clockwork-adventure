@@ -1,4 +1,5 @@
 import type { Quaternion, Scene } from 'three';
+import { makeGlow } from '../render/glow';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { HOT_CLOUD, Sparks, STEAM } from '../render/Sparks';
 import { DroneView } from './DroneView';
@@ -36,7 +37,7 @@ export class EnemiesView {
     const pieces = [this.sparks, this.steam, this.hotCloud].map(({ mesh }) => mesh);
     this.fireBlobs = enemies.fireBlobs.map((blob) => new FireBlobView(blob, fire));
     this.lavaBits = new LavaBitsView(enemies.lavaBits, fire);
-    scene.add(this.lavaBits.mesh, ...this.fireBlobs.map(({ group }) => group));
+    scene.add(makeGlow(this.lavaBits.mesh), ...this.fireBlobs.map(({ group }) => makeGlow(group)));
     scene.add(...pieces, ...this.views.flatMap(({ parts }) => parts));
   }
 

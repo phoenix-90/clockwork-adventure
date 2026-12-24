@@ -305,6 +305,48 @@ describe('steam spider: losing its grip', () => {
     expect(walker.mood).toBe('lurking');
   });
 
+  /** Shoots a spider on the floor, and returns how far it slides back. */
+  function slideAfter(push: number): number {
+    const spider = addSpider([0, 0, -30], {});
+    spider.takeHit(1, new Vector3(0, 0, -push));
+    const start = spider.position.z;
+    let furthest = 0;
+    arena.wait(1, new Vector3(0, 0, 60), () => {
+      furthest = Math.max(furthest, start - spider.position.z);
+    });
+    return furthest;
+  }
+
+  it('slides back on the floor, further after a more powered-up shot', () => {
+    addFloor();
+    const [quick, full] = arsenal.rifle.knockback;
+    const slides = [quick, (quick + full) / 2, full].map(slideAfter);
+    expect(slides[0]).toBeGreaterThan(0.1);
+    expect(slides[1]).toBeGreaterThan(slides[0] + 0.3);
+    expect(slides[2]).toBeGreaterThan(slides[1] + 0.3);
+    expect(slides[2]).toBeLessThan(3);
+  });
+
+  it('is slowed down by a weak hit in the middle of a leap', () => {
+    const landingSpot = (push: number) => {
+      addFloor();
+      const spider = addSpider([0, 0, -8], {});
+      const player = new Vector3();
+      anger(spider);
+      waitFor(spider, 'leaping', 5, player);
+      spider.takeHit(1, new Vector3(0, 0, -push));
+      arena.wait(1.5, player, () => spider.mood !== 'leaping');
+      return spider.position.z;
+    };
+    expect(landingSpot(arsenal.rifle.knockback[0])).toBeLessThan(landingSpot(0) - 0.5);
+  });
+
+  it('does not slide through walls', () => {
+    addFloor();
+    arena.addBox(0, 0, -31.5, [40, 5, 1]);
+    expect(slideAfter(arsenal.rifle.knockback[1])).toBeLessThan(1);
+  });
+
   it('breaks when it falls into a deadly pit', () => {
     addPit(3, 17);
     arena.addBox(20.5, -10, 0, [1, 30, 100]);

@@ -7,9 +7,10 @@ import {
   Mesh,
   MeshBasicMaterial,
 } from 'three';
+import { makeGlow } from '../render/glow';
 import { centreOf, type SafeZoneData } from './roomData';
 
-const COLOR = new Color('#2fae7c').multiplyScalar(0.14);
+const COLOR = new Color('#2fae7c').multiplyScalar(0.07);
 
 /**
  * A curtain of light around a safe zone, bright at the bottom and invisible at the top. Where
@@ -35,5 +36,5 @@ export function createSafeZoneCurtain({ at, size }: SafeZoneData): Mesh {
   });
   const curtain = new Mesh(shape, material);
   curtain.position.copy(centreOf(at, size[1]));
-  return curtain;
+  return makeGlow(curtain);
 }

@@ -1,4 +1,5 @@
 import type { Quaternion, Scene, Vector3 } from 'three';
+import { makeGlow } from '../render/glow';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { Sparks } from '../render/Sparks';
 import { BoltsView } from './BoltsView';
@@ -22,7 +23,10 @@ export interface CombatPicture {
 /** Draws the fight: targets, laser bolts and hits. */
 export class CombatView {
   private readonly bolts = new BoltsView();
+  /** Bits of laser light that fly off where a bolt or blade hits. */
   private readonly sparks = new Sparks();
+  /** Bits of metal from broken targets. */
+  private readonly pieces = new Sparks();
   private readonly star = new ImpactStar();
   private readonly targets: PracticeTargetView[];
 
@@ -34,7 +38,8 @@ export class CombatView {
     this.targets = combat.targets.map((target) => new PracticeTargetView(target, library));
     scene.add(
       this.bolts.group,
-      this.sparks.mesh,
+      makeGlow(this.sparks.mesh),
+      this.pieces.mesh,
       this.star.mesh,
       ...this.targets.map(({ group }) => group),
     );
@@ -43,9 +48,10 @@ export class CombatView {
   update({ events, blend, seconds, cameraRotation, impactFrame, muzzle }: CombatPicture): void {
     this.bolts.update(this.combat.bolts, blend, muzzle);
     for (const event of events) if (event.type === 'impact') this.showImpact(event);
-    for (const target of this.targets) target.update(seconds, cameraRotation, this.sparks);
+    for (const target of this.targets) target.update(seconds, cameraRotation, this.pieces);
     this.star.update(impactFrame, cameraRotation);
     this.sparks.update(seconds);
+    this.pieces.update(seconds);
   }
 
   private showImpact({ point, color, hurt, shotStrength }: ImpactEvent): void {

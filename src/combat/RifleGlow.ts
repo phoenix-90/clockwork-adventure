@@ -1,4 +1,5 @@
 import { Color, IcosahedronGeometry, Mesh, MeshBasicMaterial, type Object3D } from 'three';
+import { makeGlow } from '../render/glow';
 import type { SteamRifle } from './SteamRifle';
 
 const EMPTY_COLOR = new Color('#2a2f38');
@@ -23,7 +24,7 @@ export class RifleGlow {
       this.lamps.push(part.material);
     });
     this.orb.position.set(...rifle.tuning.muzzle);
-    model.add(this.orb);
+    model.add(makeGlow(this.orb));
   }
 
   update(seconds: number): void {

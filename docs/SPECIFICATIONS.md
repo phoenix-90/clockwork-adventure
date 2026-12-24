@@ -160,3 +160,9 @@ Where this differs from the text above, this newer version counts.
 - It has a safe zone in which nothing can hit you.
 - You spawn in the safe zone.
 - You cannot attack out of the safe zone either.
+
+## Feedback on hits and light (2026-12-24)
+
+- Hits of the rifle knock enemies back a little, more when the gun is charged up more.
+- The sword does a little more damage.
+- Everything made of light or laser glows, and so does the green part of the spider.

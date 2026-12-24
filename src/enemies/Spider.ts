@@ -44,6 +44,8 @@ export interface SpiderTuning extends EnemyTuning {
     patience: number;
     wait: number;
   };
+  /** It is heavy: a hit makes it slide with only this share of the push. */
+  slideShare: number;
   /** Hits that push at least this hard knock it off walls. */
   knockOffPush: number;
   /** Seconds it lies on its back after a fall. */
@@ -76,6 +78,8 @@ const LEAP_LEAD = 0.5;
 const LEAP_MAX_HEIGHT = 3;
 /** Further up or down than this, it comes straight at you instead of circling. */
 const CIRCLE_MAX_HEIGHT = 2.5;
+/** How quickly it stops sliding after a hit, in m/s each second. */
+const SLIDE_FRICTION = 10;
 /** How quickly the body follows its feet around corners. Higher is quicker. */
 const BODY_FOLLOW_SPEED = 12;
 const METRES_PER_CLANK = 1.1;
@@ -96,6 +100,8 @@ export class Spider extends Enemy {
   private readonly path: SpiderPath;
   private readonly lair: Spot;
   private flight: Flight | null = null;
+  /** The speed at which it slides back after a hit. */
+  private readonly slide = new Vector3();
   private moodAge = 0;
   /** After an attack: how long it rests, and what it does then. */
   private rest: { seconds: number; next: SpiderMood } = { seconds: 0, next: 'stalking' };
@@ -160,11 +166,13 @@ export class Spider extends Enemy {
     this.steamWait -= dt;
     this.noteCloseness(dt, prey.chest);
     this.behave(dt, prey);
+    this.slideBack(dt);
     if (this.alive) this.moveBody(1 - Math.exp(-BODY_FOLLOW_SPEED * dt));
   }
 
   protected goHome(): void {
     this.flight = null;
+    this.slide.set(0, 0, 0);
     this.path.clear();
     this.settleInLair();
     this.leapWait = 0;
@@ -174,12 +182,20 @@ export class Spider extends Enemy {
     this.moveBody(1);
   }
 
-  /** Too heavy to be pushed around, but a strong hit makes it lose its grip. */
+  /** On the floor it slides back. A strong hit knocks it off a wall, or out of a leap. */
   protected knockBack(push: Vector3): void {
-    const holdsFloor = !this.flight && this.crawler.onFloor;
-    if (push.length() < this.tuning.knockOffPush || holdsFloor || this.mood === 'falling') return;
-    const away = this.flight ? new Vector3() : this.crawler.up.clone();
-    this.takeOff('falling', away.multiplyScalar(2.5).addScaledVector(push, 0.2));
+    const { knockOffPush, slideShare } = this.tuning;
+    const isStrong = push.length() >= knockOffPush;
+    const pushed = push.clone().multiplyScalar(slideShare);
+    if (this.flight) {
+      if (isStrong && this.mood === 'leaping') this.takeOff('falling', pushed);
+      else this.flight.velocity.add(pushed);
+    } else if (isStrong && !this.crawler.onFloor) {
+      const away = this.crawler.up.clone().multiplyScalar(2.5);
+      this.takeOff('falling', away.addScaledVector(push, 0.2));
+    } else {
+      this.slide.copy(pushed);
+    }
   }
 
   private behave(dt: number, prey: Prey): void {
@@ -200,6 +216,8 @@ export class Spider extends Enemy {
         if (this.moodAge >= this.tuning.stunTime) this.setMood('retreating');
         return;
       default:
+        // It has no footing while it slides back from a hit.
+        if (this.slide.length() > 0) return;
         if (this.hunting) this.hunt(dt, prey);
         else this.lurk(dt, prey);
     }
@@ -412,10 +430,18 @@ export class Spider extends Enemy {
     this.battlefield.hurtPlayer(damage, direction.multiplyScalar(push), chest);
   }
 
+  private slideBack(dt: number): void {
+    const speed = this.slide.length();
+    if (speed === 0) return;
+    this.crawler.slide(this.slide.clone().multiplyScalar(dt));
+    this.slide.setLength(Math.max(0, speed - SLIDE_FRICTION * dt));
+  }
+
   // In the air
 
   private takeOff(mood: 'leaping' | 'falling', velocity: Vector3): void {
     this.path.clear();
+    this.slide.set(0, 0, 0);
     // In tight corners its middle can be inside a wall, but the spot it holds on to is free.
     const { position, up } = this.crawler;
     const middle = this.flight?.position ?? this.middle;

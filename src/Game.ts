@@ -251,8 +251,8 @@ export class Game {
       scoped,
     });
     const weaponInView = settings.values.view === 'first' && !scoped;
-    this.screen.draw(this.scene, weaponInView ? firstPersonWeapons : undefined);
     this.screen.showImpactFrame(impactFrame);
+    this.screen.draw(this.scene, weaponInView ? firstPersonWeapons : undefined);
   }
 
   private async play(): Promise<void> {
