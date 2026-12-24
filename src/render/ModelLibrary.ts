@@ -9,6 +9,7 @@ import {
   type Texture,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AssetError } from '../core/assets';
 import type { SettingsData } from '../core/Settings';
 
@@ -26,6 +27,7 @@ export class ModelLibrary {
       model.traverse((part) => {
         if (part instanceof Mesh) this.useGameMaterial(part);
       });
+      joinBoxes(model);
     }
   }
 
@@ -67,6 +69,37 @@ export class ModelLibrary {
       : new MeshLambertMaterial({ map });
     mesh.castShadow = !glows;
     if (map) this.textures.add(map);
+  }
+}
+
+/**
+ * Joins the boxes of each group that look the same. They always move together, and drawing
+ * one big shape is much faster than drawing many small ones.
+ */
+function joinBoxes(group: Object3D): void {
+  const alike = new Map<string, Mesh[]>();
+  for (const child of [...group.children]) {
+    if (!(child instanceof Mesh) || child.children.length > 0) {
+      joinBoxes(child);
+      continue;
+    }
+    const { type, map } = child.material as MeshLambertMaterial;
+    const look = `${type} ${map?.uuid}`;
+    alike.set(look, [...(alike.get(look) ?? []), child]);
+  }
+  for (const [first, ...others] of alike.values()) {
+    if (others.length === 0) continue;
+    const shapes = [first, ...others].map((mesh) => {
+      mesh.updateMatrix();
+      return mesh.geometry.clone().applyMatrix4(mesh.matrix);
+    });
+    const joined = mergeGeometries(shapes);
+    if (!joined) continue; // Different kinds of shapes stay separate.
+    first.geometry = joined;
+    first.position.set(0, 0, 0);
+    first.quaternion.identity();
+    first.scale.set(1, 1, 1);
+    group.remove(...others);
   }
 }
 

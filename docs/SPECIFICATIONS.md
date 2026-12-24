@@ -124,3 +124,6 @@ Where this differs from the text above, this newer version counts.
 - Uses walls more, even when the floor is free.
 - Crosses pits, along the side walls or by jumping, so pits do not keep you safe.
 - A strong rifle hit knocks it off a wall and leaves it helpless for a moment.
+- Looks (from a picture of a metal model spider): slim instead of bulky. Long, thin, jointed
+  legs with high knees, made of copper and brass rods and steel plates. A slim steel body, a
+  cog on its nose, brass valves on top, and a glowing green glass tank at the back.

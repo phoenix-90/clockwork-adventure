@@ -7,6 +7,7 @@ const colors = {
   copper: [184, 102, 66],
   iron: [104, 106, 116],
   darkIron: [58, 58, 68],
+  steel: [150, 154, 172],
   leather: [96, 58, 36],
   wood: [122, 76, 44],
   coat: [104, 64, 42],
@@ -19,7 +20,7 @@ const colors = {
   swordLaser: [150, 255, 200],
   rifleLaser: [120, 200, 255],
   enemyLaser: [255, 60, 44],
-  fire: [255, 150, 50],
+  tankGreen: [96, 255, 88],
 };
 
 /** A box from corner to corner. Names starting with "glow" are fully lit in the game. */
@@ -27,7 +28,7 @@ function box(name, color, from, to, turn) {
   return { name, color: colors[color], from, to, ...turn };
 }
 
-/** Boxes that move together around `pivot`. */
+/** Boxes that move together around `pivot`. Can contain more groups, such as a shin. */
 function group(name, pivot, boxes) {
   return { name, pivot, boxes };
 }
@@ -47,24 +48,87 @@ function cog(color, centre, radius, thickness, axis) {
   );
 }
 
+const degrees = (radians) => (radians * 180) / Math.PI;
+
+/** A straight bar between two points. */
+function rod(name, color, start, end, width, height = width) {
+  const middle = start.map((value, i) => (value + end[i]) / 2);
+  const [dx, dy, dz] = end.map((value, i) => value - start[i]);
+  const length = Math.hypot(dx, dy, dz);
+  const half = [width / 2, height / 2, length / 2];
+  return box(name, color, middle.map((v, i) => v - half[i]), middle.map((v, i) => v + half[i]), {
+    origin: middle,
+    rotation: [degrees(-Math.asin(dy / length)), degrees(Math.atan2(dx, dz)), 0],
+  });
+}
+
 /**
- * One spider leg: up from the hip, out over a knee, and down to a pointed foot.
- * `side` is 1 for right and -1 for left. `fan` spreads the legs, in degrees.
+ * A round part made of `bars` crossed bars. It looks along Z, and `tilt` (in degrees) lifts
+ * its back end. 4 bars make a smooth barrel. More and thinner bars make the teeth of a cog.
+ */
+function round(name, color, centre, radius, length, { tilt = 0, bars = 4, barWidth = 0.414 } = {}) {
+  const half = [radius * barWidth, radius, length / 2];
+  const lift = (-tilt * Math.PI) / 180;
+  return Array.from({ length: bars }, (_, i) => {
+    const turn = (i * Math.PI) / bars;
+    // First turned around its own axis, then tilted. Written as turns around x, y and z.
+    const rotation = [
+      Math.atan2(Math.sin(lift) * Math.cos(turn), Math.cos(lift)),
+      Math.asin(-Math.sin(lift) * Math.sin(turn)),
+      Math.atan2(Math.cos(lift) * Math.sin(turn), Math.cos(turn)),
+    ].map(degrees);
+    const from = centre.map((value, axis) => value - half[axis]);
+    const to = centre.map((value, axis) => value + half[axis]);
+    return box(name, color, from, to, { origin: centre, rotation });
+  });
+}
+
+const TEETH = { bars: 7, barWidth: 0.11 };
+
+/**
+ * One spider leg: steeply up from the hip to a high knee, then out and down to a thin tip.
+ * `side` is 1 for right and -1 for left. `fan` turns the leg forwards, in degrees.
  */
 function spiderLeg(number, side, z, fan) {
-  const hip = [side * 6, 9, z];
-  const turned = { origin: hip, rotation: [0, side * fan, 0] };
-  const part = (name, color, near, far, low, high, half) => {
-    const xs = [side * near, side * far].sort((a, b) => a - b);
-    return box(name, color, [xs[0], low, z - half], [xs[1], high, z + half], turned);
-  };
+  const angle = (fan * Math.PI) / 180;
+  const at = (reach, height) => [
+    side * (2.4 + reach * Math.cos(angle)),
+    height,
+    z - reach * Math.sin(angle),
+  ];
+  const hip = at(0, 7);
+  const knee = at(6.5, 17);
+  const elbow = at(12.6, 14.6);
+  const ankle = at(15.6, 6.6);
   return group(`leg_${number}`, hip, [
-    part('thigh', 'copper', 5, 14, 10, 11.8, 0.9),
-    part('knee', 'brass', 13, 16.4, 9.2, 12.6, 1.5),
-    part('shin', 'darkIron', 14, 15.6, 1.6, 9.4, 0.8),
-    part('foot', 'brass', 14.3, 15.3, 0, 1.8, 0.5),
+    rod('hip', 'steel', at(-0.6, 6.4), at(0.9, 8.4), 1.5),
+    rod('thigh_low', 'copper', at(0.6, 7.9), at(3.5, 12.4), 0.8),
+    rod('thigh_ring', 'steel', at(3.1, 11.8), at(3.6, 12.5), 1.4),
+    rod('thigh_high', 'brass', at(3.5, 12.4), at(6, 16.2), 1.1),
+    group(`shin_${number}`, knee, [
+      rod('knee', 'steel', at(6, 16.2), at(6.9, 17.6), 1.6),
+      rod('link', 'steel', knee, elbow, 0.6, 1.4),
+      rod('elbow', 'iron', at(12.2, 15.4), at(12.9, 13.8), 1.3),
+      rod('plate', 'steel', elbow, ankle, 0.8, 1.9),
+      rod('plate_slot', 'darkIron', at(13.3, 12.7), at(14.9, 8.5), 1, 0.7),
+      rod('ankle', 'copper', ankle, at(16.2, 5), 1),
+      rod('foot', 'steel', at(16.1, 5.2), at(17.6, 0), 0.6),
+    ]),
   ]);
 }
+
+/** The glass tank on the spider's back. `along` is the distance from its front end. */
+const TANK_TILT = 34;
+function onTank(along, right = 0, above = 0) {
+  const tilt = (TANK_TILT * Math.PI) / 180;
+  return [
+    right,
+    9.2 + along * Math.sin(tilt) + above * Math.cos(tilt),
+    3 + along * Math.cos(tilt) - above * Math.sin(tilt),
+  ];
+}
+const tankPart = (name, color, start, end, radius, options) =>
+  round(name, color, onTank((start + end) / 2), radius, end - start, { tilt: TANK_TILT, ...options });
 
 export const models = {
   'laser-sword': [
@@ -135,42 +199,50 @@ export const models = {
   ],
 
   'steam-spider': [
-    box('belly', 'darkIron', [-5.5, 5, -8], [5.5, 7, 7]),
-    box('body', 'brass', [-6.5, 7, -8], [6.5, 13, 5]),
-    box('band', 'copper', [-6.8, 6.8, -2], [6.8, 13.3, 0]),
-    box('boiler', 'copper', [-5.5, 8, 5], [5.5, 17, 15]),
-    box('boiler_band', 'brass', [-5.8, 7.8, 9], [5.8, 17.3, 10.6]),
-    box('glow_furnace', 'fire', [-3, 10, 15], [3, 14, 15.2]),
-    box('chimney_left', 'darkIron', [-4, 17, 11], [-2, 22, 13]),
-    box('chimney_right', 'darkIron', [2, 17, 11], [4, 22, 13]),
-    ...cog('iron', [6.9, 10.4, -5], 2.8, 0.6, 'x'),
-    ...cog('iron', [-6.9, 10.4, -5], 2.8, 0.6, 'x'),
-    group('back_cog', [0, 13.8, -3.5], [
-      box('back_cog_tooth', 'copper', [-4.4, 13.3, -4.7], [4.4, 14.3, -2.3]),
-      box('back_cog_tooth', 'copper', [-1.2, 13.3, -7.9], [1.2, 14.3, 0.9]),
-      box('back_cog_hub', 'iron', [-1.8, 13.2, -5.3], [1.8, 14.8, -1.7]),
+    box('rail', 'steel', [-2.2, 6.2, -8.6], [2.2, 8.4, 4.6]),
+    box('rail_bottom', 'iron', [-2.6, 5.4, -7.6], [2.6, 6.3, 3.8]),
+    ...round('engine', 'steel', [0, 9.6, -5.4], 1.7, 5.4),
+    ...round('engine_nut', 'iron', [0, 9.6, -5.6], 2, 1.2),
+    ...round('engine_nut', 'steel', [0, 9.8, -1.4], 2.4, 2.8),
+    ...[-1.7, 0, 1.7].flatMap((x) => [
+      box('valve', 'brass', [x - 0.5, 11.4, -1.9], [x + 0.5, 13, -0.9]),
+      box('valve_cap', 'copper', [x - 0.7, 13, -2.1], [x + 0.7, 14, -0.7]),
     ]),
-    box('head', 'copper', [-4.5, 6.5, -13], [4.5, 11.5, -8]),
-    box('brow', 'brass', [-4.8, 11, -13.4], [4.8, 12.2, -8]),
-    box('glow_eye_left', 'enemyLaser', [-3.6, 8.8, -13.3], [-1.4, 10.6, -13]),
-    box('glow_eye_right', 'enemyLaser', [1.4, 8.8, -13.3], [3.6, 10.6, -13]),
-    box('glow_eye_small', 'enemyLaser', [-0.6, 9.6, -13.2], [0.6, 10.6, -13]),
-    group('left_jaw', [-3, 7, -12.5], [
-      box('left_jaw_arm', 'iron', [-4.2, 6, -17], [-2.4, 7.8, -12.5]),
-      box('left_fang', 'white', [-3.6, 4.4, -18], [-2.2, 7.4, -16.6]),
+    group('nose_cog', [0, 8.6, -9.4], [
+      ...round('nose_cog_teeth', 'brass', [0, 8.6, -9.4], 3.8, 0.7, TEETH),
+      ...round('nose_cog_disc', 'brass', [0, 8.6, -9.4], 2.8, 0.6),
+      ...round('nose_cog_hub', 'steel', [0, 8.6, -10], 1.6, 1.2),
+      ...round('nose_cog_shaft', 'copper', [0, 8.6, -11.3], 0.7, 1.8),
     ]),
-    group('right_jaw', [3, 7, -12.5], [
-      box('right_jaw_arm', 'iron', [2.4, 6, -17], [4.2, 7.8, -12.5]),
-      box('right_fang', 'white', [2.2, 4.4, -18], [3.6, 7.4, -16.6]),
+    box('glow_eye_left', 'tankGreen', [-2.1, 10.8, -8.6], [-0.9, 12, -8]),
+    box('glow_eye_right', 'tankGreen', [0.9, 10.8, -8.6], [2.1, 12, -8]),
+    box('eye_holder', 'iron', [-2.4, 10.5, -8.2], [2.4, 12.3, -7.2]),
+    group('left_jaw', [-1.8, 6, -8.4], [
+      rod('left_jaw_arm', 'steel', [-1.8, 6, -8.2], [-2.6, 5.2, -12.4], 0.9),
+      rod('left_fang', 'copper', [-2.6, 5.4, -12.2], [-1.5, 3, -13.6], 0.7),
     ]),
-    spiderLeg(1, 1, -6, 42),
-    spiderLeg(2, -1, -6, 42),
-    spiderLeg(3, 1, -2.5, 14),
-    spiderLeg(4, -1, -2.5, 14),
-    spiderLeg(5, 1, 1, -14),
-    spiderLeg(6, -1, 1, -14),
-    spiderLeg(7, 1, 4.5, -42),
-    spiderLeg(8, -1, 4.5, -42),
+    group('right_jaw', [1.8, 6, -8.4], [
+      rod('right_jaw_arm', 'steel', [1.8, 6, -8.2], [2.6, 5.2, -12.4], 0.9),
+      rod('right_fang', 'copper', [2.6, 5.4, -12.2], [1.5, 3, -13.6], 0.7),
+    ]),
+    ...tankPart('tank_neck', 'iron', -1, 2, 1.8),
+    ...tankPart('tank_cog', 'brass', 0.6, 1.2, 3.4, TEETH),
+    ...tankPart('tank_front', 'steel', 1.8, 5, 3.7),
+    ...tankPart('glow_tank', 'tankGreen', 5, 10.4, 2.7),
+    ...tankPart('tank_band', 'steel', 7.5, 7.9, 2.9),
+    ...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([right, above]) =>
+      rod('tank_rod', 'brass', onTank(4.8, right, above), onTank(10.6, right, above), 0.6),
+    ),
+    ...tankPart('tank_back', 'steel', 10.4, 12, 3.8),
+    ...tankPart('tank_end', 'iron', 12, 13.6, 2.6),
+    spiderLeg(1, 1, -6.4, 48),
+    spiderLeg(2, -1, -6.4, 48),
+    spiderLeg(3, 1, -3.4, 17),
+    spiderLeg(4, -1, -3.4, 17),
+    spiderLeg(5, 1, -0.4, -13),
+    spiderLeg(6, -1, -0.4, -13),
+    spiderLeg(7, 1, 2.6, -42),
+    spiderLeg(8, -1, 2.6, -42),
   ],
 
   // Its centre is the middle of the body, because it flies.

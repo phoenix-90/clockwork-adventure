@@ -7,24 +7,40 @@ import type { Spider } from './Spider';
 
 const LEG_COUNT = 8;
 const STRIDE_PER_METRE = 4.5;
-const LEG_SWING = 0.32;
-const LEG_LIFT = 0.35;
+const LEG_SWING = 0.26;
+const LEG_LIFT = 0.24;
+/** How far a lifted leg folds at its knee. */
+const KNEE_BEND = 1.4;
+/** Lifts all feet as far as the body ducks, so they stay on the ground. */
+const CROUCH_LIFT = 0.24;
+const UP = new Vector3(0, 1, 0);
 /** Above its back, in metres. */
-const BAR_HEIGHT = 1.9;
-const CHIMNEYS = [new Vector3(-0.19, 1.4, 0.75), new Vector3(0.19, 1.4, 0.75)];
+const BAR_HEIGHT = 1.6;
+/** The valves on its back. */
+const CHIMNEYS = [new Vector3(-0.11, 0.9, -0.09), new Vector3(0.11, 0.9, -0.09)];
 const PUFFS_PER_SECOND = 5;
 const CLOUD_PUFFS_PER_SECOND = 130;
 /** Steam slows down and fades, so it starts faster than its radius needs. */
 const CLOUD_SPEED_PER_METRE = 1.5;
 
+interface Leg {
+  part: Object3D;
+  /** Everything below the knee. */
+  shin: Object3D;
+  /** Turning around this lifts the foot towards the body. */
+  hinge: Vector3;
+  side: number;
+  phase: number;
+}
+
 /** Draws a spider: its legs, snapping jaws, leaps, and all of its steam. */
 export class SpiderView {
   readonly parts: Object3D[];
   private readonly model: Object3D;
-  private readonly legs: { part: Object3D; side: number; phase: number }[] = [];
+  private readonly legs: Leg[] = [];
   private readonly leftJaw: Object3D;
   private readonly rightJaw: Object3D;
-  private readonly backCog: Object3D;
+  private readonly noseCog: Object3D;
   private readonly bar: HealthBar;
   private wasAlive = true;
   private bite = 0;
@@ -38,14 +54,17 @@ export class SpiderView {
     this.model = library.create(model);
     for (let i = 0; i < LEG_COUNT; i++) {
       const part = findPart(this.model, `leg_${i + 1}`, model);
+      const shin = findPart(part, `shin_${i + 1}`, model);
+      const outwards = shin.position.clone().setY(0).normalize();
+      const hinge = new Vector3().crossVectors(UP, outwards);
       const row = Math.floor(i / 2);
       const side = i % 2 === 0 ? 1 : -1;
       // Neighbouring legs move in turns, so four feet are always down.
-      this.legs.push({ part, side, phase: (row + i) % 2 === 0 ? 0 : Math.PI });
+      this.legs.push({ part, shin, hinge, side, phase: (row + i) % 2 === 0 ? 0 : Math.PI });
     }
     this.leftJaw = findPart(this.model, 'left_jaw', model);
     this.rightJaw = findPart(this.model, 'right_jaw', model);
-    this.backCog = findPart(this.model, 'back_cog', model);
+    this.noseCog = findPart(this.model, 'nose_cog', model);
     this.bar = new HealthBar(spider.health, '#ff6a4d');
     this.parts = [this.model, this.bar.group];
   }
@@ -66,7 +85,7 @@ export class SpiderView {
     this.poseLegs();
     this.poseBite(seconds);
     this.poseBody();
-    this.backCog.rotation.y = spider.walked * 1.5;
+    this.noseCog.rotation.z = spider.walked * 2;
     flashAfterHit(model, spider.secondsSinceHit);
     this.placeBar(rotation, cameraRotation);
     if (spider.alive) this.puff(seconds, steam);
@@ -77,16 +96,24 @@ export class SpiderView {
     const { walked, rearing, crouching, mood } = this.spider;
     const inAir = mood === 'leaping';
     const helpless = mood === 'falling' || mood === 'stunned';
-    this.legs.forEach(({ part, side, phase }, i) => {
+    this.legs.forEach(({ part, shin, hinge, side, phase }, i) => {
       const stride = walked * STRIDE_PER_METRE + phase;
       const isFrontLeg = i < 2;
-      const raised = isFrontLeg ? rearing * 0.9 : 0;
-      part.rotation.y = Math.sin(stride) * LEG_SWING * side;
-      let lift = Math.max(0, Math.cos(stride)) * LEG_LIFT + raised + crouching * 0.35;
-      if (inAir) lift = 0.6;
+      let lift = Math.max(0, Math.cos(stride)) * LEG_LIFT;
+      let bend = lift * KNEE_BEND;
+      lift += crouching * CROUCH_LIFT + (isFrontLeg ? rearing * 0.7 : 0);
+      if (inAir) {
+        lift = 0.35;
+        bend = -0.5;
+      }
       // Lying on its back, it kicks its legs in the air.
-      if (helpless) lift = 0.3 + 0.4 * Math.sin(this.seconds * 14 + phase + i);
-      part.rotation.z = lift * side;
+      if (helpless) {
+        lift = 0.2 + 0.25 * Math.sin(this.seconds * 14 + phase + i);
+        bend = 0.7 + 0.4 * Math.sin(this.seconds * 11 + i);
+      }
+      part.rotation.set(0, Math.sin(stride) * LEG_SWING * side, 0);
+      part.rotateOnAxis(hinge, -lift);
+      shin.quaternion.setFromAxisAngle(hinge, bend);
     });
   }
 

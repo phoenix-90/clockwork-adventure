@@ -27,9 +27,14 @@ const FACES = {
   down: { normal: [0, -1, 0], corners: [[0, 0, 1], [1, 0, 1], [1, 0, 0], [0, 0, 0]] },
 };
 
+/** All boxes of a part. A group can contain boxes and other groups. */
+function boxesOf(part) {
+  return part.boxes ? part.boxes.flatMap(boxesOf) : [part];
+}
+
 /** One texture cell per colour. Paint a cell to recolour everything that uses it. */
 function createPalette(parts) {
-  const boxes = parts.flatMap((part) => part.boxes ?? [part]);
+  const boxes = parts.flatMap(boxesOf);
   const colors = [...new Map(boxes.map((box) => [String(box.color), box.color])).values()];
   const cellOf = (x, y) => Math.floor(y / CELL) * CELLS_PER_ROW + Math.floor(x / CELL);
   const png = encodePng(TEXTURE_SIZE, (x, y) => {
@@ -75,23 +80,24 @@ function toBlockbench(name, parts, palette) {
     });
     return uuid;
   };
-  const outliner = parts.map((part) =>
-    part.boxes
-      ? {
-          name: part.name,
-          origin: part.pivot,
-          rotation: [0, 0, 0],
-          color: 0,
-          uuid: stableId(`${name}/group/${part.name}`),
-          export: true,
-          isOpen: true,
-          locked: false,
-          visibility: true,
-          autouv: 0,
-          children: part.boxes.map(addBox),
-        }
-      : addBox(part),
-  );
+  const addPart = (part, parentPath) => {
+    if (!part.boxes) return addBox(part);
+    const path = `${parentPath}/${part.name}`;
+    return {
+      name: part.name,
+      origin: part.pivot,
+      rotation: [0, 0, 0],
+      color: 0,
+      uuid: stableId(path),
+      export: true,
+      isOpen: true,
+      locked: false,
+      visibility: true,
+      autouv: 0,
+      children: part.boxes.map((child) => addPart(child, path)),
+    };
+  };
+  const outliner = parts.map((part) => addPart(part, `${name}/group`));
   return {
     meta: { format_version: '4.10', model_format: 'free', box_uv: false },
     name,
@@ -201,21 +207,22 @@ function toGlb(name, parts, palette) {
         name: box.name,
         mesh,
         translation: metres(origin, parentPivot),
-        ...(box.rotation && { rotation: singleAxisRotation(box.rotation) }),
+        ...(box.rotation && { rotation: toQuaternion(box.rotation) }),
       }) - 1
     );
   };
 
-  for (const part of parts) {
-    const node = part.boxes
-      ? gltf.nodes.push({
-          name: part.name,
-          translation: metres(part.pivot, [0, 0, 0]),
-          children: part.boxes.map((box) => addBox(box, part.pivot)),
-        }) - 1
-      : addBox(part, [0, 0, 0]);
-    gltf.scenes[0].nodes.push(node);
-  }
+  const addPart = (part, parentPivot) => {
+    if (!part.boxes) return addBox(part, parentPivot);
+    return (
+      gltf.nodes.push({
+        name: part.name,
+        translation: metres(part.pivot, parentPivot),
+        children: part.boxes.map((child) => addPart(child, part.pivot)),
+      }) - 1
+    );
+  };
+  gltf.scenes[0].nodes = parts.map((part) => addPart(part, [0, 0, 0]));
   gltf.images.push({ name, mimeType: 'image/png', bufferView: addBytes(palette.png) });
 
   const binary = Buffer.concat(chunks);
@@ -223,14 +230,17 @@ function toGlb(name, parts, palette) {
   return packGlb(gltf, binary);
 }
 
-/** Quaternion for a rotation in degrees around one axis. */
-function singleAxisRotation(degrees) {
-  const axis = degrees.findIndex((value) => value !== 0);
-  if (axis < 0) return [0, 0, 0, 1];
-  const half = (degrees[axis] * Math.PI) / 360;
-  const quaternion = [0, 0, 0, Math.cos(half)];
-  quaternion[axis] = Math.sin(half);
-  return quaternion;
+/** Quaternion for a rotation in degrees: around X first, then Y, then Z, like Blockbench. */
+function toQuaternion(degrees) {
+  const halves = degrees.map((value) => (value * Math.PI) / 360);
+  const [sx, sy, sz] = halves.map(Math.sin);
+  const [cx, cy, cz] = halves.map(Math.cos);
+  return [
+    sx * cy * cz - cx * sy * sz,
+    cx * sy * cz + sx * cy * sz,
+    cx * cy * sz - sx * sy * cz,
+    cx * cy * cz + sx * sy * sz,
+  ];
 }
 
 function packGlb(gltf, binary) {

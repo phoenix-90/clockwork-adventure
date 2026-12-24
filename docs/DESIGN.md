@@ -136,7 +136,10 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - Weapons have their grip at the centre of the grid.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.
+- Use as many boxes as you like. The game joins the boxes of each group when it loads a
+  model, so only the number of groups matters for speed.
 - A group called `rotor` in a target spins.
 - `steam-spider` needs `leg_1` to `leg_8` (odd is right, even is left, front to back),
-  `left_jaw`, `right_jaw` and `back_cog`.
+  `left_jaw`, `right_jaw` and `nose_cog`. Each leg contains a group `shin_1` to `shin_8`
+  with everything below the knee, and its pivot point is that knee.
 - `laser-drone` needs `rotor` and `eye`. Its centre is the middle of its body.
