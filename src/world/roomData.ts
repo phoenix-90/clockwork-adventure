@@ -63,6 +63,16 @@ export interface EnemyPlacement {
   at: Triple;
 }
 
+/** A rectangle of lava that fire blobs jump out of. Only a place: the lava itself is a box. */
+export interface LavaData {
+  note?: string;
+  /** The middle, on the surface of the lava. */
+  at: Triple;
+  size: [width: number, depth: number];
+  /** How many blobs live in it. Each one jumps again and again. */
+  blobs: number;
+}
+
 export interface CheckpointData {
   at: Triple;
   radius: number;
@@ -84,6 +94,7 @@ export interface RoomData {
   signs: SignData[];
   targets: TargetPlacement[];
   enemies: EnemyPlacement[];
+  lava: LavaData[];
 }
 
 export function toVector(triple: Triple): Vector3 {

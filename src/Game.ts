@@ -88,13 +88,13 @@ export class Game {
         this.player.push(push);
       },
     };
-    this.enemies = new Enemies(this.combat, files.enemiesTuning, room.enemies, room.killHeight);
+    this.enemies = new Enemies(this.combat, files.enemiesTuning, room, playerTuning.radius * 2);
     this.checkpoints = new Checkpoints(room);
 
     this.cameraRig = new CameraRig(physics);
     this.roomView = new RoomView(room, materials, this.scene);
     this.combatView = new CombatView(this.combat, models, this.scene);
-    this.enemiesView = new EnemiesView(this.enemies, models, this.scene);
+    this.enemiesView = new EnemiesView(this.enemies, models, files.enemiesTuning.fireBlob.colors, this.scene);
     this.sounds = files.sounds;
     this.combatSounds = new CombatSounds(this.sounds, this.combat.arsenal.rifle);
     this.impactEffects = new ImpactEffects(files.arsenalTuning.rifle.impact);
@@ -141,7 +141,8 @@ export class Game {
       'player',
       ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
       ...Object.values(targetsTuning).map(({ model }) => model),
-      ...Object.values(enemiesTuning).map(({ model }) => model),
+      enemiesTuning.spider.model,
+      enemiesTuning.drone.model,
     ]);
     return new Game(
       { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, room, materials, models, physics, sounds },

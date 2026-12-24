@@ -7,7 +7,7 @@ changed; if it conflicts with the specifications, the specifications win.
 
 1. Movement playground (done)
 2. Laser sword, rifle and practice targets; health and weapon on the HUD; sounds (done)
-3. **Spider and drone** (current)
+3. **Spider, drone and fire blobs** (current)
 4. Rooms shuffled into a level, with keys, doors and buttons
 5. XP and level-ups, cogs, workbenches, permanent upgrades, saving
 6. First boss, second level, and the shortcut to it
@@ -30,7 +30,7 @@ src/physics   the only code that talks to Rapier
 src/world     turns room files into visuals and colliders
 src/player    movement, grappling hook, camera, player model
 src/combat    weapons, laser bolts, damage, hit effects, practice targets
-src/enemies   spider and drone
+src/enemies   spider, drone, fire blobs and their lava bits
 src/render    screen output, the low-res look, loading of models, sparks
 src/ui        HUD and menu (plain HTML/CSS)
 src/Game.ts   connects the parts
@@ -41,8 +41,8 @@ assets/       everything meant to be edited without touching code
   between steps. Movement therefore feels the same on slow and fast computers.
 - **Game logic never touches the screen.** `PlayerController`, `Combat` and `Enemies` run without
   graphics, which is what makes them testable. Files that draw end in `View` or `Model`.
-- **Weapons damage anything that is a `Hittable`.** Practice targets and
-  enemies both are. Laser bolts are shared: each one hits either enemies or the player.
+- **Weapons damage anything that is a `Hittable`.** Practice targets, enemies and fire blobs
+  are. Laser bolts are shared: each one hits either enemies or the player, and fire blobs always.
 - **Fights report what happens as events** (`src/combat/events.ts`). Sounds, sparks and
   impact frames react to those, so the rules do not know about them.
 - **Tuning numbers live in `assets/data/`**, not in code.
@@ -105,6 +105,15 @@ assets/       everything meant to be edited without touching code
   from it, which keeps the start of the room quiet. Shooting one makes it angry anyway.
 - **The drone survives any single quick hit,** but a rifle shot that was powered up for
   about 0.8 seconds or longer destroys it at once.
+- **Fire blobs live in the lava areas of a room file** (`lava`), each with a number of blobs.
+  A blob only jumps where nothing solid is above it, so it never hits a beam or an island.
+- **Fire blobs burn what they touch:** 8 to 20 health for you, 10 to 30 for enemies and
+  practice targets, more for bigger blobs. Enemies do not blame you for it. The push is too
+  weak to knock a spider off a wall, so blobs do not clear the pits of spiders.
+- **Fire blobs do not block anyone,** they burst instead. They do not burst each other.
+- **Lava bits are harmless.** They stick to floors and walls, turn red, and fade.
+- **Fire blobs have no model file.** Fire needs to move all the time, so `FireBlobView.ts`
+  draws them. Their colours are in `enemies.json`.
 - **Enemies come back after a while** in the playground, for practice. `respawnTime` 0 in
   `enemies.json` turns that off.
 - **Being defeated** sends you to the start of the room and restores everything.

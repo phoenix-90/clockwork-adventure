@@ -116,5 +116,10 @@
     { "note": "end of the room: on the left wall and under the balcony", "kind": "spider", "at": [-19.8, 5, -23] },
     { "kind": "spider", "at": [4, 6.8, -31.5] },
     { "kind": "drone", "at": [0, 4, -29] }
+  ],
+
+  "lava": [
+    { "note": "first pit", "at": [0, -7, 11.5], "size": [38, 3.2], "blobs": 3 },
+    { "note": "big pit", "at": [0, -7, -12], "size": [38, 14], "blobs": 11 }
   ]
 }

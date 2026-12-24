@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import type { Battlefield, Hittable } from '../combat/Battlefield';
+import type { Attacker, Battlefield, Hittable } from '../combat/Battlefield';
 import { Health } from '../combat/Health';
 import type { HitBox } from '../physics/PhysicsWorld';
 import type { Triple } from '../world/roomData';
@@ -23,13 +23,14 @@ export interface Prey {
   velocity: Vector3;
 }
 
-/** After being hit it hunts you for this long, wherever you are. */
+/** After being hit by you it hunts you for this long, wherever you are. */
 const ANGRY_SECONDS = 6;
 /** Enemies never reappear closer to the player than this. */
 const RESPAWN_CLEARANCE = 12;
 
 /** What all enemies have in common: health, noticing the player, and coming back. */
 export abstract class Enemy implements Hittable {
+  readonly isMachine = true;
   readonly hitBox: HitBox;
   readonly health: Health;
   readonly position = new Vector3();
@@ -41,6 +42,7 @@ export abstract class Enemy implements Hittable {
   private readonly previousPosition = new Vector3();
   private readonly previousRotation = new Quaternion();
   private brokenFor = 0;
+  private angryFor = 0;
 
   constructor(
     readonly home: Vector3,
@@ -71,8 +73,9 @@ export abstract class Enemy implements Hittable {
     return this.previousRotation.clone().slerp(this.rotation, blend);
   }
 
-  takeHit(damage: number, push: Vector3): void {
+  takeHit(damage: number, push: Vector3, attacker: Attacker = 'player'): void {
     if (!this.alive) return;
+    if (attacker === 'player') this.angryFor = ANGRY_SECONDS;
     this.health.damage(damage);
     this.secondsSinceHit = 0;
     this.knockBack(push);
@@ -87,6 +90,7 @@ export abstract class Enemy implements Hittable {
     this.previousPosition.copy(this.position);
     this.previousRotation.copy(this.rotation);
     this.secondsSinceHit += dt;
+    this.angryFor -= dt;
     this.hunting = this.wantsToHunt(prey);
     this.act(dt, prey);
     this.hitBox.moveTo(this.middle);
@@ -98,6 +102,7 @@ export abstract class Enemy implements Hittable {
     this.secondsSinceHit = Infinity;
     this.hunting = false;
     this.brokenFor = 0;
+    this.angryFor = 0;
     this.goHome();
     this.previousPosition.copy(this.position);
     this.previousRotation.copy(this.rotation);
@@ -119,7 +124,7 @@ export abstract class Enemy implements Hittable {
   }
 
   private wantsToHunt({ chest }: Prey): boolean {
-    if (this.secondsSinceHit < ANGRY_SECONDS) return true;
+    if (this.angryFor > 0) return true;
     if (this.home.distanceTo(chest) > this.tuning.leash) return false;
     if (this.hunting) return true;
     return this.middle.distanceTo(chest) < this.tuning.noticeRange && this.canSee(chest);

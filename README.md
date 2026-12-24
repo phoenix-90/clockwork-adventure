@@ -19,7 +19,7 @@ typing mistake, the game shows which file it is in.
 | `assets/data/player.json` | Walking, sprinting, jumping, wall jumps, gravity |
 | `assets/data/grapple.json` | Range, flight, cooldown, reeling and swinging of the grappling hook |
 | `assets/data/weapons.json` | Damage, speed, reload time and range of the weapons |
-| `assets/data/enemies.json` | Health, speed, damage and distances of the spider and the drone |
+| `assets/data/enemies.json` | Health, speed, damage and distances of the spider and the drone. Size, jumps, damage and colours of the fire blobs |
 | `assets/data/sounds.json` | Which sound file is used for what, and how loud |
 | `assets/data/targets.json` | Health and size of the practice targets |
 | `assets/data/controls.json` | Keys and mouse buttons |
@@ -27,7 +27,7 @@ typing mistake, the game shows which file it is in.
 | `assets/textures/*.png` | The textures themselves (any paint program works) |
 | `assets/models/*.bbmodel` | The models, see below |
 | `assets/sounds/*.wav` | The sounds. Replace a file with your own, keeping the name |
-| `assets/rooms/playground.json` | Blocks, pipes, cogs, lamps, signs, targets and enemies in the room |
+| `assets/rooms/playground.json` | Blocks, pipes, cogs, lamps, signs, targets, enemies and lava in the room |
 
 Sizes are in metres, speeds in metres per second, angles in degrees. In a room,
 `at` is the middle of an object's underside, as `[right, up, back]`.

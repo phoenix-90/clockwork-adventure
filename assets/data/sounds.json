@@ -21,5 +21,8 @@
   "spiderVents": { "file": "spider-vent.wav", "volume": 0.8, "pitchSpread": 0.05 },
   "droneHum": { "file": "drone-hum.wav", "volume": 0.3 },
   "droneAims": { "file": "drone-aim.wav", "volume": 0.5, "pitchSpread": 0.05 },
-  "droneShoots": { "file": "drone-shot.wav", "volume": 0.55, "pitchSpread": 0.1 }
+  "droneShoots": { "file": "drone-shot.wav", "volume": 0.55, "pitchSpread": 0.1 },
+  "blobJumps": { "file": "lava-jump.wav", "volume": 0.6, "pitchSpread": 0.12 },
+  "blobLands": { "file": "lava-plop.wav", "volume": 0.5, "pitchSpread": 0.12 },
+  "blobBursts": { "file": "lava-burst.wav", "volume": 0.9, "pitchSpread": 0.1 }
 }

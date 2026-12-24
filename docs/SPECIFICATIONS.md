@@ -127,3 +127,13 @@ Where this differs from the text above, this newer version counts.
 - Looks (from a picture of a metal model spider): slim instead of bulky. Long, thin, jointed
   legs with high knees, made of copper and brass rods and steel plates. A slim steel body, a
   cog on its nose, brass valves on top, and a glowing green glass tank at the back.
+
+### Fire blob (new)
+- A round blob of fire. Its diameter varies from half the width of the player to twice that
+  width.
+- Bright orange in the centre with a reddish outer ring.
+- Flame licks from blue to white that come and go. They are its idle animation, separate from
+  how the blob moves.
+- Jumps straight up out of the lava, to a different height each time, and falls back into it.
+- Explodes into a shower of little lava bits, which are gone after a few seconds, when it
+  touches the player or another enemy (drones too), or when a weapon or projectile hits it.

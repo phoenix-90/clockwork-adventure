@@ -20,6 +20,7 @@ const RESPAWN_CLEARANCE = 1.6;
 
 /** Something to practise on. It breaks, and comes back after a while. */
 export class PracticeTarget implements Hittable {
+  readonly isMachine = true;
   readonly hitBox: HitBox;
   readonly health: Health;
   /** Middle of the underside. */

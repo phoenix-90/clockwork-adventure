@@ -7,12 +7,21 @@ export interface RayHit {
   /** Points away from the surface, with length 1. */
   normal: Vector3;
   /** Set when the ray hit something that can be damaged. */
-  hitBox?: HitBox;
+  hitBox?: HitShape;
   /** True when the ray hit the player. */
   player: boolean;
 }
 
-/** All see walls and floors. 'enemies' also sees hit boxes, 'player' also sees the player. */
+/** Something that a ball touches: the player, or whoever owns the hit box. */
+export interface Touched {
+  center: Vector3;
+  hitBox?: HitShape;
+}
+
+/**
+ * All see walls and floors. 'enemies' also sees hit boxes, 'player' also sees the player.
+ * Both see hit balls.
+ */
 export type RaySight = 'level' | 'enemies' | 'player';
 
 export interface CharacterShape {
@@ -36,18 +45,23 @@ const GROUND_SNAP = 0.3;
 const LEVEL = 1;
 const HIT_BOX = 2;
 const CHARACTER = 4;
+const HIT_BALL = 8;
 const ALL_KINDS = 0xffff;
 const collisionGroups = (kind: number, sees = ALL_KINDS) => (kind << 16) | sees;
 const RAY_GROUPS: Record<RaySight, number> = {
   level: collisionGroups(ALL_KINDS, LEVEL),
-  enemies: collisionGroups(ALL_KINDS, LEVEL | HIT_BOX),
-  player: collisionGroups(ALL_KINDS, LEVEL | CHARACTER),
+  enemies: collisionGroups(ALL_KINDS, LEVEL | HIT_BOX | HIT_BALL),
+  player: collisionGroups(ALL_KINDS, LEVEL | CHARACTER | HIT_BALL),
 };
+/** Characters bump into everything except hit balls. */
+const MOVE_GROUPS = collisionGroups(ALL_KINDS, LEVEL | HIT_BOX | CHARACTER);
+const TOUCH_GROUPS = collisionGroups(ALL_KINDS, HIT_BOX | CHARACTER);
+const UPRIGHT = { x: 0, y: 0, z: 0, w: 1 };
 
 /** Solid shapes, ray checks and characters. The only file that uses Rapier. */
 export class PhysicsWorld {
   private readonly world = new RAPIER.World({ x: 0, y: 0, z: 0 });
-  private readonly hitBoxes = new Map<number, HitBox>();
+  private readonly hitBoxes = new Map<number, HitShape>();
 
   private constructor() {}
 
@@ -75,6 +89,25 @@ export class PhysicsWorld {
     const hitBox = new HitBox(body, collider, size.clone());
     this.hitBoxes.set(collider.handle, hitBox);
     return hitBox;
+  }
+
+  /** Adds a ball that can be hit by weapons and lasers, but blocks nobody. */
+  addHitBall(): HitBall {
+    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
+    const shape = RAPIER.ColliderDesc.ball(1).setCollisionGroups(collisionGroups(HIT_BALL));
+    const collider = this.world.createCollider(shape, body);
+    const ball = new HitBall(body, collider);
+    this.hitBoxes.set(collider.handle, ball);
+    return ball;
+  }
+
+  /** Finds the player or a hit box that overlaps with a ball. */
+  findTouched(center: Vector3, radius: number): Touched | null {
+    const ball = new RAPIER.Ball(radius);
+    const found = this.world.intersectionWithShape(center, UPRIGHT, ball, undefined, TOUCH_GROUPS);
+    if (!found) return null;
+    const { x, y, z } = found.translation();
+    return { center: new Vector3(x, y, z), hitBox: this.hitBoxes.get(found.handle) };
   }
 
   addCharacter(shape: CharacterShape): CharacterBody {
@@ -131,8 +164,46 @@ export class PhysicsWorld {
   }
 }
 
+/** The part of something that weapons can hit. */
+export interface HitShape {
+  readonly center: Vector3;
+  moveTo(center: Vector3): void;
+  /** Weapons pass through while it is not solid. */
+  setSolid(solid: boolean): void;
+  nearestPointTo(point: Vector3): Vector3;
+}
+
+export class HitBall implements HitShape {
+  readonly center = new Vector3();
+  private radius = 1;
+
+  constructor(
+    private readonly body: RAPIER.RigidBody,
+    private readonly collider: RAPIER.Collider,
+  ) {}
+
+  setRadius(radius: number): void {
+    this.radius = radius;
+    this.collider.setRadius(radius);
+  }
+
+  moveTo(center: Vector3): void {
+    this.center.copy(center);
+    this.body.setTranslation(center, true);
+  }
+
+  setSolid(solid: boolean): void {
+    this.collider.setEnabled(solid);
+  }
+
+  nearestPointTo(point: Vector3): Vector3 {
+    const offset = point.clone().sub(this.center).clampLength(0, this.radius);
+    return offset.add(this.center);
+  }
+}
+
 /** A solid upright box around something that weapons can hit. */
-export class HitBox {
+export class HitBox implements HitShape {
   readonly center = new Vector3();
 
   constructor(
@@ -179,7 +250,7 @@ export class CharacterBody {
     if (stickToGround) this.mover.enableSnapToGround(GROUND_SNAP);
     else this.mover.disableSnapToGround();
 
-    this.mover.computeColliderMovement(this.collider, displacement);
+    this.mover.computeColliderMovement(this.collider, displacement, undefined, MOVE_GROUPS);
     const movement = this.mover.computedMovement();
     const moved = new Vector3(movement.x, movement.y, movement.z);
     this.position.add(moved);

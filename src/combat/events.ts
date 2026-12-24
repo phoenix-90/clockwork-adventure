@@ -19,7 +19,15 @@ export type CombatEvent =
         | 'droneShoots';
       point: Vector3;
     }
+  | BlobEvent
   | ImpactEvent;
+
+/** A fire blob leaves the lava, falls back into it, or bursts. */
+export interface BlobEvent {
+  type: 'blobJumps' | 'blobLands' | 'blobBursts';
+  point: Vector3;
+  radius: number;
+}
 
 export interface ImpactEvent {
   type: 'impact';

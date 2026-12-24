@@ -42,5 +42,20 @@
     "boltSpeed": 34,
     "boltColor": "#ff3b2c",
     "lead": 0.5
+  },
+
+  "fireBlob": {
+    "size": [0.5, 2],
+    "jumpHeight": [4, 16],
+    "jumpDifference": 1.5,
+    "gravity": 12,
+    "wait": [0.6, 3],
+
+    "playerDamage": [8, 20],
+    "enemyDamage": [10, 30],
+    "push": 4.5,
+
+    "bits": { "count": [16, 45], "lifetime": [1.5, 3.5], "size": [0.06, 0.16], "speed": 6 },
+    "colors": { "center": "#ffa31f", "rim": "#e02a0c", "lickBase": "#2f6bff", "lickTip": "#ffffff" }
   }
 }

@@ -1,14 +1,13 @@
-import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Battlefield } from '../combat/Battlefield';
 import type { CombatEvent } from '../combat/events';
+import { randomIn, type Range } from '../core/range';
 import { Enemy, type EnemyTuning, type Prey } from './Enemy';
 import { Flight, leapTime, leapVelocity } from './Flight';
 import { SpiderPath } from './SpiderPath';
 import { SurfaceCrawler } from './SurfaceCrawler';
 import { findSurfaceNear, safeGroundBelow, type Spot } from './terrain';
 
-/** Lowest and highest value. */
-type Range = [number, number];
 type SpiderNoise = Extract<CombatEvent['type'], `spider${string}`>;
 
 interface AttackTuning {
@@ -471,7 +470,7 @@ export class Spider extends Enemy {
     this.mood = mood;
     this.moodAge = 0;
     if (mood === 'circling') {
-      this.circleSeconds = MathUtils.lerp(...this.tuning.circleTime, Math.random());
+      this.circleSeconds = randomIn(this.tuning.circleTime);
       this.circleSide = Math.random() < 0.5 ? 1 : -1;
     }
   }

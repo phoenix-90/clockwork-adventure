@@ -1,16 +1,21 @@
 import { MathUtils, type Vector3 } from 'three';
-import type { HitBox, PhysicsWorld } from '../physics/PhysicsWorld';
+import type { HitShape, PhysicsWorld } from '../physics/PhysicsWorld';
 import type { CombatEvents } from './events';
+
+/** Who or what caused a hit. Enemies only get angry at the player. */
+export type Attacker = 'player' | 'lava';
 
 export interface Victim {
   /** `push` is the speed and direction it is knocked back with. */
-  takeHit(damage: number, push: Vector3): void;
+  takeHit(damage: number, push: Vector3, attacker?: Attacker): void;
 }
 
-/** Anything the player's weapons can damage: enemies and practice targets. */
+/** Anything that weapons can damage: enemies, practice targets and fire blobs. */
 export interface Hittable extends Victim {
-  readonly hitBox: HitBox;
+  readonly hitBox: HitShape;
   readonly alive: boolean;
+  /** Machines fall apart with a clatter. */
+  readonly isMachine: boolean;
 }
 
 /** What an attack does to whatever it hits. */
@@ -27,7 +32,7 @@ export interface Strike {
 export class Battlefield {
   /** Who the enemies fight. */
   player: Victim | null = null;
-  private readonly hittables = new Map<HitBox, Hittable>();
+  private readonly hittables = new Map<HitShape, Hittable>();
 
   constructor(
     readonly physics: PhysicsWorld,
@@ -51,7 +56,8 @@ export class Battlefield {
     if (hit.player) {
       this.hurtPlayer(strike.damage, direction.clone().multiplyScalar(strike.knockback), hit.point);
     } else {
-      this.land(strike, hit.point, direction, hit.hitBox && this.hittables.get(hit.hitBox));
+      const victim = hit.hitBox && this.hittables.get(hit.hitBox);
+      this.land(strike, hit.point, direction, victim, hits === 'enemies');
     }
     return hit.point;
   }
@@ -86,11 +92,31 @@ export class Battlefield {
     this.events.emit({ type: 'playerHurt', point: point.clone() });
   }
 
-  private land(strike: Strike, point: Vector3, direction: Vector3, victim?: Hittable): void {
+  /** Damage from fire, which is nobody's attack. */
+  burn(hitBox: HitShape, damage: number, push: Vector3): void {
+    const victim = this.hittables.get(hitBox);
+    if (!victim?.alive) return;
+    victim.takeHit(damage, push, 'lava');
+    this.reportIfBroken(victim);
+  }
+
+  private land(
+    strike: Strike,
+    point: Vector3,
+    direction: Vector3,
+    victim?: Hittable,
+    byPlayer = true,
+  ): void {
     const { damage, color, knockback, shotStrength } = strike;
-    this.events.emit({ type: 'impact', point, color, hurt: victim !== undefined, shotStrength });
+    const hurt = byPlayer && victim !== undefined;
+    this.events.emit({ type: 'impact', point, color, hurt, shotStrength });
     if (!victim) return;
     victim.takeHit(damage, direction.clone().multiplyScalar(knockback));
-    if (!victim.alive) this.events.emit({ type: 'broken', point: victim.hitBox.center.clone() });
+    this.reportIfBroken(victim);
+  }
+
+  private reportIfBroken({ alive, isMachine, hitBox }: Hittable): void {
+    if (alive || !isMachine) return;
+    this.events.emit({ type: 'broken', point: hitBox.center.clone() });
   }
 }

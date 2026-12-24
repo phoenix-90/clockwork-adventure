@@ -28,6 +28,9 @@ export const COMBAT_SOUNDS = [
   'droneHum',
   'droneAims',
   'droneShoots',
+  'blobJumps',
+  'blobLands',
+  'blobBursts',
 ] as const;
 export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 
@@ -79,6 +82,14 @@ export class CombatSounds {
       case 'spiderSteps':
         this.player.play('spiderSteps', { volume: loudness(event.point, listener) ** 2 });
         break;
+      case 'blobJumps':
+      case 'blobLands':
+      case 'blobBursts': {
+        // They never stop jumping, so you only hear the ones nearby. Small ones sound higher.
+        const pitch = 1.35 - 0.6 * event.radius;
+        this.player.play(event.type, { volume: loudness(event.point, listener) ** 3, pitch });
+        break;
+      }
       default: {
         const volume = 'point' in event ? loudness(event.point, listener) : 1;
         this.player.play(event.type, { volume });

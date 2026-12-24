@@ -6,12 +6,13 @@ import { NO_BUTTONS } from '../src/combat/Weapon';
 import { STEP_SECONDS } from '../src/core/GameLoop';
 import { Enemies, type EnemiesTuning } from '../src/enemies/Enemies';
 import { PhysicsWorld, type CharacterBody } from '../src/physics/PhysicsWorld';
-import type { EnemyPlacement } from '../src/world/roomData';
+import type { EnemyPlacement, LavaData } from '../src/world/roomData';
 
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
 export const arsenal = readAsset<ArsenalTuning>('data/weapons.json');
 export const enemiesTuning = readAsset<EnemiesTuning>('data/enemies.json');
 export const DANGER_HEIGHT = -6;
+export const PLAYER_WIDTH = 0.7;
 /** The middle of a player who stands at the origin. */
 export const CHEST = new Vector3(0, 1.17, 0);
 
@@ -28,7 +29,7 @@ export class Arena {
 
   static async create(): Promise<Arena> {
     const physics = await PhysicsWorld.create();
-    const shape = { height: 1.8, radius: 0.35, stepHeight: 0.4, maxSlopeDegrees: 50 };
+    const shape = { height: 1.8, radius: PLAYER_WIDTH / 2, stepHeight: 0.4, maxSlopeDegrees: 50 };
     return new Arena(physics, physics.addCharacter(shape));
   }
 
@@ -38,11 +39,12 @@ export class Arena {
   }
 
   /** Call after adding all boxes. */
-  setUp(placements: EnemyPlacement[], changes: Partial<EnemiesTuning> = {}): void {
+  setUp(placements: EnemyPlacement[], changes: Partial<EnemiesTuning> = {}, lava: LavaData[] = []): void {
     this.physics.step();
     this.combat = new Combat(this.physics, arsenal, {}, []);
     const tuning = { ...enemiesTuning, ...changes };
-    this.enemies = new Enemies(this.combat, tuning, placements, DANGER_HEIGHT);
+    const room = { enemies: placements, lava, killHeight: DANGER_HEIGHT };
+    this.enemies = new Enemies(this.combat, tuning, room, PLAYER_WIDTH);
     this.damageTaken = 0;
     this.combat.battlefield.player = { takeHit: (damage) => (this.damageTaken += damage) };
   }

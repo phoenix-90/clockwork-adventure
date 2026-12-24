@@ -252,6 +252,32 @@ const sounds = {
       return (t) => zap(t) * 0.6 * fade(t, 0.07) + crackle(t) * 0.4 * fade(t, 0.05);
     },
   },
+  'lava-jump': {
+    seconds: 0.6,
+    make: () => {
+      const bubble = tone(slide(90, 330, 0.18));
+      const roar = hiss(22, slide(700, 2600, 0.4));
+      return (t) => bubble(t) * 0.6 * fade(t, 0.09) + roar(t) * swell(t, 0.55);
+    },
+  },
+  'lava-plop': {
+    seconds: 0.5,
+    make: () => {
+      const plop = tone(slide(260, 70, 0.14));
+      const sizzle = hiss(23, slide(2200, 500, 0.4));
+      return (t) => plop(t) * 0.8 * fade(t, 0.08) + sizzle(t) * 0.5 * fade(t, 0.14);
+    },
+  },
+  'lava-burst': {
+    seconds: 1,
+    make: () => {
+      const boom = tone(slide(150, 38, 0.35));
+      const fire = hiss(24, slide(5200, 350, 0.7));
+      const crackle = hiss(25, (t) => 3000 + 2500 * Math.sin(t * 160));
+      return (t) =>
+        boom(t) * 0.8 * fade(t, 0.18) + fire(t) * fade(t, 0.2) + crackle(t) * 0.35 * fade(t, 0.3);
+    },
+  },
   'drone-hum': {
     seconds: 1,
     loop: true,
