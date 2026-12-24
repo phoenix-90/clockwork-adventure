@@ -147,3 +147,4 @@ Where this differs from the text above, this newer version counts.
 - Wall jumps are limited by physics only. A kick needs momentum to be effective, so the height
   that can be gained becomes much smaller after the first kick.
 - No special rules, just good physical modelling.
+- Climbing up a narrow shaft by kicking from wall to wall is fine and stays possible.
