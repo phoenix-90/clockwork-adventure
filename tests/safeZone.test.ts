@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { NO_BUTTONS } from '../src/combat/Weapon';
 import { toVector, type EnemyPlacement, type RoomData } from '../src/world/roomData';
 import { SafeZones } from '../src/world/SafeZones';
 import { Arena, enemiesTuning } from './Arena';
@@ -70,6 +71,31 @@ describe('safe zone', () => {
     });
     expect(furthest).toBeGreaterThan(-0.1);
     expect(furthest).toBeLessThan(1);
+  });
+
+  describe('with an enemy just outside', () => {
+    const CLOSE_INSIDE = new Vector3(0, 0, 0.3);
+    /** From one attack to the next, so that both weapons really attack. */
+    const attack = (button: 'attack' | 'secondary', player: Vector3) => {
+      const enemy = arena.enemies.drones[0];
+      enemy.reset();
+      arena.wait(0.05, player, undefined, { ...NO_BUTTONS, [button]: true });
+      arena.wait(0.4, player);
+      return enemy.health.max - enemy.health.current;
+    };
+    beforeEach(() => setUp({ kind: 'drone', at: [0, 1.2, -1.6] }));
+
+    it.each([
+      ['rifle shots', 'rifle', 'attack'],
+      ['sword swings', 'sword', 'attack'],
+      ['sword spins', 'sword', 'secondary'],
+    ] as const)('stops %s from inside, but not from outside', (_, weapon, button) => {
+      arena.combat.arsenal.select(weapon);
+      arena.wait(1, INSIDE);
+      expect(attack(button, CLOSE_INSIDE)).toBe(0);
+      arena.wait(1, OUTSIDE);
+      expect(attack(button, new Vector3(0, 0, -0.1))).toBeGreaterThan(0);
+    });
   });
 
   it('is never entered by enemies, even when they fight right next to it', () => {

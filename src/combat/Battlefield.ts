@@ -55,7 +55,10 @@ export class Battlefield {
     this.hittables.set(hittable.hitBox, hittable);
   }
 
-  /** Hits the first thing on a line. Returns where the line was stopped, if it was. */
+  /**
+   * Hits the first thing on a line. Returns where the line was stopped, if it was. The edge of
+   * a safe zone stops it like a wall.
+   */
   hitAlong(
     origin: Vector3,
     direction: Vector3,
@@ -63,8 +66,13 @@ export class Battlefield {
     strike: Strike,
     hits: 'enemies' | 'player',
   ): Vector3 | null {
-    const hit = this.physics.raycast(origin, direction, distance, undefined, hits);
-    if (!hit) return null;
+    const edge = this.safeZones.findEdge(origin, direction, distance);
+    const reach = edge ? edge.distanceTo(origin) : distance;
+    const hit = this.physics.raycast(origin, direction, reach, undefined, hits);
+    if (!hit) {
+      if (edge) this.land(strike, edge, direction);
+      return edge;
+    }
     if (hit.player) {
       this.hurtPlayer(strike.damage, direction.clone().multiplyScalar(strike.knockback), hit.point);
     } else {
@@ -74,7 +82,7 @@ export class Battlefield {
     return hit.point;
   }
 
-  /** Hits everything around `direction` that is not behind a wall. */
+  /** Hits everything around `direction` that is not behind a wall or the edge of a safe zone. */
   hitArc(
     origin: Vector3,
     direction: Vector3,
@@ -95,6 +103,7 @@ export class Battlefield {
       const distance = point.distanceTo(origin);
       const toPoint = point.clone().sub(origin).normalize();
       if (this.physics.raycast(origin, toPoint, distance)) continue;
+      if (this.safeZones.findEdge(origin, toPoint, distance)) continue;
       this.land(strike, point, toPoint, victim);
     }
   }

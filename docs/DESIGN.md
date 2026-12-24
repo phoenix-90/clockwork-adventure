@@ -130,10 +130,10 @@ assets/       everything meant to be edited without touching code
   `enemies.json` turns that off.
 - **Being defeated** sends you to the start of the room, in the safe zone, and restores everything.
 - **Safe zones** are boxes in a room file (`safeZones`). Inside one, attacks do nothing to you,
-  enemies lose interest and go home, and they cannot walk, jump or fly in. Drone lasers stop at
-  its edge. A green curtain of light shows its doorways, and the HUD says `Safe zone`.
-- **You can attack out of a safe zone.** Enemies you hit from there do not fight back until you
-  leave it.
+  enemies lose interest and go home, and they cannot walk, jump or fly in. A green curtain of light shows its doorways, and the HUD says `Safe zone`.
+- **No attack crosses the edge of a safe zone,** in or out. Lasers spark on it as on a wall, and
+  the sword does not reach through. `Battlefield` checks this for all weapons, new ones too.
+  The grappling hook is not a weapon, so it does pass.
 - **The test level has two halls** behind the safe room. The second one can be crossed on pillars,
   on a narrow beam, by swinging, or on a high road from the balcony of the first hall.
 - **Build long walls from pieces** of up to about 65 m. The physics gets slightly less exact with

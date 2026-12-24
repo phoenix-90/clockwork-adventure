@@ -159,3 +159,4 @@ Where this differs from the text above, this newer version counts.
 - The test level is bigger.
 - It has a safe zone in which nothing can hit you.
 - You spawn in the safe zone.
+- You cannot attack out of the safe zone either.

@@ -173,7 +173,7 @@
     { "at": [0, 0, -2.6], "turn": 0, "text": "Hold Q on the far beam: swing\nTap E to lift your feet" },
     { "at": [6, 0, -28], "turn": 0, "text": "Reach the balcony\nAny way you like" },
     { "at": [-1, 0, 15], "turn": 0, "text": "1: sword    2: rifle\nHold left mouse: power up rifle\nRight mouse: spin or scope    R: reload" },
-    { "at": [-5, 0, 33], "turn": 0, "text": "Safe zone\nNothing can hurt you here" },
+    { "at": [-5, 0, 33], "turn": 0, "text": "Safe zone\nNo attack gets in or out" },
     { "at": [5, 0, 33], "turn": 0, "text": "Enemies ahead!\nThey cannot follow you in here" },
     { "at": [5, 0, -36.5], "turn": 0, "text": "Jump from pillar to pillar\nor swing from the beams" },
     { "at": [2.4, 0, -65], "turn": 0, "text": "Climb the clock tower\nand hook to the top balcony" },

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
 import type { ArsenalTuning } from '../src/combat/Arsenal';
 import { Combat } from '../src/combat/Combat';
-import { NO_BUTTONS } from '../src/combat/Weapon';
+import { NO_BUTTONS, type WeaponButtons } from '../src/combat/Weapon';
 import { STEP_SECONDS } from '../src/core/GameLoop';
 import { Enemies, type EnemiesTuning } from '../src/enemies/Enemies';
 import { PhysicsWorld, type CharacterBody } from '../src/physics/PhysicsWorld';
@@ -59,14 +59,19 @@ export class Arena {
   }
 
   /** Lets time pass with the player standing at a point, until `watch` returns true. */
-  wait(seconds: number, player = new Vector3(), watch?: () => boolean | void): void {
+  wait(
+    seconds: number,
+    player = new Vector3(),
+    watch?: () => boolean | void,
+    buttons: WeaponButtons = NO_BUTTONS,
+  ): void {
     this.body.teleport(player);
     const chest = player.clone().add(CHEST);
     const aim = { origin: chest.clone(), direction: new Vector3(0, 0, -1) };
     for (let i = 0; i < Math.round(seconds / STEP_SECONDS); i++) {
       this.enemies.step(STEP_SECONDS, { chest, velocity: new Vector3() });
       const you = { body: this.body, eyes: chest.clone(), aim };
-      this.combat.step(STEP_SECONDS, NO_BUTTONS, you, player);
+      this.combat.step(STEP_SECONDS, buttons, you, player);
       if (watch?.()) return;
     }
   }
