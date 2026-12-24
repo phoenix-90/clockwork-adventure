@@ -99,6 +99,12 @@ export class PlayerController {
     return this.hook.ready && this.hook.findTarget(aim, this.hookOwner()) !== null;
   }
 
+  /** Throws the player in a direction, as a bite does. */
+  push(velocity: Vector3): void {
+    this.velocity.add(velocity);
+    if (velocity.y > 0) this.grounded = false;
+  }
+
   teleport(feet: Vector3): void {
     this.body.teleport(feet);
     this.previousPosition.copy(feet);

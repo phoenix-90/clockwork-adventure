@@ -6,8 +6,8 @@ changed; if it conflicts with the specifications, the specifications win.
 ## Stages
 
 1. Movement playground (done)
-2. **Laser sword, rifle and practice targets; health and weapon on the HUD** (current)
-3. Spider and drone
+2. Laser sword, rifle and practice targets; health and weapon on the HUD; sounds (done)
+3. **Spider and drone** (current)
 4. Rooms shuffled into a level, with keys, doors and buttons
 5. XP and level-ups, cogs, workbenches, permanent upgrades, saving
 6. First boss, second level, and the shortcut to it
@@ -25,11 +25,12 @@ changed; if it conflicts with the specifications, the specifications win.
 ## Architecture
 
 ```
-src/core      loop, input, settings, file loading: knows nothing about the game
+src/core      loop, input, settings, file loading, sound: knows nothing about the game
 src/physics   the only code that talks to Rapier
 src/world     turns room files into visuals and colliders
 src/player    movement, grappling hook, camera, player model
-src/combat    weapons, laser bolts, damage, practice targets
+src/combat    weapons, laser bolts, damage, hit effects, practice targets
+src/enemies   spider and drone
 src/render    screen output, the low-res look, loading of models, sparks
 src/ui        HUD and menu (plain HTML/CSS)
 src/Game.ts   connects the parts
@@ -38,10 +39,12 @@ assets/       everything meant to be edited without touching code
 
 - **Game logic runs at a fixed 60 steps per second**, and drawing interpolates
   between steps. Movement therefore feels the same on slow and fast computers.
-- **Game logic never touches the screen.** `PlayerController` and `Combat` run without
+- **Game logic never touches the screen.** `PlayerController`, `Combat` and `Enemies` run without
   graphics, which is what makes them testable. Files that draw end in `View` or `Model`.
-- **Weapons damage anything that is a `Hittable`.** Practice targets are the first kind,
-  and enemies will be the next. Laser bolts are shared, so drones can shoot them too.
+- **Weapons damage anything that is a `Hittable`.** Practice targets and
+  enemies both are. Laser bolts are shared: each one hits either enemies or the player.
+- **Fights report what happens as events** (`src/combat/events.ts`). Sounds, sparks and
+  impact frames react to those, so the rules do not know about them.
 - **Tuning numbers live in `assets/data/`**, not in code.
 
 ## Gameplay choices
@@ -66,14 +69,35 @@ assets/       everything meant to be edited without touching code
   health you start again with full health.
 - **The sword hits everything in front of you** with each swing, but not through walls.
   Holding the button keeps swinging.
-- **The rifle reloads by itself after every shot,** but only while it is in your hands.
-  Its laser is a fast bolt that has to travel, not an instant beam.
-- **The sword does slightly more damage over time** (about 60 per second against 40 for
-  the rifle). The rifle makes up for it with range and one strong hit.
+- **The sword's second attack is a spin** that hits everything around you. It is slower
+  and stronger than a swing.
+- **The rifle holds one charge.** A quick shot uses a quarter of it. Holding the trigger
+  uses more, up to everything after four seconds, and the shot leaves on release.
+- **R refills the charge** in 1.5 seconds, or less if some is left. You can stop early by
+  shooting. Putting the rifle away or pausing lets go of a powered-up shot without firing.
+- **Power colours** go from blue over violet and pink to gold. They show on the rifle, the
+  ring around the crosshair, the charge bar and the laser itself.
+- **Impact frames:** a rifle hit freezes the game for a moment, turns the picture black
+  and white, and shakes it. All of it grows with power. The flashes and the shaking can be
+  turned off in the settings, because they are unpleasant or unsafe for some people.
+- **The rifle's laser is a fast bolt** that has to travel, not an instant beam.
 - **You can fight while grappling.** The left hand holds the rope, the right the weapon.
 - **The hook ignores targets** and only sticks to the level itself.
 - **The sword's laser is green,** so it stands apart from your blue rifle and the red
   lasers of the drones.
+- **The spider has no map.** It looks at what is in front, below and behind the next edge
+  (`src/enemies/SurfaceCrawler.ts`). It climbs whatever is in the way, walks around thin
+  posts, and looks for a wall when you are above it.
+- **Pits stop spiders.** They never go below the height at which the player would die, so
+  a pit is a border for them. Drones do cross pits.
+- **Both enemies warn you.** The spider rears up for half a second before it bites, and
+  the drone's eye grows and whines before it shoots. Moving away in time avoids both.
+- **Enemies have a home.** They notice you when they see you and give up when you are far
+  from it, which keeps the start of the room quiet. Shooting one makes it angry anyway.
+- **The drone survives any normal hit,** but not a rifle shot at (nearly) full power.
+- **Enemies come back after a while** in the playground, for practice. `respawnTime` 0 in
+  `enemies.json` turns that off.
+- **Being defeated** sends you to the start of the room and restores everything.
 - **Low-res look:** the 3D picture is drawn at a small size and enlarged with hard
   pixels. The HUD stays sharp so it can be read.
 - **Low-poly look:** adjustable through how many sides round shapes get.
@@ -91,9 +115,9 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 
 ## Known placeholders
 
-- Models and textures were generated by `tools/make-models.mjs` and
-  `tools/make-textures.mjs`. They are ordinary files and can be changed or replaced.
-- There is no sound yet.
+- Models, textures and sounds were generated by `tools/make-models.mjs`,
+  `tools/make-textures.mjs` and `tools/make-sounds.mjs`. They are ordinary files and can be changed or replaced.
+- There is no music, and walking, jumping and the hook make no sound yet.
 
 ## Rules for models
 
@@ -103,3 +127,6 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.
 - A group called `rotor` in a target spins.
+- `steam-spider` needs `leg_1` to `leg_8` (odd is right, even is left, front to back),
+  `left_jaw`, `right_jaw` and `back_cog`.
+- `laser-drone` needs `rotor` and `eye`. Its centre is the middle of its body.

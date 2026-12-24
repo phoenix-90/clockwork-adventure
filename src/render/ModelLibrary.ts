@@ -14,6 +14,8 @@ import type { SettingsData } from '../core/Settings';
 
 /** Boxes whose name starts with this are drawn fully lit. */
 const GLOW_PREFIX = 'glow';
+const FLASH_SECONDS = 0.15;
+const FLASH_BRIGHTNESS = 0.45;
 
 /** All .glb models by name. */
 export class ModelLibrary {
@@ -75,8 +77,9 @@ export function findPart(model: Object3D, name: string, modelName: string): Obje
   return part;
 }
 
-/** Brightens a model for a moment. `amount` goes from 0 (normal) to 1 (white). */
-export function setFlash(model: Object3D, amount: number): void {
+/** Brightens a model for a moment after it was hit. */
+export function flashAfterHit(model: Object3D, secondsSinceHit: number): void {
+  const amount = FLASH_BRIGHTNESS * Math.max(0, 1 - secondsSinceHit / FLASH_SECONDS);
   model.traverse((part) => {
     if (part instanceof Mesh && part.material instanceof MeshLambertMaterial) {
       part.material.emissive.setScalar(amount);

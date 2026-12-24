@@ -5,14 +5,24 @@ export type CombatEvent =
   | { type: 'swing' | 'spin' | 'empty' | 'reloaded' | 'weaponDrawn' }
   /** `strength` goes from 0 (quick shot) to 1 (full power). */
   | { type: 'shot'; strength: number }
-  | { type: 'broken'; point: Vector3 }
+  | {
+      type:
+        | 'broken'
+        | 'playerHurt'
+        | 'spiderSteps'
+        | 'spiderRears'
+        | 'spiderBites'
+        | 'droneAims'
+        | 'droneShoots';
+      point: Vector3;
+    }
   | ImpactEvent;
 
 export interface ImpactEvent {
   type: 'impact';
   point: Vector3;
   color: string;
-  /** False for walls and floors. */
+  /** False for walls and floors. Hits on the player are `playerHurt` instead. */
   hurt: boolean;
   /** Only for rifle shots: from 0 (quick shot) to 1 (full power). */
   shotStrength?: number;

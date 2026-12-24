@@ -11,6 +11,8 @@ import { GameLoop } from './core/GameLoop';
 import { Input, type Bindings } from './core/Input';
 import { Settings } from './core/Settings';
 import { SoundPlayer, type SoundTuning } from './core/SoundPlayer';
+import { Enemies, type EnemiesTuning } from './enemies/Enemies';
+import { EnemiesView } from './enemies/EnemiesView';
 import { PhysicsWorld } from './physics/PhysicsWorld';
 import { CameraRig } from './player/CameraRig';
 import type { GrappleTuning } from './player/GrapplingHook';
@@ -33,6 +35,7 @@ interface GameFiles {
   grappleTuning: GrappleTuning;
   arsenalTuning: ArsenalTuning;
   targetsTuning: TargetsTuning;
+  enemiesTuning: EnemiesTuning;
   bindings: Bindings;
   room: RoomData;
   materials: MaterialLibrary;
@@ -49,6 +52,7 @@ export class Game {
   readonly player: PlayerController;
   readonly health: Health;
   readonly combat: Combat;
+  readonly enemies: Enemies;
   readonly cameraRig: CameraRig;
   readonly settings = new Settings(window.localStorage);
 
@@ -59,6 +63,7 @@ export class Game {
   private readonly playerModel: PlayerModel;
   private readonly firstPersonWeapons: FirstPersonWeapons;
   private readonly combatView: CombatView;
+  private readonly enemiesView: EnemiesView;
   private readonly combatSounds: CombatSounds;
   private readonly impactEffects: ImpactEffects;
   private readonly sounds: SoundPlayer<CombatSound>;
@@ -77,11 +82,19 @@ export class Game {
     this.health = new Health(playerTuning.maxHealth);
     this.pitDamage = playerTuning.pitDamage;
     this.combat = new Combat(physics, files.arsenalTuning, files.targetsTuning, room.targets);
+    this.combat.battlefield.player = {
+      takeHit: (damage, push) => {
+        this.health.damage(damage);
+        this.player.push(push);
+      },
+    };
+    this.enemies = new Enemies(this.combat, files.enemiesTuning, room.enemies, room.killHeight);
     this.checkpoints = new Checkpoints(room);
 
     this.cameraRig = new CameraRig(physics);
     this.roomView = new RoomView(room, materials, this.scene);
     this.combatView = new CombatView(this.combat, models, this.scene);
+    this.enemiesView = new EnemiesView(this.enemies, models, this.scene);
     this.sounds = files.sounds;
     this.combatSounds = new CombatSounds(this.sounds, this.combat.arsenal.rifle);
     this.impactEffects = new ImpactEffects(files.arsenalTuning.rifle.impact);
@@ -109,12 +122,13 @@ export class Game {
   }
 
   static async load(canvas: HTMLCanvasElement, ui: HTMLElement): Promise<Game> {
-    const [playerTuning, grappleTuning, arsenalTuning, targetsTuning, bindings, room, materials, physics, sounds] =
+    const [playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, room, materials, physics, sounds] =
       await Promise.all([
         loadJson<PlayerTuning>('data/player.json'),
         loadJson<GrappleTuning>('data/grapple.json'),
         loadJson<ArsenalTuning>('data/weapons.json'),
         loadJson<TargetsTuning>('data/targets.json'),
+        loadJson<EnemiesTuning>('data/enemies.json'),
         loadJson<Bindings>('data/controls.json'),
         loadJson<RoomData>('rooms/playground.json'),
         loadJson<MaterialsData>('data/materials.json').then((data) => MaterialLibrary.load(data)),
@@ -127,9 +141,10 @@ export class Game {
       'player',
       ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
       ...Object.values(targetsTuning).map(({ model }) => model),
+      ...Object.values(enemiesTuning).map(({ model }) => model),
     ]);
     return new Game(
-      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, bindings, room, materials, models, physics, sounds },
+      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, room, materials, models, physics, sounds },
       canvas,
       ui,
     );
@@ -153,6 +168,7 @@ export class Game {
     this.checkpoints.reset();
     this.health.refill();
     this.combat.reset();
+    this.enemies.reset();
     this.impactEffects.reset();
     this.player.teleport(this.checkpoints.spawn);
     this.cameraRig.face(this.checkpoints.spawnYaw);
@@ -171,10 +187,12 @@ export class Game {
       secondary: input.isHeld('secondary') || input.wasPressed('secondary'),
       reload: input.wasPressed('reload'),
     };
+    this.enemies.step(dt, { chest: player.chest, velocity: player.velocity });
     combat.step(dt, buttons, wielder, player.position);
 
     const respawnAt = this.checkpoints.update(player.position);
     if (respawnAt) this.fallIntoPit(respawnAt);
+    if (this.health.empty) this.die();
     input.endStep();
   }
 
@@ -209,7 +227,9 @@ export class Game {
       impactFrame: impactFrame !== 'none',
       muzzle: () => (modelVisible ? this.playerModel.muzzle : firstPersonWeapons.muzzle(camera)),
     });
-    this.combatSounds.update(events, camera.position, !paused);
+    this.enemiesView.update(blend, seconds, camera.quaternion);
+    const humming = this.enemies.drones.filter(({ alive }) => alive).map(({ position }) => position);
+    this.combatSounds.update(events, camera.position, humming, !paused);
 
     const scoped = scope.raised >= 1;
     if (events.some((event) => event.type === 'impact' && event.hurt)) this.hud.showHit();
@@ -248,8 +268,12 @@ export class Game {
 
   private fallIntoPit(respawnAt: Vector3): void {
     this.health.damage(this.pitDamage);
-    if (this.health.empty) this.restart();
-    else this.player.teleport(respawnAt);
+    this.player.teleport(respawnAt);
+  }
+
+  private die(): void {
+    this.restart();
+    this.hud.showMessage('You were defeated. Back to the start!');
   }
 
   private drawPlayer(blend: number, seconds: number): void {

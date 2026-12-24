@@ -107,5 +107,14 @@
     { "kind": "dummy", "at": [-6, 0, -28] },
     { "kind": "disc", "at": [-6, 4, 4], "moveTo": [6, 4, 4], "moveTime": 4 },
     { "kind": "disc", "at": [9, 2, -12], "moveTo": [17, 6, -12], "moveTime": 3 }
+  ],
+
+  "enemies": [
+    { "note": "middle platform", "kind": "spider", "at": [6, 0, 0] },
+    { "kind": "drone", "at": [-4, 5, 0] },
+    { "note": "over the big pit", "kind": "drone", "at": [6, 5, -15] },
+    { "note": "end of the room", "kind": "spider", "at": [-9, 0, -26] },
+    { "kind": "spider", "at": [9, 0, -29] },
+    { "kind": "drone", "at": [0, 4, -29] }
   ]
 }

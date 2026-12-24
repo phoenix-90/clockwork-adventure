@@ -18,6 +18,13 @@ export const COMBAT_SOUNDS = [
   'reloaded',
   'powerUp',
   'weaponDrawn',
+  'playerHurt',
+  'spiderSteps',
+  'spiderRears',
+  'spiderBites',
+  'droneHum',
+  'droneAims',
+  'droneShoots',
 ] as const;
 export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 
@@ -25,6 +32,7 @@ export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 const POWER_SHOT_STRENGTH = 0.35;
 /** At this distance in metres, a sound is half as loud. */
 const HALF_VOLUME_DISTANCE = 18;
+const HUM_RANGE = 26;
 
 /** Lets you hear the fight. */
 export class CombatSounds {
@@ -33,8 +41,15 @@ export class CombatSounds {
     private readonly rifle: SteamRifle,
   ) {}
 
-  /** `active` is false while the game is paused. */
-  update(events: readonly CombatEvent[], listener: Vector3, active: boolean): void {
+  /**
+   * `active` is false while the game is paused. `humming` is where drones are flying.
+   */
+  update(
+    events: readonly CombatEvent[],
+    listener: Vector3,
+    humming: readonly Vector3[],
+    active: boolean,
+  ): void {
     for (const event of events) this.playEvent(event, listener);
 
     const { rifle, player } = this;
@@ -42,6 +57,10 @@ export class CombatSounds {
     player.loop('powerUp', powering ? { volume: 0.4 + 0.6 * rifle.strength, pitch: 0.8 + 2 * rifle.strength } : null);
     const reloading = active && rifle.reloading;
     player.loop('reloading', reloading ? { pitch: 0.8 + 0.6 * rifle.charge } : null);
+    // Only the nearest drone is heard, and only when it is near.
+    const nearest = Math.min(...humming.map((point) => point.distanceTo(listener)));
+    const audible = active && nearest < HUM_RANGE;
+    player.loop('droneHum', audible ? { volume: (1 - nearest / HUM_RANGE) ** 2 } : null);
   }
 
   private playEvent(event: CombatEvent, listener: Vector3): void {
@@ -49,16 +68,18 @@ export class CombatSounds {
       case 'impact':
         this.playImpact(event, listener);
         break;
-      case 'broken':
-        this.player.play('broken', { volume: loudness(event.point, listener) });
-        break;
       case 'shot': {
         const strong = event.strength > POWER_SHOT_STRENGTH;
         this.player.play(strong ? 'powerShot' : 'shot', { pitch: 1.1 - 0.2 * event.strength });
         break;
       }
-      default:
-        this.player.play(event.type);
+      case 'spiderSteps':
+        this.player.play('spiderSteps', { volume: loudness(event.point, listener) ** 2 });
+        break;
+      default: {
+        const volume = 'point' in event ? loudness(event.point, listener) : 1;
+        this.player.play(event.type, { volume });
+      }
     }
   }
 

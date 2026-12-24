@@ -23,6 +23,7 @@ export class Hud {
   private readonly powerRing = element('div', 'power-ring');
   private readonly hitMarker = element('div', 'hit-marker');
   private readonly hint = element('div', 'hint');
+  private readonly message = element('div', 'message');
   private readonly pain = element('div', 'pain');
   private readonly speed = element('div', 'speed');
   private readonly healthNumber = element('span');
@@ -43,6 +44,7 @@ export class Hud {
       this.crosshair,
       this.hitMarker,
       this.hint,
+      this.message,
       element(
         'div',
         'health',
@@ -82,6 +84,12 @@ export class Hud {
   /** Shows for a moment that an attack did damage. */
   showHit(): void {
     replay(this.hitMarker);
+  }
+
+  /** Shows a text in the middle of the screen for a few seconds. */
+  showMessage(text: string): void {
+    this.message.textContent = text;
+    replay(this.message);
   }
 
   private updateWeapon({ level, spending, color, hint }: WeaponStatus): void {

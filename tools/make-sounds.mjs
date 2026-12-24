@@ -178,6 +178,63 @@ const sounds = {
       return (t) => cloth(t) * 0.5 * swell(t, 0.18) + metal(t, 0.11) * 0.3;
     },
   },
+  'player-hurt': {
+    seconds: 0.35,
+    make: () => {
+      const thump = tone(slide(220, 70, 0.2), buzz);
+      const scrape = hiss(13, slide(2500, 400, 0.2));
+      return (t) => thump(t) * 0.5 * fade(t, 0.09) + scrape(t) * 0.8 * fade(t, 0.06);
+    },
+  },
+  'spider-step': {
+    seconds: 0.18,
+    make: () => {
+      const tap = hiss(14, steady(1800));
+      const metal = clang(300, 0.035);
+      return (t) => tap(t) * 0.6 * fade(t, 0.012) + metal(t) * 0.6 + metal(t, 0.06) * 0.35;
+    },
+  },
+  'spider-hiss': {
+    seconds: 0.55,
+    make: () => {
+      const steam = hiss(15, slide(1500, 7000, 0.5));
+      const growl = tone(slide(70, 120, 0.5), buzz);
+      return (t) => (steam(t) * 0.9 + growl(t) * 0.25) * Math.min(1, t / 0.4) ** 1.5;
+    },
+  },
+  'spider-bite': {
+    seconds: 0.4,
+    make: () => {
+      const snap = hiss(16, slide(6000, 800, 0.1));
+      const metal = clang(240, 0.09);
+      return (t) => snap(t) * fade(t, 0.025) + metal(t) * 0.8 + metal(t, 0.05) * 0.5;
+    },
+  },
+  'drone-aim': {
+    seconds: 0.6,
+    make: () => {
+      const whine = tone(slide(500, 1500, 0.6), buzz);
+      return (t) => whine(t) * Math.min(1, t / 0.5) * (0.6 + 0.4 * Math.sign(Math.sin(t * 95)));
+    },
+  },
+  'drone-shot': {
+    seconds: 0.35,
+    make: () => {
+      const zap = tone(slide(1500, 240, 0.2), buzz);
+      const crackle = hiss(17, slide(5000, 1000, 0.2));
+      return (t) => zap(t) * 0.6 * fade(t, 0.07) + crackle(t) * 0.4 * fade(t, 0.05);
+    },
+  },
+  'drone-hum': {
+    seconds: 1,
+    loop: true,
+    make: () => {
+      const motor = tone(steady(95), buzz);
+      const air = hiss(18, steady(900));
+      const blades = (t) => 0.6 + 0.4 * Math.sin(t * Math.PI * 2 * 24);
+      return (t) => (motor(t) * 0.35 + air(t) * 0.7) * blades(t);
+    },
+  },
 };
 
 function render({ seconds, make, loop }) {

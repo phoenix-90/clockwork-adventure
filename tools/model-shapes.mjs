@@ -18,6 +18,8 @@ const colors = {
   canvas: [176, 146, 100],
   swordLaser: [150, 255, 200],
   rifleLaser: [120, 200, 255],
+  enemyLaser: [255, 60, 44],
+  fire: [255, 150, 50],
 };
 
 /** A box from corner to corner. Names starting with "glow" are fully lit in the game. */
@@ -43,6 +45,25 @@ function cog(color, centre, radius, thickness, axis) {
       rotation: axis === 'x' ? [angle, 0, 0] : [0, 0, angle],
     }),
   );
+}
+
+/**
+ * One spider leg: up from the hip, out over a knee, and down to a pointed foot.
+ * `side` is 1 for right and -1 for left. `fan` spreads the legs, in degrees.
+ */
+function spiderLeg(number, side, z, fan) {
+  const hip = [side * 6, 9, z];
+  const turned = { origin: hip, rotation: [0, side * fan, 0] };
+  const part = (name, color, near, far, low, high, half) => {
+    const xs = [side * near, side * far].sort((a, b) => a - b);
+    return box(name, color, [xs[0], low, z - half], [xs[1], high, z + half], turned);
+  };
+  return group(`leg_${number}`, hip, [
+    part('thigh', 'copper', 5, 14, 10, 11.8, 0.9),
+    part('knee', 'brass', 13, 16.4, 9.2, 12.6, 1.5),
+    part('shin', 'darkIron', 14, 15.6, 1.6, 9.4, 0.8),
+    part('foot', 'brass', 14.3, 15.3, 0, 1.8, 0.5),
+  ]);
 }
 
 export const models = {
@@ -110,6 +131,68 @@ export const models = {
     group('right_arm', [5.4, 22, 0], [
       box('right_sleeve', 'coat', [4.2, 14, -1.4], [6.6, 22.4, 1.4]),
       box('right_hand', 'skin', [4.4, 12.1, -1.2], [6.4, 14, 1.2]),
+    ]),
+  ],
+
+  'steam-spider': [
+    box('belly', 'darkIron', [-5.5, 5, -8], [5.5, 7, 7]),
+    box('body', 'brass', [-6.5, 7, -8], [6.5, 13, 5]),
+    box('band', 'copper', [-6.8, 6.8, -2], [6.8, 13.3, 0]),
+    box('boiler', 'copper', [-5.5, 8, 5], [5.5, 17, 15]),
+    box('boiler_band', 'brass', [-5.8, 7.8, 9], [5.8, 17.3, 10.6]),
+    box('glow_furnace', 'fire', [-3, 10, 15], [3, 14, 15.2]),
+    box('chimney_left', 'darkIron', [-4, 17, 11], [-2, 22, 13]),
+    box('chimney_right', 'darkIron', [2, 17, 11], [4, 22, 13]),
+    ...cog('iron', [6.9, 10.4, -5], 2.8, 0.6, 'x'),
+    ...cog('iron', [-6.9, 10.4, -5], 2.8, 0.6, 'x'),
+    group('back_cog', [0, 13.8, -3.5], [
+      box('back_cog_tooth', 'copper', [-4.4, 13.3, -4.7], [4.4, 14.3, -2.3]),
+      box('back_cog_tooth', 'copper', [-1.2, 13.3, -7.9], [1.2, 14.3, 0.9]),
+      box('back_cog_hub', 'iron', [-1.8, 13.2, -5.3], [1.8, 14.8, -1.7]),
+    ]),
+    box('head', 'copper', [-4.5, 6.5, -13], [4.5, 11.5, -8]),
+    box('brow', 'brass', [-4.8, 11, -13.4], [4.8, 12.2, -8]),
+    box('glow_eye_left', 'enemyLaser', [-3.6, 8.8, -13.3], [-1.4, 10.6, -13]),
+    box('glow_eye_right', 'enemyLaser', [1.4, 8.8, -13.3], [3.6, 10.6, -13]),
+    box('glow_eye_small', 'enemyLaser', [-0.6, 9.6, -13.2], [0.6, 10.6, -13]),
+    group('left_jaw', [-3, 7, -12.5], [
+      box('left_jaw_arm', 'iron', [-4.2, 6, -17], [-2.4, 7.8, -12.5]),
+      box('left_fang', 'white', [-3.6, 4.4, -18], [-2.2, 7.4, -16.6]),
+    ]),
+    group('right_jaw', [3, 7, -12.5], [
+      box('right_jaw_arm', 'iron', [2.4, 6, -17], [4.2, 7.8, -12.5]),
+      box('right_fang', 'white', [2.2, 4.4, -18], [3.6, 7.4, -16.6]),
+    ]),
+    spiderLeg(1, 1, -6, 42),
+    spiderLeg(2, -1, -6, 42),
+    spiderLeg(3, 1, -2.5, 14),
+    spiderLeg(4, -1, -2.5, 14),
+    spiderLeg(5, 1, 1, -14),
+    spiderLeg(6, -1, 1, -14),
+    spiderLeg(7, 1, 4.5, -42),
+    spiderLeg(8, -1, 4.5, -42),
+  ],
+
+  // Its centre is the middle of the body, because it flies.
+  'laser-drone': [
+    box('body', 'brass', [-4, -3.4, -4], [4, 3.4, 4]),
+    box('body_side', 'copper', [-5, -2.2, -2.4], [5, 2.2, 2.4]),
+    box('cap', 'copper', [-2.8, 3.4, -2.8], [2.8, 4.6, 2.8]),
+    box('tank', 'iron', [-2, -2, 4], [2, 2, 7]),
+    box('mast', 'darkIron', [-0.6, 4.6, -0.6], [0.6, 7.6, 0.6]),
+    box('gun', 'darkIron', [-0.9, -5.2, -6.4], [0.9, -3.4, 1]),
+    box('gun_ring', 'brass', [-1.3, -5.6, -7], [1.3, -3, -6]),
+    box('glow_muzzle', 'enemyLaser', [-0.6, -4.9, -7.2], [0.6, -3.7, -7]),
+    box('fin_left', 'copper', [-8, -0.4, 1], [-5, 0.4, 5]),
+    box('fin_right', 'copper', [5, -0.4, 1], [8, 0.4, 5]),
+    group('eye', [0, 0.4, -4], [
+      box('eye_ring', 'darkIron', [-2.4, -2, -4.8], [2.4, 2.8, -4]),
+      box('glow_eye', 'enemyLaser', [-1.5, -1.1, -5.2], [1.5, 1.9, -4.8]),
+    ]),
+    group('rotor', [0, 7.6, 0], [
+      box('rotor_blade', 'iron', [-10, 7.4, -0.9], [10, 7.9, 0.9]),
+      box('rotor_blade', 'iron', [-0.9, 7.4, -10], [0.9, 7.9, 10]),
+      box('rotor_hub', 'brass', [-1.2, 7, -1.2], [1.2, 8.6, 1.2]),
     ]),
   ],
 

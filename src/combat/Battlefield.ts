@@ -1,13 +1,16 @@
 import { MathUtils, type Vector3 } from 'three';
-import type { CharacterBody, HitBox, PhysicsWorld } from '../physics/PhysicsWorld';
+import type { HitBox, PhysicsWorld } from '../physics/PhysicsWorld';
 import type { CombatEvents } from './events';
 
-/** Anything weapons can damage: practice targets now, enemies later. */
-export interface Hittable {
-  readonly hitBox: HitBox;
-  readonly alive: boolean;
+export interface Victim {
   /** `push` is the speed and direction it is knocked back with. */
   takeHit(damage: number, push: Vector3): void;
+}
+
+/** Anything the player's weapons can damage: enemies and practice targets. */
+export interface Hittable extends Victim {
+  readonly hitBox: HitBox;
+  readonly alive: boolean;
 }
 
 /** What an attack does to whatever it hits. */
@@ -22,6 +25,8 @@ export interface Strike {
 
 /** Knows everything that can be hit, and passes on the damage. */
 export class Battlefield {
+  /** Who the enemies fight. */
+  player: Victim | null = null;
   private readonly hittables = new Map<HitBox, Hittable>();
 
   constructor(
@@ -39,12 +44,15 @@ export class Battlefield {
     direction: Vector3,
     distance: number,
     strike: Strike,
-    attacker: CharacterBody,
+    hits: 'enemies' | 'player',
   ): Vector3 | null {
-    const hit = this.physics.raycast(origin, direction, distance, attacker, 'everything');
+    const hit = this.physics.raycast(origin, direction, distance, undefined, hits);
     if (!hit) return null;
-    const victim = hit.hitBox && this.hittables.get(hit.hitBox);
-    this.land(strike, hit.point, direction, victim);
+    if (hit.player) {
+      this.hurtPlayer(strike.damage, direction.clone().multiplyScalar(strike.knockback), hit.point);
+    } else {
+      this.land(strike, hit.point, direction, hit.hitBox && this.hittables.get(hit.hitBox));
+    }
     return hit.point;
   }
 
@@ -71,6 +79,11 @@ export class Battlefield {
       if (this.physics.raycast(origin, toPoint, distance)) continue;
       this.land(strike, point, toPoint, victim);
     }
+  }
+
+  hurtPlayer(damage: number, push: Vector3, point: Vector3): void {
+    this.player?.takeHit(damage, push);
+    this.events.emit({ type: 'playerHurt', point: point.clone() });
   }
 
   private land(strike: Strike, point: Vector3, direction: Vector3, victim?: Hittable): void {

@@ -15,22 +15,31 @@ interface Spark {
   secondsLeft: number;
 }
 
-const MAX_SPARKS = 300;
-const LIFETIME = 0.45;
-const SIZE = 0.09;
-const GRAVITY = 14;
+export interface SparkStyle {
+  size: number;
+  lifetime: number;
+  /** In m/s². Negative makes them rise, like steam. */
+  gravity: number;
+}
 
-/** Small glowing cubes that burst out of a hit. Decoration only. */
+const MAX_SPARKS = 300;
+const HOT_METAL: SparkStyle = { size: 0.09, lifetime: 0.45, gravity: 14 };
+export const STEAM: SparkStyle = { size: 0.2, lifetime: 0.9, gravity: -2.5 };
+const PIECE_COLORS = ['#cc9a45', '#b86642', '#e2d6be'];
+
+/** Small glowing cubes that burst out of something. Decoration only. */
 export class Sparks {
-  readonly mesh = new InstancedMesh(
-    new BoxGeometry(SIZE, SIZE, SIZE),
-    new MeshBasicMaterial({ fog: false }),
-    MAX_SPARKS,
-  );
+  readonly mesh: InstancedMesh;
   private readonly sparks: Spark[] = [];
   private next = 0;
 
-  constructor() {
+  constructor(private readonly style: SparkStyle = HOT_METAL) {
+    const { size } = style;
+    this.mesh = new InstancedMesh(
+      new BoxGeometry(size, size, size),
+      new MeshBasicMaterial({ fog: false }),
+      MAX_SPARKS,
+    );
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     for (let i = 0; i < MAX_SPARKS; i++) {
@@ -45,7 +54,7 @@ export class Sparks {
       const spark = this.sparks[this.next];
       spark.position.copy(point);
       spark.velocity.randomDirection().multiplyScalar(speed * (0.4 + Math.random() * 0.6));
-      spark.secondsLeft = LIFETIME * (0.5 + Math.random() * 0.5);
+      spark.secondsLeft = this.style.lifetime * (0.5 + Math.random() * 0.5);
       this.mesh.setColorAt(this.next, new Color(color));
       this.next = (this.next + 1) % MAX_SPARKS;
     }
@@ -57,11 +66,19 @@ export class Sparks {
     const upright = new Quaternion();
     this.sparks.forEach((spark, i) => {
       spark.secondsLeft = Math.max(0, spark.secondsLeft - seconds);
-      spark.velocity.y -= GRAVITY * seconds;
+      spark.velocity.y -= this.style.gravity * seconds;
       spark.position.addScaledVector(spark.velocity, seconds);
-      const size = new Vector3().setScalar(spark.secondsLeft / LIFETIME);
+      const size = new Vector3().setScalar(spark.secondsLeft / this.style.lifetime);
       this.mesh.setMatrixAt(i, matrix.compose(spark.position, upright, size));
     });
     this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** A machine falls apart into bits of brass and copper. */
+export function scatterPieces(sparks: Sparks, middle: Vector3, count: number, speed: number): void {
+  for (const color of PIECE_COLORS) {
+    const offset = new Vector3().randomDirection().multiplyScalar(0.3);
+    sparks.burst(offset.add(middle), color, Math.round(count / PIECE_COLORS.length), speed);
   }
 }

@@ -11,5 +11,12 @@
   "reloading": { "file": "rifle-reloading.wav", "volume": 0.35 },
   "reloaded": { "file": "rifle-reloaded.wav", "volume": 0.6 },
   "powerUp": { "file": "rifle-power-up.wav", "volume": 0.4 },
-  "weaponDrawn": { "file": "weapon-draw.wav", "volume": 0.5, "pitchSpread": 0.06 }
+  "weaponDrawn": { "file": "weapon-draw.wav", "volume": 0.5, "pitchSpread": 0.06 },
+  "playerHurt": { "file": "player-hurt.wav", "volume": 0.8, "pitchSpread": 0.08 },
+  "spiderSteps": { "file": "spider-step.wav", "volume": 0.35, "pitchSpread": 0.2 },
+  "spiderRears": { "file": "spider-hiss.wav", "volume": 0.7, "pitchSpread": 0.08 },
+  "spiderBites": { "file": "spider-bite.wav", "volume": 0.75, "pitchSpread": 0.1 },
+  "droneHum": { "file": "drone-hum.wav", "volume": 0.3 },
+  "droneAims": { "file": "drone-aim.wav", "volume": 0.5, "pitchSpread": 0.05 },
+  "droneShoots": { "file": "drone-shot.wav", "volume": 0.55, "pitchSpread": 0.1 }
 }

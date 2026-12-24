@@ -32,7 +32,7 @@ export function aimDirection(
   range: number,
   body: CharacterBody,
 ): Vector3 {
-  const seen = crosshairPoint(physics, aim, from, range, body, 'everything');
+  const seen = crosshairPoint(physics, aim, from, range, body, 'enemies');
   const target = seen ?? aim.origin.clone().addScaledVector(aim.direction, range);
   return target.sub(from).normalize();
 }

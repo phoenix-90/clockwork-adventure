@@ -175,7 +175,7 @@ export class SteamRifle implements Weapon {
         knockback: atStrength(tuning.knockback, strength),
         shotStrength: strength,
       },
-      attacker: body,
+      hits: 'enemies',
     });
     this.charge = Math.max(0, this.charge - used);
     // Rounding must not leave an amount that looks empty but is not.

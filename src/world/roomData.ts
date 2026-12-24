@@ -55,6 +55,14 @@ export interface TargetPlacement {
   moveTime?: number;
 }
 
+export interface EnemyPlacement {
+  note?: string;
+  /** Name of an entry in assets/data/enemies.json. */
+  kind: string;
+  /** Its home. Spiders stand on the ground below it, drones hover in it. */
+  at: Triple;
+}
+
 export interface CheckpointData {
   at: Triple;
   radius: number;
@@ -75,6 +83,7 @@ export interface RoomData {
   lamps: LampData[];
   signs: SignData[];
   targets: TargetPlacement[];
+  enemies: EnemyPlacement[];
 }
 
 export function toVector(triple: Triple): Vector3 {

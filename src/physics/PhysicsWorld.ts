@@ -8,10 +8,12 @@ export interface RayHit {
   normal: Vector3;
   /** Set when the ray hit something that can be damaged. */
   hitBox?: HitBox;
+  /** True when the ray hit the player. */
+  player: boolean;
 }
 
-/** 'level' sees walls and floors. 'everything' also sees hit boxes. */
-export type RaySight = 'level' | 'everything';
+/** All see walls and floors. 'enemies' also sees hit boxes, 'player' also sees the player. */
+export type RaySight = 'level' | 'enemies' | 'player';
 
 export interface CharacterShape {
   height: number;
@@ -38,7 +40,8 @@ const ALL_KINDS = 0xffff;
 const collisionGroups = (kind: number, sees = ALL_KINDS) => (kind << 16) | sees;
 const RAY_GROUPS: Record<RaySight, number> = {
   level: collisionGroups(ALL_KINDS, LEVEL),
-  everything: collisionGroups(ALL_KINDS, LEVEL | HIT_BOX),
+  enemies: collisionGroups(ALL_KINDS, LEVEL | HIT_BOX),
+  player: collisionGroups(ALL_KINDS, LEVEL | CHARACTER),
 };
 
 /** Solid shapes, ray checks and characters. The only file that uses Rapier. */
@@ -113,6 +116,7 @@ export class PhysicsWorld {
       point: origin.clone().addScaledVector(direction, distance),
       normal: new Vector3(hit.normal.x, hit.normal.y, hit.normal.z),
       hitBox: this.hitBoxes.get(hit.collider.handle),
+      player: hit.collider.collisionGroups() >>> 16 === CHARACTER,
     };
   }
 

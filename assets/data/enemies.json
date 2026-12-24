@@ -1,0 +1,43 @@
+{
+  "spider": {
+    "model": "steam-spider",
+    "health": 400,
+    "hitBox": [1.5, 1.2, 1.5],
+    "noticeRange": 18,
+    "leash": 34,
+    "respawnTime": 15,
+
+    "speed": 4.4,
+    "wanderSpeed": 1.4,
+    "wanderRadius": 4,
+
+    "biteDamage": 20,
+    "biteReach": 2.5,
+    "biteWindup": 0.5,
+    "biteRecovery": 0.9,
+    "bitePush": 7
+  },
+
+  "drone": {
+    "model": "laser-drone",
+    "health": 80,
+    "hitBox": [0.9, 0.9, 0.9],
+    "noticeRange": 22,
+    "leash": 36,
+    "respawnTime": 12,
+
+    "speed": 6.5,
+    "acceleration": 14,
+    "keepDistance": [8, 13],
+    "hoverHeight": 2.6,
+    "strafeSpeed": 2.6,
+
+    "shotDamage": 10,
+    "shotRange": 24,
+    "shotInterval": 1.9,
+    "aimTime": 0.6,
+    "boltSpeed": 34,
+    "boltColor": "#ff3b2c",
+    "lead": 0.5
+  }
+}

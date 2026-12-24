@@ -30,7 +30,7 @@ export class BoltsView {
       this.drawn.delete(bolt);
     }
     for (const bolt of flying) {
-      const drawn = this.drawn.get(bolt) ?? this.add(bolt, muzzle());
+      const drawn = this.drawn.get(bolt) ?? this.add(bolt, bolt.data.hits === 'player' ? bolt.data.origin.clone() : muzzle());
       const head = bolt.previousTravelled + (bolt.travelled - bolt.previousTravelled) * blend;
       const front = this.visiblePoint(bolt, drawn, head);
       const back = this.visiblePoint(bolt, drawn, Math.max(0, head - LENGTH));
