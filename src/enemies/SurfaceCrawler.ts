@@ -1,5 +1,6 @@
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { PhysicsWorld, RayHit } from '../physics/PhysicsWorld';
+import { safeGroundBelow, type Spot } from './terrain';
 
 const WORLD_UP = new Vector3(0, 1, 0);
 /** Height of the rays above the surface. Lower obstacles are simply stepped onto. */
@@ -8,6 +9,8 @@ const RAY_HEIGHT = 0.5;
 const FRONT_REACH = 0.7;
 /** How far below its feet it still finds the surface, for steps and slopes. */
 const GROUND_REACH = 0.45;
+/** It steps onto obstacles up to this height when it cannot see their side. */
+const HIGHEST_LEDGE = 1.6;
 /** How far from an edge it lands on the other side of it. */
 const EDGE_GRIP = 0.3;
 /** Surfaces steeper than this are walls. It is the upward part of the surface normal. */
@@ -47,20 +50,45 @@ export class SurfaceCrawler {
     private readonly dangerHeight: number,
   ) {}
 
-  /** Stands on the ground at or below the given point. */
-  place(point: Vector3): void {
-    const start = point.clone().addScaledVector(WORLD_UP, RAY_HEIGHT);
-    const ground = this.physics.raycast(start, WORLD_UP.clone().negate(), 50);
-    this.position.copy(ground?.point ?? point);
-    this.up.copy(WORLD_UP);
-    this.heading.set(0, 0, 1);
+  get onFloor(): boolean {
+    return this.up.y > WALL_STEEPNESS;
+  }
+
+  get onWall(): boolean {
+    return Math.abs(this.up.y) <= WALL_STEEPNESS;
+  }
+
+  /** Holds on to a surface, looking in a direction. */
+  place({ point, normal }: Spot, heading: Vector3): void {
     this.seekingHeight = false;
+    this.position.copy(point);
+    this.up.copy(normal);
+    const alongWall = this.alongSurface(WORLD_UP)?.negate();
+    this.heading.copy(this.alongSurface(heading) ?? alongWall ?? new Vector3(0, 0, 1));
   }
 
   /** Moves some distance on the way to `target`. Returns false if it could not. */
   moveTowards(target: Vector3, distance: number): boolean {
     const direction = this.chooseDirection(target);
-    if (!direction) return false;
+    return direction !== null && this.advance(direction, distance);
+  }
+
+  /** How far it still has to go sideways along its wall to be level with `target`. */
+  sidewaysTo(target: Vector3): number {
+    const sideways = new Vector3().crossVectors(WORLD_UP, this.up).normalize();
+    return target.clone().sub(this.position).dot(sideways);
+  }
+
+  /** Walks sideways along a wall towards `target`, at the given height. */
+  moveAlongWall(target: Vector3, height: number, distance: number): boolean {
+    const sideways = new Vector3().crossVectors(WORLD_UP, this.up).normalize();
+    const climb = MathUtils.clamp(height - this.position.y, -1, 1);
+    const wish = sideways.multiplyScalar(Math.sign(this.sidewaysTo(target)));
+    const direction = this.alongSurface(wish.addScaledVector(WORLD_UP, climb));
+    return direction !== null && this.advance(direction, distance);
+  }
+
+  private advance(direction: Vector3, distance: number): boolean {
     this.heading.copy(direction);
 
     const wall = this.look(direction, FRONT_REACH + distance);
@@ -84,7 +112,7 @@ export class SurfaceCrawler {
   private chooseDirection(target: Vector3): Vector3 | null {
     const toTarget = target.clone().sub(this.position);
     const overhead = Math.hypot(toTarget.x, toTarget.z) < OVERHEAD_RADIUS;
-    const onFloor = this.up.y > WALL_STEEPNESS;
+    const { onFloor } = this;
     // Once on the wall, climb until it is as high as the target.
     this.seekingHeight = this.seekingHeight
       ? toTarget.y > (onFloor ? OVERHEAD_HEIGHT : 0)
@@ -128,7 +156,12 @@ export class SurfaceCrawler {
     if (!obstacle || obstacle.normal.dot(direct) > HEAD_ON) return direct;
     for (const angle of DETOUR_ANGLES) {
       const detour = direct.clone().applyAxisAngle(this.up, angle);
-      if (!this.look(detour, DETOUR_REACH)) return detour;
+      if (this.look(detour, DETOUR_REACH)) continue;
+      const isSafe = [1, DETOUR_REACH].every((distance) => {
+        const ahead = this.position.clone().addScaledVector(detour, distance);
+        return this.isSafeBelow(ahead.addScaledVector(this.up, RAY_HEIGHT));
+      });
+      if (isSafe) return detour;
     }
     return direct;
   }
@@ -139,23 +172,31 @@ export class SurfaceCrawler {
     const down = this.up.clone().negate();
     const ground = this.physics.raycast(above, down, RAY_HEIGHT + GROUND_REACH);
     if (ground) {
-      if (ground.distance === 0) return false; // Something solid is in the way.
-      this.position.copy(ground.point);
-      this.up.copy(ground.normal);
+      const free = ground.distance > 0 ? ground : this.findLedgeTop(next);
+      if (!free) return false;
+      this.position.copy(free.point);
+      this.up.copy(free.normal);
       return true;
     }
     return this.goAroundEdge(next, direction, distance);
   }
 
+  /** Something solid is in the way: finds its top, if it is low enough to step onto. */
+  private findLedgeTop(next: Vector3): RayHit | null {
+    const above = next.clone().addScaledVector(this.up, HIGHEST_LEDGE);
+    const top = this.physics.raycast(above, this.up.clone().negate(), HIGHEST_LEDGE);
+    return top && top.distance > 0 ? top : null;
+  }
+
   /** The surface ends here: grab the side that faces away from where we came from. */
   private goAroundEdge(next: Vector3, direction: Vector3, distance: number): boolean {
     const beyond = next.clone().addScaledVector(direction, EDGE_GRIP);
-    if (this.up.y > WALL_STEEPNESS && !this.isSafeBelow(beyond)) return false;
+    if (this.onFloor && !this.isSafeBelow(beyond)) return false;
     beyond.addScaledVector(this.up, -EDGE_GRIP);
     const back = direction.clone().negate();
     const side = this.physics.raycast(beyond, back, EDGE_GRIP * 2 + distance);
     if (!side || side.distance === 0) return false;
-    if (this.up.y > WALL_STEEPNESS) this.seekingHeight = false; // It is climbing down now.
+    if (this.onFloor) this.seekingHeight = false; // It is climbing down now.
     this.stepOnto(side, this.up.clone().negate());
     return true;
   }
@@ -188,8 +229,7 @@ export class SurfaceCrawler {
   }
 
   private isSafeBelow(point: Vector3): boolean {
-    const ground = this.physics.raycast(point, WORLD_UP.clone().negate(), 50);
-    return ground !== null && ground.point.y > this.dangerHeight;
+    return safeGroundBelow(this.physics, point, this.dangerHeight) !== null;
   }
 
   /** The part of a direction that lies in the surface, or null if there is none. */

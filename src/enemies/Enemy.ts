@@ -104,6 +104,13 @@ export abstract class Enemy implements Hittable {
     this.hitBox.moveTo(this.middle);
   }
 
+  /** Destroys it at once, for example when it falls into a pit. */
+  protected breakApart(): void {
+    this.health.damage(this.health.current);
+    this.hitBox.setSolid(false);
+    this.battlefield.events.emit({ type: 'broken', point: this.middle });
+  }
+
   protected canSee(target: Vector3): boolean {
     const eyes = this.middle;
     const toTarget = target.clone().sub(eyes);

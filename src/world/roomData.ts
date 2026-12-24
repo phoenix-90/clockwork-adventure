@@ -59,7 +59,7 @@ export interface EnemyPlacement {
   note?: string;
   /** Name of an entry in assets/data/enemies.json. */
   kind: string;
-  /** Its home. Spiders stand on the ground below it, drones hover in it. */
+  /** Its home. Spiders wait on the closest floor, wall or ceiling, drones hover in it. */
   at: Triple;
 }
 

@@ -110,3 +110,17 @@ Where this differs from the text above, this newer version counts.
 ### Both
 - Sound effects.
 - A second attack.
+
+## Feedback on the enemies (2026-12-24)
+
+### Drone
+- Fine as it is. A powered-up rifle shot may destroy it in one hit.
+
+### Steam spider
+- Leaps at you from a few metres away, also down from walls. You can dodge it.
+- Ambushes: it waits on walls and ceilings until you come close.
+- Circles around you and backs off between attacks.
+- A steam attack that hurts when you stay close to it for too long.
+- Uses walls more, even when the floor is free.
+- Crosses pits, along the side walls or by jumping, so pits do not keep you safe.
+- A strong rifle hit knocks it off a wall and leaves it helpless for a moment.

@@ -12,6 +12,9 @@ export type CombatEvent =
         | 'spiderSteps'
         | 'spiderRears'
         | 'spiderBites'
+        | 'spiderLeaps'
+        | 'spiderLands'
+        | 'spiderVents'
         | 'droneAims'
         | 'droneShoots';
       point: Vector3;

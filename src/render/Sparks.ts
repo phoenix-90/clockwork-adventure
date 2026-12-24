@@ -25,6 +25,8 @@ export interface SparkStyle {
 const MAX_SPARKS = 300;
 const HOT_METAL: SparkStyle = { size: 0.09, lifetime: 0.45, gravity: 14 };
 export const STEAM: SparkStyle = { size: 0.2, lifetime: 0.9, gravity: -2.5 };
+/** Big puffs, for steam that hurts. */
+export const HOT_CLOUD: SparkStyle = { size: 0.6, lifetime: 0.9, gravity: -1 };
 const PIECE_COLORS = ['#cc9a45', '#b86642', '#e2d6be'];
 
 /** Small glowing cubes that burst out of something. Decoration only. */

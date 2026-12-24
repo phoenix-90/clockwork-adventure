@@ -3,19 +3,22 @@
     "model": "steam-spider",
     "health": 400,
     "hitBox": [1.5, 1.2, 1.5],
-    "noticeRange": 18,
-    "leash": 34,
+    "noticeRange": 13,
+    "leash": 40,
     "respawnTime": 15,
 
     "speed": 4.4,
-    "wanderSpeed": 1.4,
-    "wanderRadius": 4,
+    "wallPreference": 0.6,
+    "circleDistance": 5,
+    "circleTime": [0.8, 2],
+    "retreatTime": 1.1,
 
-    "biteDamage": 20,
-    "biteReach": 2.5,
-    "biteWindup": 0.5,
-    "biteRecovery": 0.9,
-    "bitePush": 7
+    "bite": { "damage": 20, "reach": 2.5, "windup": 0.5, "recovery": 0.7, "push": 7 },
+    "leap": { "damage": 20, "range": [3.5, 11], "windup": 0.45, "recovery": 0.7, "push": 8, "wait": 4 },
+    "steam": { "damage": 5, "every": 0.35, "radius": 3.2, "windup": 0.6, "time": 1.8, "patience": 2.2, "wait": 5 },
+
+    "knockOffPush": 5,
+    "stunTime": 2.5
   },
 
   "drone": {

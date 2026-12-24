@@ -13,8 +13,11 @@ const LEG_LIFT = 0.35;
 const BAR_HEIGHT = 1.9;
 const CHIMNEYS = [new Vector3(-0.19, 1.4, 0.75), new Vector3(0.19, 1.4, 0.75)];
 const PUFFS_PER_SECOND = 5;
+const CLOUD_PUFFS_PER_SECOND = 130;
+/** Steam slows down and fades, so it starts faster than its radius needs. */
+const CLOUD_SPEED_PER_METRE = 1.5;
 
-/** Draws a spider: walking legs, snapping jaws, and steam from its chimneys. */
+/** Draws a spider: its legs, snapping jaws, leaps, and all of its steam. */
 export class SpiderView {
   readonly parts: Object3D[];
   private readonly model: Object3D;
@@ -25,6 +28,7 @@ export class SpiderView {
   private readonly bar: HealthBar;
   private wasAlive = true;
   private bite = 0;
+  private seconds = 0;
 
   constructor(
     private readonly spider: Spider,
@@ -46,7 +50,7 @@ export class SpiderView {
     this.parts = [this.model, this.bar.group];
   }
 
-  update({ blend, seconds, cameraRotation, sparks, steam }: EnemyPicture): void {
+  update({ blend, seconds, cameraRotation, sparks, steam, hotCloud }: EnemyPicture): void {
     const { spider, model } = this;
     if (this.wasAlive && !spider.alive) {
       scatterPieces(sparks, spider.middle, 75, 9);
@@ -55,25 +59,34 @@ export class SpiderView {
     this.wasAlive = spider.alive;
     model.visible = spider.alive;
 
+    this.seconds += seconds;
     const rotation = spider.drawRotation(blend);
     model.position.copy(spider.drawPosition(blend));
     model.quaternion.copy(rotation);
     this.poseLegs();
     this.poseBite(seconds);
+    this.poseBody();
     this.backCog.rotation.y = spider.walked * 1.5;
     flashAfterHit(model, spider.secondsSinceHit);
     this.placeBar(rotation, cameraRotation);
     if (spider.alive) this.puff(seconds, steam);
+    if (spider.alive && spider.steaming) this.blowSteam(seconds, hotCloud);
   }
 
   private poseLegs(): void {
-    const { walked, rearing } = this.spider;
+    const { walked, rearing, crouching, mood } = this.spider;
+    const inAir = mood === 'leaping';
+    const helpless = mood === 'falling' || mood === 'stunned';
     this.legs.forEach(({ part, side, phase }, i) => {
       const stride = walked * STRIDE_PER_METRE + phase;
       const isFrontLeg = i < 2;
       const raised = isFrontLeg ? rearing * 0.9 : 0;
       part.rotation.y = Math.sin(stride) * LEG_SWING * side;
-      part.rotation.z = (Math.max(0, Math.cos(stride)) * LEG_LIFT + raised) * side;
+      let lift = Math.max(0, Math.cos(stride)) * LEG_LIFT + raised + crouching * 0.35;
+      if (inAir) lift = 0.6;
+      // Lying on its back, it kicks its legs in the air.
+      if (helpless) lift = 0.3 + 0.4 * Math.sin(this.seconds * 14 + phase + i);
+      part.rotation.z = lift * side;
     });
   }
 
@@ -91,6 +104,14 @@ export class SpiderView {
     this.rightJaw.rotation.y = -0.1 - open * 0.6;
   }
 
+  /** Ducks before a leap, and shakes under pressure. */
+  private poseBody(): void {
+    const { crouching, pressure } = this.spider;
+    this.model.translateY(-0.25 * crouching);
+    this.model.translateZ(0.2 * crouching);
+    this.model.rotateZ(Math.sin(this.seconds * 60) * 0.05 * pressure);
+  }
+
   private placeBar(rotation: Quaternion, cameraRotation: Quaternion): void {
     this.bar.update(cameraRotation);
     const aboveBack = new Vector3(0, BAR_HEIGHT, 0).applyQuaternion(rotation);
@@ -98,11 +119,19 @@ export class SpiderView {
   }
 
   private puff(seconds: number, steam: Sparks): void {
-    const effort = this.spider.hunting ? 2 : 1;
+    const effort = (this.spider.hunting ? 2 : 1) + 8 * this.spider.pressure;
     this.model.updateMatrixWorld();
     for (const chimney of CHIMNEYS) {
       if (Math.random() > PUFFS_PER_SECOND * effort * seconds) continue;
       steam.burst(this.model.localToWorld(chimney.clone()), '#d8cbb8', 1, 0.5);
     }
+  }
+
+  /** The hot cloud. It is as big as the area in which it hurts. */
+  private blowSteam(seconds: number, hotCloud: Sparks): void {
+    const { middle, tuning } = this.spider;
+    const speed = tuning.steam.radius * CLOUD_SPEED_PER_METRE;
+    const count = Math.floor(CLOUD_PUFFS_PER_SECOND * seconds + Math.random());
+    hotCloud.burst(middle, '#f2e6d4', count, speed);
   }
 }

@@ -88,9 +88,18 @@ assets/       everything meant to be edited without touching code
 - **The spider has no map.** It looks at what is in front, below and behind the next edge
   (`src/enemies/SurfaceCrawler.ts`). It climbs whatever is in the way, walks around thin
   posts, and looks for a wall when you are above it.
-- **Pits stop spiders.** They never go below the height at which the player would die, so
-  a pit is a border for them. Drones do cross pits.
-- **Both enemies warn you.** The spider rears up for half a second before it bites, and
+- **Spiders cross pits** (`src/enemies/SpiderPath.ts`): they jump over gaps up to 6.5 m and
+  walk along a side wall past wider ones. Only a wide pit without a wall stops them.
+- **A spider's fight** (`src/enemies/Spider.ts`) is a chain of moods: it stalks you, attacks,
+  backs off, circles, and comes again, often along a wall. It leaps when you are 3.5 to 11
+  metres away, bites when you are near, and blows steam when you stay near for too long.
+- **It aims a leap before it jumps** and cannot steer in the air, so stepping aside works.
+- **Rifle shots knock a spider off a wall** when powered up for about a second or longer.
+  It lies on its back for 2.5 seconds. Above a pit, the fall destroys it. On the floor it
+  stands too firmly.
+- **Spiders wait in ambush** on the surface closest to their place in the room file, so put
+  that place next to a wall or ceiling. They go back there when you get away.
+- **Both enemies warn you.** The spider rears up, ducks or shakes before it attacks, and
   the drone's eye grows and whines before it shoots. Moving away in time avoids both.
 - **Enemies have a home.** They notice you when they see you and give up when you are far
   from it, which keeps the start of the room quiet. Shooting one makes it angry anyway.

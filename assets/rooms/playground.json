@@ -110,11 +110,11 @@
   ],
 
   "enemies": [
-    { "note": "middle platform", "kind": "spider", "at": [6, 0, 0] },
+    { "note": "middle platform: on the tower", "kind": "spider", "at": [10.8, 6, 2] },
     { "kind": "drone", "at": [-4, 5, 0] },
     { "note": "over the big pit", "kind": "drone", "at": [6, 5, -15] },
-    { "note": "end of the room", "kind": "spider", "at": [-9, 0, -26] },
-    { "kind": "spider", "at": [9, 0, -29] },
+    { "note": "end of the room: on the left wall and under the balcony", "kind": "spider", "at": [-19.8, 5, -23] },
+    { "kind": "spider", "at": [4, 6.8, -31.5] },
     { "kind": "drone", "at": [0, 4, -29] }
   ]
 }

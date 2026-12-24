@@ -16,6 +16,9 @@
   "spiderSteps": { "file": "spider-step.wav", "volume": 0.35, "pitchSpread": 0.2 },
   "spiderRears": { "file": "spider-hiss.wav", "volume": 0.7, "pitchSpread": 0.08 },
   "spiderBites": { "file": "spider-bite.wav", "volume": 0.75, "pitchSpread": 0.1 },
+  "spiderLeaps": { "file": "spider-leap.wav", "volume": 0.7, "pitchSpread": 0.08 },
+  "spiderLands": { "file": "spider-land.wav", "volume": 0.8, "pitchSpread": 0.1 },
+  "spiderVents": { "file": "spider-vent.wav", "volume": 0.8, "pitchSpread": 0.05 },
   "droneHum": { "file": "drone-hum.wav", "volume": 0.3 },
   "droneAims": { "file": "drone-aim.wav", "volume": 0.5, "pitchSpread": 0.05 },
   "droneShoots": { "file": "drone-shot.wav", "volume": 0.55, "pitchSpread": 0.1 }

@@ -210,6 +210,33 @@ const sounds = {
       return (t) => snap(t) * fade(t, 0.025) + metal(t) * 0.8 + metal(t, 0.05) * 0.5;
     },
   },
+  'spider-leap': {
+    seconds: 0.45,
+    make: () => {
+      const release = hiss(19, slide(7000, 1200, 0.35));
+      const spring = tone(slide(140, 420, 0.2), buzz);
+      return (t) => release(t) * 0.9 * fade(t, 0.12) + spring(t) * 0.35 * fade(t, 0.08);
+    },
+  },
+  'spider-land': {
+    seconds: 0.6,
+    make: () => {
+      const thump = tone(slide(120, 40, 0.2));
+      const dust = hiss(20, slide(2500, 400, 0.2));
+      const metal = clang(190, 0.13);
+      return (t) =>
+        thump(t) * fade(t, 0.12) + dust(t) * 0.6 * fade(t, 0.06) + metal(t) * 0.5 + metal(t, 0.07) * 0.3;
+    },
+  },
+  'spider-vent': {
+    seconds: 1.9,
+    make: () => {
+      const steam = hiss(21, (t) => 4200 + 900 * Math.sin(t * 40));
+      const whistle = tone((t) => 1150 + 40 * Math.sin(t * 60));
+      const flow = (t) => Math.min(1, t / 0.06) * Math.min(1, Math.max(0, 1.85 - t) / 0.35);
+      return (t) => (steam(t) + whistle(t) * 0.12) * flow(t);
+    },
+  },
   'drone-aim': {
     seconds: 0.6,
     make: () => {
