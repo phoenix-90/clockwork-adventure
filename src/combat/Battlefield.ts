@@ -48,6 +48,8 @@ export class Battlefield {
   /** Who the enemies fight. */
   player: PlayerVictim | null = null;
   guard: Guard | null = null;
+  /** If set, everything the player hits takes this much damage, whatever the weapon. */
+  playerDamage: number | null = null;
   private readonly hittables = new Map<HitShape, Hittable>();
 
   constructor(
@@ -163,7 +165,8 @@ export class Battlefield {
     const hurt = byPlayer && victim !== undefined;
     this.events.emit({ type: 'impact', point, color, hurt, shotStrength, followUp });
     if (!victim) return;
-    victim.takeHit(damage, direction.clone().multiplyScalar(knockback));
+    const dealt = byPlayer ? (this.playerDamage ?? damage) : damage;
+    victim.takeHit(dealt, direction.clone().multiplyScalar(knockback));
     this.reportIfBroken(victim, followUp);
   }
 

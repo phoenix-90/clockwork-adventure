@@ -128,6 +128,10 @@ assets/       everything meant to be edited without touching code
 - **The rifle's laser is a fast bolt** that has to travel, not an instant beam.
 - **You can fight while grappling.** The left hand holds the rope, the right the weapon.
 - **The hook ignores targets** and only sticks to the level itself.
+- **The secret code** (`secret-code.json`) works while you play, not in the menu, and counts keys only, so
+  mouse clicks in between do no harm. It lasts until the round ends, by dying or restarting. Entering it
+  again fills your health up again. The damage counts for every hit of the player
+  (`Battlefield.playerDamage`), so new weapons need nothing extra. Enemies and lava stay as they are.
 - **Weapons unfold when you draw them** (`Unfolding`, used by `SwordParts` and `RifleParts`). The sword's
   blade slides out in two parts, its feathers spring open, and its lights come on. The rifle's barrel
   slides out in two parts, the scope swings up, the batteries light up, and the bolt closes. This takes

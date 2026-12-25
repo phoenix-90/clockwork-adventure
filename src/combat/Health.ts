@@ -2,7 +2,7 @@
 export class Health {
   current: number;
 
-  constructor(readonly max: number) {
+  constructor(public max: number) {
     this.current = max;
   }
 
@@ -19,7 +19,9 @@ export class Health {
     this.current = Math.max(0, this.current - amount);
   }
 
-  refill(): void {
-    this.current = this.max;
+  /** Pass a number to change how much there can be. */
+  refill(max = this.max): void {
+    this.max = max;
+    this.current = max;
   }
 }

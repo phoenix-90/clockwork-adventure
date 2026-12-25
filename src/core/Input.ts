@@ -33,11 +33,14 @@ export class Input {
     private readonly surface: HTMLElement,
     private readonly bindings: Bindings,
     onCaptureChange: (captured: boolean) => void,
+    onKey: (key: string) => void,
   ) {
     window.addEventListener('keydown', (event) => {
       if (!this.captured) return;
       event.preventDefault();
-      if (!event.repeat) this.press(event.code);
+      if (event.repeat) return;
+      this.press(event.code);
+      onKey(event.code);
     });
     window.addEventListener('keyup', (event) => this.heldKeys.delete(event.code));
     window.addEventListener('mousedown', (event) => {

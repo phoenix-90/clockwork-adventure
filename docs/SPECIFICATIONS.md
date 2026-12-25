@@ -220,3 +220,8 @@ Where this differs from the text above, this newer version counts.
 - The lever of the rifle is bronze.
 - The rifle has a deploying animation too.
 - The animation for swinging the sword is better.
+
+## Secret code (2026-12-24)
+
+- Up, up, down, down, left, right, left, right (arrow keys), A, B, Enter in that order gives you 999 HP
+  and 999 damage with every weapon.

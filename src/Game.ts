@@ -11,6 +11,7 @@ import { loadJson } from './core/assets';
 import { confirmLeaving, fillScreen } from './core/browserKeys';
 import { GameLoop } from './core/GameLoop';
 import { Input, type Bindings } from './core/Input';
+import { SecretCode, type SecretCodeData } from './core/SecretCode';
 import { Settings } from './core/Settings';
 import { SoundPlayer, type SoundTuning } from './core/SoundPlayer';
 import { resolveTargets, type TargetsData } from './enemies/dummies';
@@ -43,6 +44,7 @@ interface GameFiles {
   targetsTuning: TargetsTuning;
   enemiesTuning: EnemiesTuning;
   bindings: Bindings;
+  secret: SecretCodeData;
   room: RoomData;
   materials: MaterialLibrary;
   models: ModelLibrary;
@@ -66,7 +68,9 @@ export class Game {
   private readonly scene = new Scene();
   private readonly rope = new RopeView();
   private readonly loop = new GameLoop(this);
+  private readonly normalHealth: number;
   private readonly pitDamage: number;
+  private readonly secretCode: SecretCode;
   private readonly playerModel: PlayerModel;
   private readonly firstPersonWeapons: FirstPersonWeapons;
   private readonly combatView: CombatView;
@@ -88,6 +92,7 @@ export class Game {
 
     this.player = new PlayerController(playerTuning, files.grappleTuning, physics);
     this.health = new Health(playerTuning.maxHealth);
+    this.normalHealth = playerTuning.maxHealth;
     this.pitDamage = playerTuning.pitDamage;
     this.combat = new Combat(physics, files.arsenalTuning, files.targetsTuning, room.targets, new SafeZones(room.safeZones));
     this.combat.battlefield.player = {
@@ -114,7 +119,15 @@ export class Game {
     this.screen = new Screen(canvas, this.cameraRig.camera);
     this.scene.add(this.playerModel.group, this.rope.group);
 
-    this.input = new Input(canvas, files.bindings, (captured) => this.setPaused(!captured));
+    this.secretCode = new SecretCode(files.secret.keys);
+    this.input = new Input(
+      canvas,
+      files.bindings,
+      (captured) => this.setPaused(!captured),
+      (key) => {
+        if (this.secretCode.enter(key)) this.becomeMighty(files.secret);
+      },
+    );
     confirmLeaving(() => this.input.isHeld('crouch'));
     this.hud = new Hud(ui, keyName(files.bindings.reload[0]));
     this.menu = new Menu(ui, this.settings, files.bindings, {
@@ -134,7 +147,7 @@ export class Game {
   }
 
   static async load(canvas: HTMLCanvasElement, ui: HTMLElement): Promise<Game> {
-    const [playerTuning, grappleTuning, arsenalTuning, targetsData, enemiesTuning, bindings, room, materials, physics, sounds] =
+    const [playerTuning, grappleTuning, arsenalTuning, targetsData, enemiesTuning, bindings, secret, room, materials, physics, sounds] =
       await Promise.all([
         loadJson<PlayerTuning>('data/player.json'),
         loadJson<GrappleTuning>('data/grapple.json'),
@@ -142,6 +155,7 @@ export class Game {
         loadJson<TargetsData>('data/targets.json'),
         loadJson<EnemiesTuning>('data/enemies.json'),
         loadJson<Bindings>('data/controls.json'),
+        loadJson<SecretCodeData>('data/secret-code.json'),
         loadJson<RoomData>('rooms/playground.json'),
         loadJson<MaterialsData>('data/materials.json').then((data) => MaterialLibrary.load(data)),
         PhysicsWorld.create(),
@@ -163,7 +177,7 @@ export class Game {
       ],
     });
     return new Game(
-      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, room, materials, models, physics, sounds },
+      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, secret, room, materials, models, physics, sounds },
       canvas,
       ui,
     );
@@ -185,7 +199,8 @@ export class Game {
 
   restart(): void {
     this.checkpoints.reset();
-    this.health.refill();
+    this.health.refill(this.normalHealth);
+    this.combat.battlefield.playerDamage = null;
     this.combat.reset();
     this.puzzles.reset();
     this.enemies.reset();
@@ -296,6 +311,13 @@ export class Game {
     }
     for (const id of WEAPON_IDS) if (input.wasPressed(id)) arsenal.select(id);
     if (input.wasPressed('switchWeapon')) arsenal.selectNext();
+  }
+
+  /** The reward for the secret code. It lasts until the round ends. */
+  private becomeMighty({ health, damage }: SecretCodeData): void {
+    this.health.refill(health);
+    this.combat.battlefield.playerDamage = damage;
+    this.hud.showMessage(`Secret code! ${health} health and ${damage} damage`);
   }
 
   private fallIntoPit(respawnAt: Vector3): void {

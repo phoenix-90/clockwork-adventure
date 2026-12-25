@@ -23,6 +23,7 @@ typing mistake, the game shows which file it is in.
 | `assets/data/sounds.json` | Which sound file is used for what, and how loud |
 | `assets/data/targets.json` | Health and size of the practice targets |
 | `assets/data/controls.json` | Keys and mouse buttons |
+| `assets/data/secret-code.json` | The secret code, and the health and damage it gives |
 | `assets/data/materials.json` | Which texture belongs to which material |
 | `assets/textures/*.png` | The textures themselves (any paint program works) |
 | `assets/models/*.bbmodel` | The models, see below |

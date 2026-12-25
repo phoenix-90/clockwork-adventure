@@ -37,7 +37,7 @@ export class Hud {
   private readonly weaponName = element('div', 'weapon-name');
   private readonly weaponFill = element('div', 'fill');
   private readonly weaponSpending = element('div', 'spending');
-  private lastHealth = 0;
+  private lastHealthShare = 0;
   private lastKeyColors = '';
 
   constructor(
@@ -88,8 +88,10 @@ export class Hud {
     this.updateWeapon(status.weapon);
     this.updateKeys(status.keyColors);
 
-    if (status.health < this.lastHealth) replay(this.pain);
-    this.lastHealth = status.health;
+    // As a share, because the end of the secret code is not an injury.
+    const share = status.health / status.maxHealth;
+    if (share < this.lastHealthShare) replay(this.pain);
+    this.lastHealthShare = share;
   }
 
   /** Shows for a moment that an attack did damage. */
