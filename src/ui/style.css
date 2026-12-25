@@ -48,52 +48,171 @@ body {
   pointer-events: none;
 }
 
+/* The drawing is in Crosshair.ts. Lengths in it are pixels. */
 .crosshair {
+  --mark: #fff;
+  --edge: #000;
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 18px;
-  height: 18px;
+  width: 80px;
+  height: 80px;
   translate: -50% -50%;
-  border: 2px solid #ffffff90;
-  border-radius: 50%;
 }
 
-.crosshair::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  translate: -50% -50%;
-  background: #fff;
+.crosshair svg {
+  display: block;
+  overflow: visible;
 }
 
-.crosshair[data-hook='ready'] {
-  border-color: var(--brass);
+/* An edge around every line, to be seen on any wall. */
+.crosshair g,
+.crosshair .dot {
+  filter: drop-shadow(0 0 1px var(--edge)) drop-shadow(0 0 1px var(--edge));
 }
 
-.crosshair[data-hook='attached'] {
-  border-color: var(--steam);
-  scale: 0.75;
+.crosshair path {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-.crosshair[data-hook='busy'] {
-  border-color: transparent;
+.crosshair .dot {
+  fill: var(--mark);
 }
 
-/* Shows how much of a full charge the coming shot uses. */
-.power-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: conic-gradient(var(--power) calc(var(--share) * 360deg), #0000004d 0);
-  mask: radial-gradient(circle, transparent 17px, #000 17.5px);
+/* An attack would hit. The marks also close in, for people who cannot tell the colours apart. */
+.crosshair[data-enemy='true'] {
+  --mark: #e8130c;
+}
+
+/* Red with a dark edge would get lost on the red walls. */
+.crosshair[data-enemy='true'] :is(.aim, .dot) {
+  --edge: #fff;
+}
+
+.crosshair[data-enemy='true'] .aim path {
+  stroke-width: 2.5;
+}
+
+.crosshair .aim {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.crosshair[data-weapon='rifle'] .aim-rifle,
+.crosshair[data-weapon='sword'] .aim-sword {
+  opacity: 1;
+}
+
+.crosshair[data-usable='false'] .aim-rifle {
+  opacity: 0.35;
+}
+
+/* The scope has its own lines. */
+.crosshair[data-scoped='true'] .aim {
+  opacity: 0;
+}
+
+/* The marks close in while the shot gets stronger. */
+.aim-rifle path {
+  --gap: calc(10px - 4px * var(--spending));
+  transform: rotate(var(--turn)) translateY(calc(-1 * var(--gap)));
+  transition: transform 0.08s;
+}
+
+[data-enemy='true'] .aim-rifle path {
+  --gap: calc(7px - 2px * var(--spending));
+}
+
+.aim-rifle.active {
+  animation: marks-jump 0.3s ease-out;
+}
+
+@keyframes marks-jump {
+  from {
+    transform: scale(1.7);
+  }
+}
+
+.aim-sword {
+  transition: transform 0.08s;
+}
+
+[data-enemy='true'] .aim-sword {
+  transform: scale(0.8);
+}
+
+/* Corners that show what the hook can do. */
+.hook path {
+  --distance: 21px;
+  opacity: 0;
+  stroke: var(--brass);
+  transform: rotate(var(--turn)) translateY(calc(-1 * var(--distance)));
+  transition: transform 0.12s, opacity 0.12s;
+}
+
+[data-hook='ready'] .hook path {
+  opacity: 1;
+}
+
+[data-hook='attached'] .hook path {
+  --distance: 15px;
+  opacity: 1;
+  stroke: var(--steam);
+}
+
+/* How much of a full charge the coming shot uses. */
+.power {
+  opacity: 0;
+}
+
+[data-powering='true'] .power {
+  opacity: 1;
+}
+
+.crosshair .power-track {
+  stroke: #0009;
+  stroke-width: 4;
+  stroke-linecap: butt;
+}
+
+.crosshair .power-fill {
+  stroke: var(--power);
+  stroke-width: 4;
+  stroke-linecap: butt;
+  stroke-dasharray: 1;
+}
+
+/* Four lines that fly apart when an attack did damage. */
+.hit {
+  opacity: 0;
+}
+
+.crosshair .hit path {
+  stroke: #fff;
+  stroke-width: 2.5;
+  transform: rotate(var(--turn)) translateY(-9px);
+}
+
+.hit.active {
+  animation: hit 0.28s ease-out;
+}
+
+@keyframes hit {
+  from {
+    opacity: 1;
+    transform: scale(0.7);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
 }
 
 /* All texts, at the bottom between the health and the weapon. */
@@ -139,25 +258,6 @@ body {
       #5d421c 44vmin,
       #0d0806 44.3vmin
     );
-}
-
-.hit-marker {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 30px;
-  height: 30px;
-  translate: -50% -50%;
-  opacity: 0;
-  background:
-    linear-gradient(45deg, transparent 47%, #fff 47% 53%, transparent 53%),
-    linear-gradient(-45deg, transparent 47%, #fff 47% 53%, transparent 53%);
-  /* Leaves the middle free for the crosshair. */
-  mask: radial-gradient(circle, transparent 9px, #000 9px);
-}
-
-.hit-marker.active {
-  animation: fade-out 0.25s ease-out;
 }
 
 .pain {

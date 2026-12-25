@@ -232,3 +232,4 @@ Where this differs from the text above, this newer version counts.
 - The screen shows a silhouette picture of the weapon you are using.
 - The indicator of the rifle's charge is better.
 - The block animation is better than spinning.
+- The crosshair is better.

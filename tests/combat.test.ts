@@ -90,6 +90,32 @@ describe('laser sword', () => {
   });
 });
 
+describe('the crosshair', () => {
+  /** Whether each weapon would hit when aiming at a point from the middle of the floor. */
+  const canHit = (target: Vector3) => {
+    physics.step();
+    const eyes = new Vector3(0, EYE_HEIGHT, 0);
+    const aim = { origin: eyes, direction: target.clone().sub(eyes).normalize() };
+    const { sword, rifle } = combat.arsenal;
+    return [sword, rifle].map((weapon) => weapon.canHit({ body, eyes, aim }));
+  };
+
+  it('knows whether an attack would hit someone', () => {
+    setUp(dummyAt(0, -2), dummyAt(8, 0));
+    expect(canHit(new Vector3(0, 1.2, -2))).toEqual([true, true]);
+    expect(canHit(new Vector3(8, 1.2, 0))).toEqual([false, true]);
+    expect(canHit(new Vector3(-8, 1.2, 0))).toEqual([false, false]);
+  });
+
+  it('ignores who is broken or behind a wall', () => {
+    setUp(dummyAt(0, -2), dummyAt(8, 0));
+    combat.targets[0].health.damage(10000);
+    expect(canHit(new Vector3(0, 1.2, -2))).toEqual([false, false]);
+    physics.addBox(new Vector3(4, 2, 0), new Vector3(0.5, 4, 4), new Quaternion());
+    expect(canHit(new Vector3(8, 1.2, 0))).toEqual([false, false]);
+  });
+});
+
 describe('blocking with the sword', () => {
   const ahead = new Vector3(0, EYE_HEIGHT, -5);
   const BLOCK = { secondary: true };

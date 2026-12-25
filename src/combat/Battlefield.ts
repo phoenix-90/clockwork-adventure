@@ -102,7 +102,16 @@ export class Battlefield {
     return edge;
   }
 
-  /** Hits everything around `direction` that is not behind a wall or the edge of a safe zone. */
+  /** True if the first thing on a line is someone who can be hit. */
+  seesEnemy(origin: Vector3, direction: Vector3, distance: number): boolean {
+    const edge = this.safeZones.findEdge(origin, direction, distance);
+    const reach = edge ? edge.distanceTo(origin) : distance;
+    const isAlive = (hitBox: HitShape) => this.hittables.get(hitBox)?.alive !== false;
+    const hit = this.physics.raycast(origin, direction, reach, undefined, 'enemies', isAlive);
+    return hit?.hitBox !== undefined && this.hittables.has(hit.hitBox);
+  }
+
+  /** Hits everyone that `findInArc` finds. */
   hitArc(
     origin: Vector3,
     direction: Vector3,
@@ -110,6 +119,21 @@ export class Battlefield {
     arcDegrees: number,
     strike: Strike,
   ): void {
+    for (const { victim, point } of this.findInArc(origin, direction, reach, arcDegrees)) {
+      // Never up or down, which would lift drones out of reach and press spiders into the floor.
+      const away = victim.hitBox.center.clone().sub(origin).setY(0).normalize();
+      this.land(strike, point, away, victim);
+    }
+  }
+
+  /** Everyone around `direction` who is not behind a wall or the edge of a safe zone, and where to hit them. */
+  findInArc(
+    origin: Vector3,
+    direction: Vector3,
+    reach: number,
+    arcDegrees: number,
+  ): { victim: Hittable; point: Vector3 }[] {
+    const found: { victim: Hittable; point: Vector3 }[] = [];
     const maxAngle = MathUtils.degToRad(arcDegrees / 2);
     for (const [hitBox, victim] of this.hittables) {
       if (!victim.alive) continue;
@@ -124,10 +148,9 @@ export class Battlefield {
       const toPoint = point.clone().sub(origin).normalize();
       if (this.physics.raycast(origin, toPoint, distance)) continue;
       if (this.safeZones.findEdge(origin, toPoint, distance)) continue;
-      // Never up or down, which would lift drones out of reach and press spiders into the floor.
-      const away = hitBox.center.clone().sub(origin).setY(0).normalize();
-      this.land(strike, point, away, victim);
+      found.push({ victim, point });
     }
+    return found;
   }
 
   /**

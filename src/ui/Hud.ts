@@ -1,13 +1,11 @@
 import type { WeaponStatus } from '../combat/Weapon';
+import { Crosshair, type CrosshairStatus } from './Crosshair';
 import { element } from './dom';
+import { replay } from './replay';
 import type { Silhouette } from './silhouette';
 import { WeaponPanel } from './WeaponPanel';
 
-/** 'busy' means the hook is flying, coming back or cooling down. */
-export type HookState = 'out-of-range' | 'ready' | 'attached' | 'busy';
-
-export interface HudStatus {
-  hook: HookState;
+export interface HudStatus extends CrosshairStatus {
   metresPerSecond: number;
   health: number;
   maxHealth: number;
@@ -16,19 +14,14 @@ export interface HudStatus {
   /** One for each door key the player holds. */
   keyColors: readonly string[];
   weaponName: string;
-  weapon: WeaponStatus;
   silhouette: Silhouette;
-  /** True while looking through the scope. */
-  scoped: boolean;
 }
 
 /** Information on top of the game. */
 export class Hud {
   private readonly root = element('div', 'hud');
   private readonly scope = element('div', 'scope');
-  private readonly crosshair = element('div', 'crosshair');
-  private readonly powerRing = element('div', 'power-ring');
-  private readonly hitMarker = element('div', 'hit-marker');
+  private readonly crosshair = new Crosshair();
   private readonly hint = element('div', 'hint');
   private readonly message = element('div', 'message');
   private readonly pain = element('div', 'pain');
@@ -48,9 +41,7 @@ export class Hud {
     this.root.append(
       this.scope,
       this.pain,
-      this.powerRing,
-      this.crosshair,
-      this.hitMarker,
+      this.crosshair.root,
       element('div', 'captions', '', this.message, this.hint),
       element(
         'div',
@@ -72,13 +63,13 @@ export class Hud {
 
   update(status: HudStatus): void {
     this.scope.hidden = !status.scoped;
-    this.crosshair.dataset.hook = status.hook;
+    this.crosshair.update(status);
     this.speed.textContent = `${status.metresPerSecond.toFixed(0)} m/s`;
     this.healthNumber.textContent = `${Math.ceil(status.health)}`;
     this.healthFill.style.scale = `${status.health / status.maxHealth} 1`;
     this.safeLabel.hidden = !status.safe;
     this.weaponPanel.update(status.weaponName, status.weapon, status.silhouette);
-    this.updateWeapon(status.weapon);
+    this.updateHint(status.weapon);
     this.updateKeys(status.keyColors);
 
     // As a share, because the end of the secret code is not an injury.
@@ -89,7 +80,11 @@ export class Hud {
 
   /** Shows for a moment that an attack did damage. */
   showHit(): void {
-    replay(this.hitMarker);
+    this.crosshair.showHit();
+  }
+
+  showShot(): void {
+    this.crosshair.showShot();
   }
 
   /** Shows a text at the bottom of the screen for a few seconds. */
@@ -110,19 +105,8 @@ export class Hud {
     this.keys.replaceChildren(...icons);
   }
 
-  private updateWeapon({ spending, color, hint }: WeaponStatus): void {
-    this.powerRing.hidden = spending === 0;
-    this.powerRing.style.setProperty('--power', color);
-    this.powerRing.style.setProperty('--share', String(spending));
-
+  private updateHint({ hint }: WeaponStatus): void {
     const texts = { none: '', reloading: 'Reloading', empty: `Empty: press ${this.reloadKey}` };
     this.hint.textContent = texts[hint];
   }
-}
-
-/** Starts an element's CSS animation from the beginning. */
-function replay(node: HTMLElement): void {
-  node.classList.remove('active');
-  void node.offsetWidth; // Makes the browser notice that the class was gone.
-  node.classList.add('active');
 }

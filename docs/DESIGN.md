@@ -146,7 +146,11 @@ assets/       everything meant to be edited without touching code
 - **A block shows when it works** (`src/combat/SwordShield.ts`): the shield flashes and the sword is
   pushed back. The middle of the shield is nearly clear, so that you can see who attacks.
 - **All texts are at the bottom of the screen,** between the health and the weapon, or below them in a
-  narrow window. The middle only has the crosshair, with a ring around it while you power up a shot.
+  narrow window. The middle only has the crosshair.
+- **The crosshair tells what would happen** (`src/ui/Crosshair.ts`). Its marks are lines for the rifle and
+  arcs for the sword. They turn red with a white edge and close in when an attack now would really hit
+  someone (`Weapon.canHit`), so for the sword only within reach. Brass corners mean that the hook can
+  reach, blue ones that it holds. The ring of a powered-up shot has four parts, one for each battery.
 - **The weapon panel shows a silhouette of the weapon** (`src/ui/silhouette.ts`). It is drawn from the
   model when the game starts, so a changed or new model needs no extra picture.
 - **The rifle's charge is shown as four batteries,** the same four that you put into it. Each is enough

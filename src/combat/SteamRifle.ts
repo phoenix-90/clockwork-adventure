@@ -1,4 +1,4 @@
-import { Color, MathUtils } from 'three';
+import { Color, MathUtils, type Vector3 } from 'three';
 import { aimDirection } from '../physics/aim';
 import type { Battlefield } from './Battlefield';
 import type { LaserBolts } from './LaserBolts';
@@ -128,6 +128,10 @@ export class SteamRifle implements Weapon {
     if (this.heldFor !== null) this.holdTrigger(this.heldFor, dt, buttons.attack, wielder);
   }
 
+  canHit(wielder: Wielder): boolean {
+    return this.battlefield.seesEnemy(wielder.eyes, this.direction(wielder), this.tuning.range);
+  }
+
   /** A reload that was started goes on once the rifle is back in use. */
   interrupt(): void {
     this.heldFor = null;
@@ -170,15 +174,19 @@ export class SteamRifle implements Weapon {
     else if (this.lastShot.age >= this.tuning.shotInterval) this.shoot(wielder);
   }
 
-  private shoot({ eyes, aim, body }: Wielder): void {
+  private direction({ eyes, aim, body }: Wielder): Vector3 {
+    return aimDirection(this.battlefield.physics, aim, eyes, this.tuning.range, body);
+  }
+
+  private shoot(wielder: Wielder): void {
     const { tuning } = this;
     const used = this.power ?? 0;
     const strength = this.strengthOf(used);
     // What is left can be less than a quick shot needs. Then the shot is weaker.
     const weaker = Math.min(1, used / tuning.quickShotCharge);
     this.bolts.shoot({
-      origin: eyes,
-      direction: aimDirection(this.battlefield.physics, aim, eyes, tuning.range, body),
+      origin: wielder.eyes,
+      direction: this.direction(wielder),
       speed: tuning.boltSpeed,
       range: tuning.range,
       strike: {

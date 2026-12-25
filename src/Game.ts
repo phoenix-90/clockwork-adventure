@@ -7,6 +7,7 @@ import { FirstPersonWeapons } from './combat/FirstPersonWeapons';
 import { Health } from './combat/Health';
 import { ImpactEffects } from './combat/ImpactEffects';
 import { isFullPower } from './combat/SteamRifle';
+import type { Wielder } from './combat/Weapon';
 import { loadJson } from './core/assets';
 import { confirmLeaving, fillScreen } from './core/browserKeys';
 import { GameLoop } from './core/GameLoop';
@@ -27,7 +28,8 @@ import { Puzzles } from './puzzles/Puzzles';
 import { PUZZLE_MODELS, PuzzlesView } from './puzzles/PuzzlesView';
 import { ModelLibrary } from './render/ModelLibrary';
 import { Screen } from './render/Screen';
-import { Hud, type HookState } from './ui/Hud';
+import type { HookState } from './ui/Crosshair';
+import { Hud } from './ui/Hud';
 import { keyName } from './ui/keyName';
 import { Menu } from './ui/Menu';
 import { Checkpoints } from './world/Checkpoints';
@@ -224,7 +226,6 @@ export class Game {
     this.handleSwitches();
     player.step(dt, this.readIntent());
 
-    const wielder = { body: player.collisionBody, eyes: player.eyes, aim: this.cameraRig.aimRay() };
     const buttons = {
       attack: input.isHeld('attack') || input.wasPressed('attack'),
       secondary: input.isHeld('secondary') || input.wasPressed('secondary'),
@@ -232,7 +233,7 @@ export class Game {
     };
     this.enemies.step(dt, { chest: player.chest, velocity: player.velocity });
     this.puzzles.step(dt, player.position);
-    combat.step(dt, buttons, wielder, player.position);
+    combat.step(dt, buttons, this.wielder, player.position);
 
     const respawnAt = this.checkpoints.update(player.position);
     if (respawnAt) this.fallIntoPit(respawnAt);
@@ -283,6 +284,7 @@ export class Game {
 
     const scoped = scope.raised >= 1;
     if (events.some((event) => event.type === 'impact' && event.hurt)) this.hud.showHit();
+    if (events.some((event) => event.type === 'shot')) this.hud.showShot();
     this.hud.update({
       hook: this.hookState(),
       metresPerSecond: player.speed,
@@ -291,7 +293,9 @@ export class Game {
       safe: combat.battlefield.playerIsSafe,
       keyColors: this.puzzles.heldKeys.map(({ data }) => data.color),
       weaponName: combat.arsenal.current.tuning.name,
+      weaponId: combat.arsenal.currentId,
       weapon: combat.arsenal.current.status,
+      onEnemy: combat.arsenal.current.canHit(this.wielder),
       silhouette: this.silhouettes[combat.arsenal.currentId],
       scoped,
     });
@@ -363,6 +367,11 @@ export class Game {
       ? playerModel.hand
       : cameraRig.camera.localToWorld(FIRST_PERSON_ROPE_HAND.clone());
     rope.show(hand, hookPosition);
+  }
+
+  private get wielder(): Wielder {
+    const { player, cameraRig } = this;
+    return { body: player.collisionBody, eyes: player.eyes, aim: cameraRig.aimRay() };
   }
 
   private hookState(): HookState {

@@ -76,6 +76,12 @@ export class LaserSword implements Weapon, Guard {
     this.progress = after >= 1 ? null : after;
   }
 
+  canHit(wielder: Wielder): boolean {
+    const { reach, arcDegrees } = this.tuning.swing;
+    const found = this.battlefield.findInArc(wielder.eyes, this.direction(wielder), reach, arcDegrees);
+    return found.length > 0;
+  }
+
   /** Only the level direction counts, so you also block what comes from above. */
   catches(from: Vector3): Vector3 | null {
     if (!this.blocking) return null;
@@ -103,10 +109,13 @@ export class LaserSword implements Weapon, Guard {
     this.battlefield.events.emit({ type: 'swing' });
   }
 
-  private hit({ eyes, aim, body }: Wielder): void {
+  private hit(wielder: Wielder): void {
     const { reach, arcDegrees, damage, knockback } = this.tuning.swing;
-    const direction = aimDirection(this.battlefield.physics, aim, eyes, reach, body);
     const strike = { damage, color: this.tuning.color, knockback };
-    this.battlefield.hitArc(eyes, direction, reach, arcDegrees, strike);
+    this.battlefield.hitArc(wielder.eyes, this.direction(wielder), reach, arcDegrees, strike);
+  }
+
+  private direction({ eyes, aim, body }: Wielder): Vector3 {
+    return aimDirection(this.battlefield.physics, aim, eyes, this.tuning.swing.reach, body);
   }
 }

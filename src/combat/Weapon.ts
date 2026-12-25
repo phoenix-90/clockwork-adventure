@@ -46,6 +46,8 @@ export interface Weapon {
   readonly tuning: WeaponTuning;
   readonly status: WeaponStatus;
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void;
+  /** True if an attack from here would hit someone. */
+  canHit(wielder: Wielder): boolean;
   /** Stops what the weapon is doing: it was put away, or the game was paused. */
   interrupt(): void;
   /** Makes the weapon as good as new. */
