@@ -246,8 +246,10 @@ export const models = {
     ),
 
     // The lever and the trigger.
-    ...pipe('lever', 'agedBrass', [[0, -0.6, -2.2], [0, -1.6, -2.3], [0, -2, -1.5], [0, -2, -0.4], [0, -1.6, 0.5]], 0.4),
-    ...pipe('lever', 'agedBrass', [[0, -1.6, 0.5], [0, -2.4, 1.1], [0, -3, 2.1], [0, -3, 3.1], [0, -2.4, 3.8], [0, -1.8, 3.3]], 0.4),
+    group('lever', [0, -0.6, -2.2], [
+      ...pipe('lever', 'agedBrass', [[0, -0.6, -2.2], [0, -1.6, -2.3], [0, -2, -1.5], [0, -2, -0.4], [0, -1.6, 0.5]], 0.4),
+      ...pipe('lever', 'agedBrass', [[0, -1.6, 0.5], [0, -2.4, 1.1], [0, -3, 2.1], [0, -3, 3.1], [0, -2.4, 3.8], [0, -1.8, 3.3]], 0.4),
+    ]),
     box('trigger', 'darkIron', [-0.15, -1.5, -1], [0.15, -0.4, -0.6]),
 
     // The boiler drum in the middle.
@@ -261,8 +263,10 @@ export const models = {
 
     // Left side: a row of lamps that shows the charge.
     box('lamp_rail', 'gunmetal', [-1.85, 1.65, -4.3], [-0.95, 2.35, -0.6], LAMP_TILT),
-    ...[-3.85, -2.95, -2.05, -1.15].map((z) =>
-      box('glow_lamp', 'rifleLaser', [-1.75, 1.8, z - 0.36], [-1.05, 2.5, z + 0.36], LAMP_TILT),
+    ...[-1.15, -2.05, -2.95, -3.85].map((z, i) =>
+      group(`lamp_${i + 1}`, [-1.4, 2.1, z], [
+        box('glow_lamp', 'rifleLaser', [-1.75, 1.8, z - 0.36], [-1.05, 2.5, z + 0.36], LAMP_TILT),
+      ]),
     ),
     // Higher than the lamps, so that you can tell them apart when you look along the rifle.
     ...[-3.4, -2.5, -1.6, -0.7].map((z) =>
@@ -274,7 +278,7 @@ export const models = {
     ...wheel('gauge', 'agedBrass', 'x', [1.6, 1.2, -2.7], 1.45, 0.9),
     ...wheel('gauge_ring', 'gold', 'x', [2.05, 1.2, -2.7], 1.25, 0.3),
     ...wheel('matte_dial', 'white', 'x', [2.12, 1.2, -2.7], 0.95, 0.3),
-    rod('matte_needle', 'darkIron', [2.3, 1.2, -2.7], [2.3, 1.9, -3.1], 0.14),
+    group('needle', [2.3, 1.2, -2.7], [box('matte_needle', 'darkIron', [2.23, 1.1, -2.77], [2.37, 2, -2.63])]),
     rod('crank', 'gunmetal', [1.7, 0.1, -1.6], [2.1, -1.5, -0.8], 0.4),
 
     // The barrel, from back to front.

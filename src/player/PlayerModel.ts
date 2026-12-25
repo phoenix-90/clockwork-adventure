@@ -1,13 +1,14 @@
 import { MathUtils, Vector3, type Object3D } from 'three';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from '../combat/Arsenal';
 import { WHIRL_SPEED } from '../combat/LaserSword';
-import { RifleGlow } from '../combat/RifleGlow';
+import { recoilAt } from '../combat/recoil';
+import { RifleParts } from '../combat/RifleParts';
+import { isFullPower } from '../combat/SteamRifle';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
 
 const MODEL = 'player';
 const STRIDE_PER_METRE = 1.9;
 const MAX_SWING = 0.8;
-const RELOAD_TILT_SPEED = 12;
 /**
  * How far the body leans when it is low, in radians. Forward to crawl, backward to slide. With
  * less, the hat would stick through a roof that you just fit under.
@@ -48,9 +49,8 @@ export class PlayerModel {
   private readonly leftArm: Object3D;
   private readonly rightArm: Object3D;
   private readonly weapons: Record<WeaponId, Object3D>;
-  private readonly glow: RifleGlow;
+  private readonly rifleParts: RifleParts;
   private stride = 0;
-  private reloadTilt = 0;
   private lowLean = CRAWL_LEAN;
 
   constructor(
@@ -71,7 +71,7 @@ export class PlayerModel {
       sword: library.create(arsenal.sword.tuning.model),
       rifle: library.create(arsenal.rifle.tuning.model),
     };
-    this.glow = new RifleGlow(this.weapons.rifle, arsenal.rifle);
+    this.rifleParts = new RifleParts(this.weapons.rifle, arsenal.rifle);
     for (const id of WEAPON_IDS) {
       this.weapons[id].position.copy(HAND);
       this.rightArm.add(this.weapons[id]);
@@ -152,11 +152,14 @@ export class PlayerModel {
   }
 
   private holdRifle(pitch: number, seconds: number): void {
-    const reloading = Number(this.arsenal.rifle.reloading);
-    this.reloadTilt = MathUtils.damp(this.reloadTilt, reloading, RELOAD_TILT_SPEED, seconds);
-    this.glow.update(seconds);
-    this.rightArm.rotation.set(Math.PI / 2 + pitch - this.reloadTilt * 0.5, 0, 0);
-    this.weapons.rifle.rotation.x = ALONG_ARM;
-    this.leftArm.rotation.set(1.3 + pitch - this.reloadTilt * 0.3, -0.6, 0);
+    const { rifle } = this.arsenal;
+    const { strength, age } = rifle.lastShot;
+    const kick = isFullPower(strength) ? 0.5 * recoilAt(age, rifle.tuning.recoil.time) : 0;
+    this.rifleParts.update(seconds);
+    const { raised, stroke } = this.rifleParts;
+    this.rightArm.rotation.set(Math.PI / 2 + pitch + kick - raised * 0.3, raised * 0.35, 0);
+    this.weapons.rifle.rotation.set(ALONG_ARM, 0, -raised * 0.5);
+    // The left hand works the lever.
+    this.leftArm.rotation.set(1.3 + pitch + kick - raised * 0.3 - stroke * 0.45, -0.6, 0);
   }
 }

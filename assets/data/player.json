@@ -7,7 +7,7 @@
   "eyeHeight": 1.62,
 
   "walkSpeed": 10,
-  "sprintSpeed": 20,
+  "sprintSpeed": 15,
   "groundAcceleration": 120,
   "groundFriction": 100,
   "airAcceleration": 18,
@@ -15,10 +15,10 @@
   "crouchHeight": 0.9,
   "crouchEyeHeight": 0.72,
   "crouchSpeed": 2.5,
-  "slideSpeed": 25,
+  "slideSpeed": 19,
   "slideTime": 5,
-  "slideDrag": 2.5,
-  "slideSteering": 18,
+  "slideDrag": 2,
+  "slideSteering": 14,
   "slideBoostPause": 2,
 
   "enemyPushSpeed": 22,

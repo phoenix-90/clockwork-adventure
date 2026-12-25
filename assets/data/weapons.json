@@ -26,6 +26,8 @@
     "boltSpeed": 140,
     "range": 120,
 
+    "recoil": { "degrees": 8, "time": 0.55 },
+
     "scopeZoom": 4,
     "scopeTime": 0.15,
 

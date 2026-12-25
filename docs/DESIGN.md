@@ -85,15 +85,15 @@ assets/       everything meant to be edited without touching code
 - **Crouching makes you 0.9 m tall** (`src/player/Stance.ts`), so you fit through gaps of 1 m. Without
   space above you, you stay low after letting go of the key, and cannot jump. On the rope you hang upright.
 - **A slide starts when you hold the crouch key while sprinting,** also when you land from a sprinting
-  jump. It speeds you up from 20 to 25 m/s, then loses 2.5 m/s each second. It ends when you let go,
+  jump. It speeds you up from 15 to 19 m/s, then loses 2 m/s each second. It ends when you let go,
   after 5 seconds, at a wall, or with a jump, which keeps the speed. One slide each time you hold the
   key. The extra speed needs 2 seconds of rest, or tapping the key would be better than sprinting.
 - **The game plays in full screen,** because browsers close the tab on Ctrl + W and only leave such keys
   to a page in full screen (`src/core/browserKeys.ts`). Chrome and Edge can do this, Firefox and Safari
   cannot. In a window the browser asks before it closes the tab while you crouch. C crouches too.
-- **You walk at 10 m/s and sprint at 20 m/s.** Starting and stopping are quick enough to take as long as
+- **You walk at 10 m/s and sprint at 15 m/s.** Starting and stopping are quick enough to take as long as
   at lower speeds, and slides are scaled along. Steering in the air is not stronger, because that would
-  make wall jumps climb higher. A walking jump goes 7.5 m far, a sprinting jump 15 m.
+  make wall jumps climb higher. A walking jump goes 7.5 m far, a sprinting jump 11 m.
 - **Holding the right mouse button blocks with the sword** (`LaserSword.catches`). The blade whirls in
   front of you and stops all damage and pushes from the front half, also from above. Attacks from behind
   still hit: `block.arcDegrees` in `weapons.json` sets how much is covered, 360 is all around. A swing
@@ -106,7 +106,13 @@ assets/       everything meant to be edited without touching code
   or you could sprint right through. You cannot stand on enemies.
 - **The rifle holds one charge.** A quick shot uses a quarter of it. Holding the trigger
   uses more, up to everything after four seconds, and the shot leaves on release.
-- **R refills the charge** in 1.5 seconds, or less if some is left. You can stop early by
+- **A shot at full power kicks** (`recoil` in `weapons.json`): your view and aim jump up by 8 degrees and
+  come back by themselves within about half a second. Weaker shots only move the rifle. The setting for
+  flashes and shaking also turns this off.
+- **R refills the charge** in 1.5 seconds, or less if some is left. The rifle is pumped with its lever
+  (`src/combat/RifleParts.ts`). Each stroke fills one of the four lamps, which is enough for one quick
+  shot, so the lamps always show how many quick shots are left. The movement follows the charge and has
+  no clock of its own: a new `reloadTime` needs no other change. You can stop early by
   shooting. Putting the rifle away or pausing lets go of a powered-up shot without firing.
 - **Power colours** go from blue over violet and pink to gold. They show on the rifle, the
   ring around the crosshair, the charge bar and the laser itself.
@@ -234,7 +240,8 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - On enemies and weapons, everything that does not glow is shiny metal, except boxes whose
   name starts with `matte`, like wood and leather. The colour comes from the texture.
 - Weapons have their grip at the centre of the grid.
-- On `steam-rifle`, all `glow` boxes take the colour of the charge: blue, violet, pink, then gold, and
+- `steam-rifle` needs the groups `lever`, `needle` and `lamp_1` to `lamp_4` (back to front). The lever
+  opens around its pivot point. All its `glow` boxes take the colour of the charge: blue, violet, pink, then gold, and
   dark when empty. If you move the end of the barrel, change `muzzle` in `weapons.json` too.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.

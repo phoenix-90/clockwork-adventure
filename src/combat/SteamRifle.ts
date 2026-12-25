@@ -26,6 +26,8 @@ export interface RifleTuning extends WeaponTuning {
   knockback: PowerRange;
   boltSpeed: number;
   range: number;
+  /** The kick of a shot at full power: how far it throws your view up, and for how long. */
+  recoil: { degrees: number; time: number };
   scopeZoom: number;
   /** Seconds to raise the scope to the eye. */
   scopeTime: number;
@@ -42,6 +44,8 @@ export interface RifleTuning extends WeaponTuning {
 
 /** Rounding may leave a shot at full power just below 1. */
 const FULL_STRENGTH = 0.9999;
+
+export const isFullPower = (strength: number) => strength >= FULL_STRENGTH;
 
 /** Picks the value for a shot strength between 0 (quick shot) and 1 (full power). */
 export function atStrength([quick, full]: PowerRange, strength: number): number {
@@ -178,7 +182,7 @@ export class SteamRifle implements Weapon {
         color: this.colorOf(strength),
         knockback: atStrength(tuning.knockback, strength),
         shotStrength: strength,
-        piercing: strength >= FULL_STRENGTH,
+        piercing: isFullPower(strength),
       },
       hits: 'enemies',
     });

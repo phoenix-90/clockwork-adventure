@@ -1,4 +1,5 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { recoilAt } from '../combat/recoil';
 import type { SettingsData } from '../core/Settings';
 import type { AimRay } from '../physics/aim';
 import type { CharacterBody, PhysicsWorld } from '../physics/PhysicsWorld';
@@ -30,6 +31,8 @@ export class CameraRig {
   pitch = 0;
   modelVisible = false;
   private zoom = 1;
+  /** The last recoil: its size in radians, its length and its age in seconds. */
+  private recoil = { size: 0, time: 1, age: Infinity };
 
   constructor(private readonly physics: PhysicsWorld) {
     this.camera.rotation.order = 'YXZ';
@@ -48,6 +51,16 @@ export class CameraRig {
     this.pitch = 0;
   }
 
+  /** Throws the view and the aim up for a moment. They come back by themselves. */
+  kick(degrees: number, time: number): void {
+    this.recoil = { size: MathUtils.degToRad(degrees), time, age: 0 };
+  }
+
+  /** Call for every picture. */
+  settle(seconds: number): void {
+    this.recoil.age += seconds;
+  }
+
   /** Raising a scope moves the third person camera to the eyes. */
   follow(
     eyes: Vector3,
@@ -56,7 +69,7 @@ export class CameraRig {
     scope: ScopeView,
   ): void {
     this.applyZoom(settings.fieldOfView, MathUtils.lerp(1, scope.zoom, scope.raised));
-    this.camera.rotation.set(this.pitch, this.yaw, 0);
+    this.camera.rotation.set(this.viewPitch, this.yaw, 0);
     this.camera.position.copy(eyes);
     this.modelVisible = false;
 
@@ -74,7 +87,7 @@ export class CameraRig {
   /** Turns the picture a little, without changing where you aim. Call after `follow`. */
   shake(amount: number): void {
     const angle = () => (Math.random() * 2 - 1) * SHAKE_ANGLE * amount / this.zoom;
-    this.camera.rotation.set(this.pitch + angle(), this.yaw + angle(), angle() * 1.5);
+    this.camera.rotation.set(this.viewPitch + angle(), this.yaw + angle(), angle() * 1.5);
     this.camera.updateMatrixWorld();
   }
 
@@ -83,11 +96,18 @@ export class CameraRig {
     return { origin: this.camera.position.clone(), direction: this.direction() };
   }
 
+  /** Where you really look, with the recoil. */
+  private get viewPitch(): number {
+    const { size, time, age } = this.recoil;
+    return Math.min(MAX_PITCH, this.pitch + size * recoilAt(age, time));
+  }
+
   private direction(): Vector3 {
-    const flat = Math.cos(this.pitch);
+    const pitch = this.viewPitch;
+    const flat = Math.cos(pitch);
     return new Vector3(
       -Math.sin(this.yaw) * flat,
-      Math.sin(this.pitch),
+      Math.sin(pitch),
       -Math.cos(this.yaw) * flat,
     );
   }

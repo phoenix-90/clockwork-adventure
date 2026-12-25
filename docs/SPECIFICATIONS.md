@@ -200,3 +200,9 @@ Where this differs from the text above, this newer version counts.
 - The rifle looks like the reference picture: an open wooden stock with a steam bottle, a lever, a
   boiler drum with a gauge, a caged brass barrel, copper pipes, and a scope on golden scrolls.
 - The green lamps of the picture have the charge colours of the first rifle model instead.
+
+## Feedback: sprint, recoil and reloading (2026-12-24)
+
+- Sprinting is 15 m/s instead of 20 m/s.
+- The rifle has recoil when it was fully charged.
+- The reload animation is better than just tilting the rifle.

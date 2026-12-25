@@ -6,6 +6,7 @@ import { CombatView } from './combat/CombatView';
 import { FirstPersonWeapons } from './combat/FirstPersonWeapons';
 import { Health } from './combat/Health';
 import { ImpactEffects } from './combat/ImpactEffects';
+import { isFullPower } from './combat/SteamRifle';
 import { loadJson } from './core/assets';
 import { confirmLeaving, fillScreen } from './core/browserKeys';
 import { GameLoop } from './core/GameLoop';
@@ -228,6 +229,11 @@ export class Game {
 
     const { rifle } = combat.arsenal;
     const scope = { raised: rifle.scoped, zoom: rifle.tuning.scopeZoom };
+    // Unpleasant for the same people as the shaking, so the same setting turns it off.
+    const { degrees, time } = rifle.tuning.recoil;
+    const kicks = events.some((event) => event.type === 'shot' && isFullPower(event.strength));
+    if (kicks && settings.values.impactFrames) cameraRig.kick(degrees, time);
+    cameraRig.settle(seconds);
     const look = this.input.takeLook();
     cameraRig.look(look.x, look.y, settings.values);
     cameraRig.follow(player.drawEyes(blend), settings.values, player.collisionBody, scope);

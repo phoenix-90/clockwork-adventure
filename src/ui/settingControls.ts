@@ -31,7 +31,7 @@ const CONTROLS: Control[] = [
   { kind: 'toggle', key: 'shadows', label: 'Shadows' },
   { kind: 'toggle', key: 'glow', label: 'Glowing lights' },
   { kind: 'range', key: 'viewDistance', label: 'View distance', min: 40, max: 200, step: 10, unit: ' m' },
-  { kind: 'toggle', key: 'impactFrames', label: 'Impact flashes and shaking' },
+  { kind: 'toggle', key: 'impactFrames', label: 'Impact flashes, shaking and recoil' },
   { kind: 'range', key: 'volume', label: 'Sound volume', min: 0, max: 100, step: 5, unit: '%' },
 ];
 

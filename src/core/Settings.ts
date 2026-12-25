@@ -18,7 +18,7 @@ export interface SettingsData {
   /** Soft halos around everything that is made of light. */
   glow: boolean;
   viewDistance: number;
-  /** The black and white flashes and the shaking when a rifle shot hits. */
+  /** The flashes and the shaking when a rifle shot hits, and the kick of a shot at full power. */
   impactFrames: boolean;
   /** Sound volume in percent. */
   volume: number;

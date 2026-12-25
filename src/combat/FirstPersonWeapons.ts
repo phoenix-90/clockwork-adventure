@@ -13,14 +13,13 @@ import { findMetal, turnReflections } from '../render/metal';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from './Arsenal';
 import { WHIRL_SPEED, type LaserSword } from './LaserSword';
-import { RifleGlow } from './RifleGlow';
-import type { SteamRifle } from './SteamRifle';
+import { recoilAt } from './recoil';
+import { RifleParts } from './RifleParts';
+import { isFullPower, type SteamRifle } from './SteamRifle';
 
 /** Fixed, so a wide field of view does not stretch the weapon. */
 const FIELD_OF_VIEW = 60;
 const RECOIL_SECONDS = 0.22;
-/** How quickly the rifle tilts for reloading. Higher is quicker. */
-const RELOAD_TILT_SPEED = 12;
 /** Where the weapons are held, relative to the eyes. */
 const SWORD_REST = new Vector3(0.46, -0.46, -0.85);
 /** Below the crosshair, so that you can see what you are blocking. */
@@ -29,6 +28,8 @@ const RAISE_SECONDS = 0.12;
 const RIFLE_REST = new Vector3(0.34, -0.36, -0.72);
 /** Brings the scope of the rifle in front of the eye. */
 const RIFLE_SCOPED = new Vector3(0, -0.256, -0.4);
+/** Held sideways for reloading, to show the lamps and the lever. Below the crosshair. */
+const RIFLE_RELOAD = { position: new Vector3(0.24, -0.46, -1.15), pitch: 0.24, yaw: 0.8, roll: -0.3 };
 
 /**
  * The weapon in your hands in first person. It has its own scene, drawn on top of
@@ -39,8 +40,7 @@ export class FirstPersonWeapons {
   readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.05, 10);
   private readonly models: Record<WeaponId, Object3D>;
   private readonly metal: MeshStandardMaterial[];
-  private readonly glow: RifleGlow;
-  private reloadTilt = 0;
+  private readonly rifleParts: RifleParts;
 
   constructor(
     private readonly arsenal: Arsenal,
@@ -51,7 +51,7 @@ export class FirstPersonWeapons {
       rifle: library.create(arsenal.rifle.tuning.model),
     };
     this.metal = WEAPON_IDS.flatMap((id) => findMetal(this.models[id]));
-    this.glow = new RifleGlow(this.models.rifle, arsenal.rifle);
+    this.rifleParts = new RifleParts(this.models.rifle, arsenal.rifle);
     const light = new DirectionalLight('#ffdcae', 3.5);
     light.position.set(1, 3, 2);
     this.scene.add(light, new HemisphereLight('#ffeedd', '#5a4038', 3), ...WEAPON_IDS.map((id) => this.models[id]));
@@ -60,14 +60,11 @@ export class FirstPersonWeapons {
   /** `view` is where the player looks in the world. */
   update(seconds: number, view: Quaternion): void {
     const { arsenal, models } = this;
-    const reloading = Number(arsenal.rifle.reloading);
-    this.reloadTilt = MathUtils.damp(this.reloadTilt, reloading, RELOAD_TILT_SPEED, seconds);
-
+    this.rifleParts.update(seconds);
     for (const id of WEAPON_IDS) models[id].visible = id === arsenal.currentId;
     poseSword(models.sword, arsenal.sword);
-    poseRifle(models.rifle, arsenal.rifle, this.reloadTilt);
+    poseRifle(models.rifle, arsenal.rifle, this.rifleParts);
     models[arsenal.currentId].position.y -= (1 - arsenal.drawn) * 0.6;
-    this.glow.update(seconds);
     turnReflections(this.metal, view);
     this.scene.updateMatrixWorld();
   }
@@ -121,18 +118,23 @@ function poseBlock(model: Object3D, age: number): void {
   model.quaternion.slerp(whirl.multiply(upright), raised);
 }
 
-function poseRifle(model: Object3D, rifle: SteamRifle, reloadTilt: number): void {
+function poseRifle(model: Object3D, rifle: SteamRifle, parts: RifleParts): void {
   const { strength, age } = rifle.lastShot;
   const recoil = Math.max(0, 1 - age / RECOIL_SECONDS) * (0.7 + strength);
+  const kick = isFullPower(strength) ? recoilAt(age, rifle.tuning.recoil.time) : 0;
   const shiver = rifle.poweringUp ? 0.002 + 0.006 * rifle.strength : 0;
+  const { raised, stroke, snap } = parts;
+  const reload = RIFLE_RELOAD;
 
   model.position.lerpVectors(RIFLE_REST, RIFLE_SCOPED, MathUtils.smoothstep(rifle.scoped, 0, 1));
+  model.position.lerp(reload.position, raised);
   model.position.x += (Math.random() - 0.5) * shiver;
-  model.position.y += (Math.random() - 0.5) * shiver - reloadTilt * 0.1;
-  model.position.z += recoil * 0.14;
+  model.position.y += (Math.random() - 0.5) * shiver - stroke * 0.035 + snap * 0.03 - kick * 0.03;
+  model.position.z += recoil * 0.14 + kick * 0.04;
+  // Every stroke of the lever rocks the rifle.
   model.rotation.set(
-    recoil * 0.16 - reloadTilt * 0.35,
-    0.04 * (1 - rifle.scoped) + reloadTilt * 0.25,
-    reloadTilt * 0.35,
+    MathUtils.lerp(0, reload.pitch, raised) - stroke * 0.1 + snap * 0.14 + recoil * 0.16 + kick * 0.2,
+    MathUtils.lerp(0.04 * (1 - rifle.scoped), reload.yaw, raised),
+    MathUtils.lerp(0, reload.roll, raised) - stroke * 0.12 + kick * 0.06,
   );
 }
