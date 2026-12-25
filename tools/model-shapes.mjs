@@ -35,6 +35,12 @@ const colors = {
   swordLaser: [70, 215, 235],
   rifleLaser: [120, 200, 255],
   enemyLaser: [255, 60, 44],
+  furnace: [255, 74, 30],
+  fireInner: [255, 196, 96],
+  fireMiddle: [255, 128, 40],
+  fireOuter: [255, 70, 34],
+  droneBrass: [112, 86, 28],
+  dronePipe: [104, 46, 38],
   tankGreen: [96, 255, 88],
   /** The game gives these parts their real colour. */
   plain: [255, 255, 255],
@@ -155,6 +161,108 @@ function scroll(name, color, [x, y, z], radius, startDegrees, direction) {
     return [x, y + Math.sin(angle) * reach, z + Math.cos(angle) * reach];
   });
   return pipe(name, color, points, 0.24);
+}
+
+/** The head of a bolt on the side of the drone. */
+const rivet = (x, y, z) => box('rivet', 'copper', [x - 0.15, y - 0.25, z - 0.25], [x + 0.15, y + 0.25, z + 0.25]);
+
+/** One tongue of the drone's fire: gets thinner and redder, and bends up towards its tip. */
+function flameTongue(x, y, length, width) {
+  const colors = ['fireInner', 'fireInner', 'fireMiddle', 'fireMiddle', 'fireOuter', 'fireOuter'];
+  return colors.flatMap((color, i) => {
+    const share = i / colors.length;
+    const step = length / colors.length;
+    const half = (width / 2) * (1 - share ** 1.5 * 0.9);
+    const z = 5.9 + i * step;
+    const middle = [x * (1 - share), y + share ** 2 * length * 0.25, z + step / 2];
+    // Turned onto its edge, so that it is not just a stack of bricks.
+    return [0, 45].map((turn) =>
+      box('glow_fire', color, [middle[0] - half, middle[1] - half, z - 0.1], [middle[0] + half, middle[1] + half, z + step], {
+        origin: middle,
+        rotation: [0, 0, turn + 20],
+      }),
+    );
+  });
+}
+
+/** What the drone has on both sides: a fan, a gun, a tank and hoses. `side` is 1 for right. */
+function droneSide(side) {
+  const name = side === 1 ? 'right' : 'left';
+  const x = (value) => side * value;
+  return [
+    ...droneFan(name, [x(9.6), 3.4, 0.4]),
+    ...wheel('fan_mount', 'darkIron', 'x', [x(4), 1.6, 0.4], 2.2, 1.2),
+    ...wheel('fan_mount', 'iron', 'x', [x(4.8), 1.6, 0.4], 1.4, 0.8),
+    rod('fan_arm', 'dronePipe', [x(5), 1.6, 0.4], [x(9.2), 0, 0.4], 1.5),
+    droneGun(name, side),
+    ...wheel('gun_mount', 'droneBrass', 'x', [x(4.2), -2.6, 0.2], 1.2, 2),
+    ...tube('tank', 'gunmetal', [x(2.7), 5.6, -0.2], 1.1, 4.2),
+    ...tube('tank_ring', 'iron', [x(2.7), 5.6, 0.9], 1.25, 0.5),
+    ...tube('tank_ring', 'iron', [x(2.7), 5.6, -1.1], 1.25, 0.5),
+    ...tube('tank_end', 'copper', [x(2.7), 5.6, -2.7], 0.5, 1),
+    ...pipe('hose', 'dronePipe', [[x(2.7), 5.4, -3], [x(3.6), 3.6, -4], [x(3.7), 0.4, -4], [x(2.5), -0.6, -4.5]], 0.7),
+    ...[-2.2, -3.6, -5].flatMap((y) =>
+      pipe('hose', 'dronePipe', [[x(3.4), y + 0.5, -2], [x(3.7), y, -3.8], [x(2.3), y - 0.2, -4.3]], 0.65),
+    ),
+  ];
+}
+
+/** A ring with a propeller in it, held by pipes that meet below it. */
+function droneFan(side, [x, y, z]) {
+  const radius = 4.7;
+  const at = (reach, height, turn) => [x + Math.cos(turn) * reach, y + height, z + Math.sin(turn) * reach];
+  const turns = (count, start = 0) => Array.from({ length: count }, (_, i) => start + (i / count) * Math.PI * 2);
+  const ring = (reach, height, thickness, tall, color) =>
+    turns(12).map((turn) =>
+      rod('fan_ring', color, at(reach, height, turn - 0.02), at(reach, height, turn + Math.PI / 6 + 0.02), thickness, tall),
+    );
+  return [
+    ...ring(radius, 0, 0.5, 2, 'droneBrass'),
+    ...ring(radius + 0.15, 1, 0.9, 0.35, 'droneBrass'),
+    ...ring(radius + 0.15, -1, 0.9, 0.35, 'droneBrass'),
+    ...turns(6, 0.3).flatMap((turn) =>
+      pipe(
+        'fan_pipe',
+        'dronePipe',
+        [at(radius, -0.1, turn), at(radius + 1.1, -0.3, turn), at(radius + 0.9, -1.8, turn), at(1, -3.6, turn)],
+        0.8,
+      ),
+    ),
+    ...wheel('fan_base', 'droneBrass', 'y', [x, y - 2.4, z], 1.7, 1.8),
+    ...wheel('fan_base', 'iron', 'y', [x, y - 3.7, z], 1.4, 0.9),
+    ...wheel('fan_base', 'dronePipe', 'y', [x, y - 4.5, z], 0.8, 0.8),
+    group(`rotor_${side}`, [x, y, z], [
+      ...turns(5).map((turn) =>
+        box('blade', 'agedBrass', [x + 1, y - 0.12, z - 0.9], [x + radius - 0.4, y + 0.12, z + 0.9], {
+          origin: [x, y, z],
+          rotation: [28, degrees(turn), 0],
+        }),
+      ),
+      ...[[1.8, -0.5], [1.7, 0.2], [1.55, 0.9], [1.35, 1.6], [1.1, 2.25], [0.75, 2.8], [0.4, 3.2]].flatMap(([reach, height], i) =>
+        wheel('hub', i % 2 ? 'gunmetal' : 'darkIron', 'y', [x, y + height, z], reach, 0.75),
+      ),
+    ]),
+  ];
+}
+
+/** Two barrels above each other. The game points the gun at you, and lights up its muzzles. */
+function droneGun(side, direction) {
+  const x = direction * 6.2;
+  const y = -2.6;
+  const barrels = [y + 0.85, y - 0.85];
+  return group(`gun_${side}`, [x, y, 0.2], [
+    ...wheel('gun_case', 'droneBrass', 'x', [x, y, 0.2], 1.8, 2),
+    ...wheel('gun_cap', 'copper', 'x', [x + direction, y, 0.2], 0.9, 0.5),
+    ...tube('gun_back', 'dronePipe', [x, y + 0.5, 2.6], 0.7, 2.4),
+    ...tube('gun_back', 'gunmetal', [x, y + 0.5, 3.7], 0.9, 0.7),
+    ...barrels.flatMap((height) => [
+      ...tube('barrel', 'gunmetal', [x, height, -3.4], 0.5, 5),
+      ...[-2.2, -3.1, -4, -4.9].flatMap((z) => tube('barrel_ring', 'dronePipe', [x, height, z], 0.75, 0.55)),
+      ...tube('barrel_end', 'dronePipe', [x, height, -6.6], 0.8, 2.6),
+      ...tube('barrel_ring', 'copper', [x, height, -5.6], 0.9, 0.4),
+    ]),
+    group(`muzzle_${side}`, [x, y, -7.9], barrels.flatMap((height) => tube('glow_muzzle', 'enemyLaser', [x, height, -7.9], 0.45, 0.2))),
+  ]);
 }
 
 const TEETH = { bars: 7, barWidth: 0.11 };
@@ -557,24 +665,48 @@ export const models = {
 
   // Its centre is the middle of the body, because it flies.
   'laser-drone': [
-    box('body', 'brass', [-4, -3.4, -4], [4, 3.4, 4]),
-    box('body_side', 'copper', [-5, -2.2, -2.4], [5, 2.2, 2.4]),
-    box('cap', 'copper', [-2.8, 3.4, -2.8], [2.8, 4.6, 2.8]),
-    box('tank', 'iron', [-2, -2, 4], [2, 2, 7]),
-    box('mast', 'darkIron', [-0.6, 4.6, -0.6], [0.6, 7.6, 0.6]),
-    box('gun', 'darkIron', [-0.9, -5.2, -6.4], [0.9, -3.4, 1]),
-    box('gun_ring', 'brass', [-1.3, -5.6, -7], [1.3, -3, -6]),
-    box('glow_muzzle', 'enemyLaser', [-0.6, -4.9, -7.2], [0.6, -3.7, -7]),
-    box('fin_left', 'copper', [-8, -0.4, 1], [-5, 0.4, 5]),
-    box('fin_right', 'copper', [5, -0.4, 1], [8, 0.4, 5]),
-    group('eye', [0, 0.4, -4], [
-      box('eye_ring', 'darkIron', [-2.4, -2, -4.8], [2.4, 2.8, -4]),
-      box('glow_eye', 'enemyLaser', [-1.5, -1.1, -5.2], [1.5, 1.9, -4.8]),
+    // The body: a tall furnace with rounded edges, narrower at the bottom.
+    box('body', 'droneBrass', [-2.9, -5.4, -3.3], [2.9, 5.2, 5]),
+    ...[-1, 1].flatMap((side) => [
+      ...tube('body_edge', 'droneBrass', [side * 2.45, 4.2, 0.9], 1.3, 8),
+      ...tube('body_edge', 'droneBrass', [side * 2.6, -4.5, 1.2], 1, 7.4),
     ]),
-    group('rotor', [0, 7.6, 0], [
-      box('rotor_blade', 'iron', [-10, 7.4, -0.9], [10, 7.9, 0.9]),
-      box('rotor_blade', 'iron', [-0.9, 7.4, -10], [0.9, 7.9, 10]),
-      box('rotor_hub', 'brass', [-1.2, 7, -1.2], [1.2, 8.6, 1.2]),
+    box('body_side', 'droneBrass', [-3.6, -3.6, -2.8], [3.6, 4.2, 4.6]),
+    box('body_top', 'droneBrass', [-2.2, 5, -2.6], [2.2, 5.9, 4.6]),
+    box('body_front', 'droneBrass', [-2.7, 2.6, -4.6], [2.7, 5.2, -2], { origin: [0, 4, -3], rotation: [28, 0, 0] }),
+    box('body_seam', 'dronePipe', [-3.7, -3.7, 0.6], [3.7, 4.3, 1]),
+    ...[-3.2, -1.6, 0, 1.6].flatMap((y) => [-1, 1].map((side) => rivet(side * 3.65, y, 4))),
+    // The grille, with the light of the furnace behind it.
+    box('grille_frame', 'copper', [-2.4, -6.4, -4.8], [-1.6, 2.4, -3]),
+    box('grille_frame', 'copper', [1.6, -6.4, -4.8], [2.4, 2.4, -3]),
+    box('grille_foot', 'copper', [-2.1, -6.9, -4.8], [2.1, -6, -3]),
+    box('grille_hood', 'copper', [-2.4, 1.6, -5], [2.4, 4.4, -3.4], { origin: [0, 2, -4], rotation: [24, 0, 0] }),
+    ...Array.from({ length: 7 }, (_, i) =>
+      box('grille_bar', 'copper', [-1.7, -5.2 + i * 1.1, -4.8], [1.7, -4.9 + i * 1.1, -4.1], {
+        origin: [0, -5.05 + i * 1.1, -4.45],
+        rotation: [-35, 0, 0],
+      }),
+    ),
+    group('furnace', [0, -2, -3.6], [box('glow_furnace', 'furnace', [-1.6, -6, -3.8], [1.6, 2, -3.5])]),
+    ...[-1, 1].flatMap(droneSide),
+    ...pipe('top_pipe', 'dronePipe', [[0, 5.6, 3.4], [0, 7.2, 2.6], [0, 7.2, 0.6], [0, 6, -1.4], [0, 5, -3.4]], 0.9),
+    ...tube('top_pipe_ring', 'copper', [0, 7.2, 1.6], 0.75, 0.6),
+    // The back is open, and fire comes out.
+    box('back_frame', 'droneBrass', [-3.3, 3.4, 4.6], [3.3, 5.3, 6]),
+    box('back_frame', 'droneBrass', [-3, -5.7, 4.6], [3, -4.4, 6]),
+    box('back_frame', 'droneBrass', [-3.7, -5, 4.6], [-2.5, 4.6, 6]),
+    box('back_frame', 'droneBrass', [2.5, -5, 4.6], [3.7, 4.6, 6]),
+    box('back_lining', 'darkIron', [-2.6, -4.5, 5], [-1.9, 3.5, 6.5]),
+    box('back_lining', 'darkIron', [1.9, -4.5, 5], [2.6, 3.5, 6.5]),
+    box('back_lining', 'darkIron', [-2.6, 2.8, 5], [2.6, 3.5, 6.5]),
+    box('back_lining', 'darkIron', [-2.6, -4.5, 5], [2.6, -3.9, 6.5]),
+    group('flame', [0, -0.5, 5], [
+      box('glow_fire', 'fireInner', [-1.9, -3.9, 5], [1.9, 2.8, 6]),
+      ...flameTongue(0.5, -3, 3.2, 1.2),
+      ...flameTongue(-0.5, -1.7, 4.8, 1.5),
+      ...flameTongue(0.3, -0.2, 6.2, 1.7),
+      ...flameTongue(-0.6, 1.2, 4.6, 1.5),
+      ...flameTongue(0.6, 2, 3, 1.1),
     ]),
   ],
 

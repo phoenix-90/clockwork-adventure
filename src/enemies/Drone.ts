@@ -16,7 +16,7 @@ export interface DroneTuning extends EnemyTuning {
   shotRange: number;
   /** Seconds between shots, without the time to aim. */
   shotInterval: number;
-  /** Its eye lights up for this long before it shoots. */
+  /** Its furnace and guns light up for this long before it shoots. */
   aimTime: number;
   boltSpeed: number;
   boltColor: string;
@@ -24,12 +24,15 @@ export interface DroneTuning extends EnemyTuning {
   lead: number;
 }
 
-/** The gun, relative to the middle of the drone. */
-const MUZZLE = new Vector3(0, -0.27, -0.46);
+/** Where the right gun turns, relative to the middle of the drone, and how far ahead its muzzle is. */
+const GUN = new Vector3(0.39, -0.16, 0.01);
+const GUN_LENGTH = 0.52;
+/** How far the guns can turn down and up, in radians. */
+const GUN_PITCH = [-1.1, 0.6] as const;
 const WALL_CLEARANCE = 1.6;
 /** Stays this far below ceilings, or their beams would hide you from it. */
 const HEADROOM = 1.8;
-const BODY_RADIUS = 0.5;
+const BODY_RADIUS = 0.8;
 const STRAFE_TURN_SECONDS = 3.5;
 const TURN_SPEED = 7;
 /** How far it leans into its movement, in radians per m/s. */
@@ -48,6 +51,10 @@ const FEELERS = [
 export class Drone extends Enemy {
   /** Seconds it has been aiming, or null if it is not. */
   aimingFor: number | null = null;
+  /** How far the guns point up, in radians. */
+  gunPitch = 0;
+  /** The gun that shot last: 1 is the right one, -1 the left one. */
+  lastShot = { side: 1, age: Infinity };
 
   private readonly velocity = new Vector3();
   private yaw = 0;
@@ -74,12 +81,18 @@ export class Drone extends Enemy {
     return this.aimingFor === null ? 0 : Math.min(1, this.aimingFor / this.tuning.aimTime);
   }
 
+  get speed(): number {
+    return this.velocity.length();
+  }
+
   protected act(dt: number, prey: Prey): void {
+    this.lastShot.age += dt;
     const inSight = this.hunting && this.canSee(prey.chest);
     const wish = this.hunting ? this.pursue(dt, prey.chest, inSight) : this.returnHome();
     this.avoidWalls(wish);
     this.fly(dt, wish);
     this.turn(dt, this.hunting ? prey.chest : null);
+    this.turnGuns(dt, this.hunting ? prey.chest : null);
     this.shootAt(dt, prey, inSight);
   }
 
@@ -88,6 +101,8 @@ export class Drone extends Enemy {
     this.velocity.set(0, 0, 0);
     this.rotation.identity();
     this.aimingFor = null;
+    this.gunPitch = 0;
+    this.lastShot.age = Infinity;
     this.shotWait = this.tuning.shotInterval;
   }
 
@@ -167,6 +182,16 @@ export class Drone extends Enemy {
     this.rotation.slerp(new Quaternion().setFromEuler(lean), 1 - Math.exp(-TURN_SPEED * dt));
   }
 
+  private turnGuns(dt: number, target: Vector3 | null): void {
+    let wanted = 0;
+    if (target) {
+      // The guns lean along with the body.
+      const local = target.clone().sub(this.position).applyQuaternion(this.rotation.clone().invert());
+      wanted = Math.atan2(local.y - GUN.y, Math.hypot(local.x, local.z));
+    }
+    this.gunPitch = MathUtils.damp(this.gunPitch, MathUtils.clamp(wanted, ...GUN_PITCH), TURN_SPEED, dt);
+  }
+
   private shootAt(dt: number, prey: Prey, inSight: boolean): void {
     const canShoot = inSight && this.position.distanceTo(prey.chest) < this.tuning.shotRange;
     if (!canShoot) {
@@ -185,7 +210,10 @@ export class Drone extends Enemy {
 
   private shoot({ chest, velocity }: Prey): void {
     const { boltSpeed, boltColor, shotDamage, shotInterval, lead } = this.tuning;
-    const origin = MUZZLE.clone().applyQuaternion(this.rotation).add(this.position);
+    const side = -this.lastShot.side;
+    const muzzle = new Vector3(0, Math.sin(this.gunPitch), -Math.cos(this.gunPitch)).multiplyScalar(GUN_LENGTH);
+    muzzle.add(new Vector3(GUN.x * side, GUN.y, GUN.z));
+    const origin = muzzle.applyQuaternion(this.rotation).add(this.position);
     const flightTime = origin.distanceTo(chest) / boltSpeed;
     const target = chest.clone().addScaledVector(velocity, flightTime * lead);
     this.bolts.shoot({
@@ -198,6 +226,7 @@ export class Drone extends Enemy {
     });
     this.battlefield.events.emit({ type: 'droneShoots', point: origin.clone() });
     this.aimingFor = null;
+    this.lastShot = { side, age: 0 };
     this.shotWait = shotInterval * (0.8 + Math.random() * 0.4);
   }
 }

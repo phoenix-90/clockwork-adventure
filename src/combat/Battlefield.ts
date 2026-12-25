@@ -140,7 +140,11 @@ export class Battlefield {
     for (const [hitBox, victim] of this.hittables) {
       if (!victim.alive) continue;
       const ahead = origin.clone().addScaledVector(direction, hitBox.center.distanceTo(origin));
-      const point = [hitBox.nearestPointTo(ahead), hitBox.nearestPointTo(origin)].find((spot) => {
+      const farPoint = hitBox.nearestPointTo(ahead);
+      const nearPoint = hitBox.nearestPointTo(origin);
+      // On something wide, one can be too far away and the other too far to the side.
+      const between = farPoint.clone().lerp(nearPoint, 0.5);
+      const point = [farPoint, between, nearPoint].find((spot) => {
         const toSpot = spot.clone().sub(origin);
         return toSpot.length() <= reach && toSpot.angleTo(direction) <= maxAngle;
       });

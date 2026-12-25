@@ -65,7 +65,7 @@ export class ModelLibrary {
     return copyModel(model);
   }
 
-  /** Like `create`, but only its rotor can move. Everything else is joined, to draw it faster. */
+  /** Like `create`, but only its rotors can move. Everything else is joined, to draw it faster. */
   createStill(name: string): Object3D {
     const still = this.stillModels.get(name) ?? joinGroups(this.create(name));
     this.stillModels.set(name, still);
@@ -105,10 +105,19 @@ function copyModel(model: Object3D): Object3D {
   return copy;
 }
 
-/** Takes all boxes out of their groups and joins them. The rotor stays apart, so it can spin. */
+/** All groups whose name starts with "rotor". */
+export function findRotors(model: Object3D): Object3D[] {
+  const rotors: Object3D[] = [];
+  model.traverse((part) => {
+    if (part.name.startsWith('rotor') && !(part instanceof Mesh)) rotors.push(part);
+  });
+  return rotors;
+}
+
+/** Takes all boxes out of their groups and joins them. Rotors stay apart, so they can spin. */
 function joinGroups(model: Object3D): Object3D {
-  const rotor = model.getObjectByName('rotor');
-  if (rotor) model.attach(rotor).remove(rotor);
+  const rotors = findRotors(model);
+  for (const rotor of rotors) model.attach(rotor).remove(rotor);
   const boxes: Mesh[] = [];
   model.traverse((part) => {
     if (part instanceof Mesh) boxes.push(part);
@@ -116,7 +125,7 @@ function joinGroups(model: Object3D): Object3D {
   for (const box of boxes) model.attach(box);
   model.clear().add(...boxes);
   joinBoxes(model);
-  if (rotor) model.add(rotor);
+  if (rotors.length > 0) model.add(...rotors);
   return model;
 }
 

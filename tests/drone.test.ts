@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NO_BUTTONS } from '../src/combat/Weapon';
 import { Arena, arsenal, enemiesTuning } from './Arena';
 
@@ -58,6 +59,24 @@ describe('laser drone', () => {
     arena.wait(0.5);
     expect(arena.enemies.drones[0].position.y).toBeCloseTo(3.5);
     expect(distance() - 1.5).toBeGreaterThan(0.2);
+  });
+
+  it('shoots with its two guns in turns, from the muzzles', () => {
+    arena.setUp([{ kind: 'drone', at: [0, 3, -10] }], { drone: { ...drone, speed: 0, strafeSpeed: 0 } });
+    const shots = vi.spyOn(arena.combat.bolts, 'shoot');
+    arena.wait(8);
+    const sides = shots.mock.calls.map(([{ origin }]) => Math.sign(origin.x));
+    expect(sides.length).toBeGreaterThan(2);
+    sides.slice(1).forEach((side, i) => expect(side).toBe(-sides[i]));
+    // They point down at the player.
+    expect(arena.enemies.drones[0].gunPitch).toBeLessThan(-0.1);
+  });
+
+  it('has a model with every part that the game moves', () => {
+    const model = readFileSync(`assets/models/${drone.model}.glb`, 'latin1');
+    for (const part of ['rotor_left', 'rotor_right', 'gun_left', 'gun_right', 'muzzle_left', 'muzzle_right', 'furnace', 'flame']) {
+      expect(model).toContain(`"name":"${part}"`);
+    }
   });
 
   it('can hardly hurt a player who blocks and faces it', () => {

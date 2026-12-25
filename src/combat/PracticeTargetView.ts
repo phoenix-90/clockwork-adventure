@@ -1,5 +1,5 @@
 import { Box3, Group, MathUtils, type Object3D, type Quaternion } from 'three';
-import { flashAfterHit } from '../render/ModelLibrary';
+import { findRotors, flashAfterHit } from '../render/ModelLibrary';
 import { scatterPieces, type Sparks } from '../render/Sparks';
 import { HealthBar } from './HealthBar';
 import type { PracticeTarget } from './PracticeTarget';
@@ -24,7 +24,7 @@ export interface TargetPicture {
 /** Draws a practice target: model, reaction to hits, and a health bar once damaged. */
 export class PracticeTargetView {
   readonly group = new Group();
-  private readonly rotor: Object3D | undefined;
+  private readonly rotors: Object3D[];
   private readonly bar: HealthBar;
   private readonly wobble: number;
   private wasAlive = true;
@@ -41,7 +41,7 @@ export class PracticeTargetView {
     // Models look towards -Z, which is away from the start.
     model.rotation.y = Math.PI + MathUtils.degToRad(placement.turn ?? 0);
     if (tuning.model && tuning.centered) model.position.y = height / 2;
-    this.rotor = model.getObjectByName('rotor');
+    this.rotors = findRotors(model);
     this.bar = new HealthBar(health, '#7fe0ff');
     this.bar.group.position.y = height + 0.4;
     this.group.add(model, this.bar.group);
@@ -56,7 +56,7 @@ export class PracticeTargetView {
 
     group.position.copy(target.position);
     this.reactToHit();
-    this.rotor?.rotateY(ROTOR_SPEED * seconds);
+    for (const rotor of this.rotors) rotor.rotateY(ROTOR_SPEED * seconds);
     this.bar.update(cameraRotation);
   }
 

@@ -184,9 +184,12 @@ assets/       everything meant to be edited without touching code
 - **Spiders wait in ambush** on the surface closest to their place in the room file, so put
   that place next to a wall or ceiling. They go back there when you get away.
 - **Both enemies warn you.** The spider rears up, ducks or shakes before it attacks, and
-  the drone's eye grows and whines before it shoots. Moving away in time avoids both.
+  the drone's furnace and the gun it will use light up, and it whines before it shoots. Moving away in time avoids both.
 - **Enemies have a home.** They notice you when they see you and give up when you are far
   from it, which keeps the start of the room quiet. Shooting one makes it angry anyway.
+- **The drone's two guns point at you and shoot in turns.** Its fire gets longer the faster it flies. All
+  of that is only for show, except that bolts really leave from the muzzle.
+- **You can hit the drone's fans too,** so its hit box is as wide as they are. It does not turn along.
 - **The drone survives any single quick hit,** but a rifle shot that was powered up for
   about 0.8 seconds or longer destroys it at once.
 - **Fire blobs live in the lava areas of a room file** (`lava`), each with a number of blobs.
@@ -285,10 +288,12 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
   game turns them around their pivot point.
 - Use as many boxes as you like. The game joins the boxes of each group when it loads a
   model, so only the number of groups matters for speed.
-- A group called `rotor` in a target spins.
+- Groups whose name starts with `rotor` spin, in targets and drones.
 - `steam-spider` needs `leg_1` to `leg_8` (odd is right, even is left, front to back),
   `left_jaw`, `right_jaw` and `nose_cog`. Each leg contains a group `shin_1` to `shin_8`
   with everything below the knee, and its pivot point is that knee.
 - `floor-plate` needs `top` and `lamp`, `wall-button` needs `knob` and `lamp`, and `door-key` needs
   `colored`, which takes the colour from the room file.
-- `laser-drone` needs `rotor` and `eye`. Its centre is the middle of its body.
+- `laser-drone` needs `gun_left` with `muzzle_left` in it, the same for `right`, `furnace` (the light behind
+  the grille) and `flame`. Its centre is the middle of its body. If you move the guns, change `GUN` and
+  `GUN_LENGTH` in `src/enemies/Drone.ts` too.

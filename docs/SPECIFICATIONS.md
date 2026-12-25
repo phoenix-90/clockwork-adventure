@@ -236,3 +236,8 @@ Where this differs from the text above, this newer version counts.
 - While blocking you still take 2 damage from enemies.
 - Between blocks there is a cooldown of 10 seconds, which the screen shows.
 - The crosshair is configurable in the settings.
+
+## Feedback: drones (2026-12-24)
+
+- The drones look more like the picture of a steampunk battle drone: two fans in brass rings held by
+  pipes, a tall brass body with a copper grille, a double-barrelled gun on each side, and fire at the back.

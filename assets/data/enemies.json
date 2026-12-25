@@ -25,7 +25,7 @@
   "drone": {
     "model": "laser-drone",
     "health": 80,
-    "hitBox": [0.9, 0.9, 0.9],
+    "hitBox": [1.5, 0.95, 1.5],
     "noticeRange": 22,
     "leash": 36,
     "respawnTime": 12,
