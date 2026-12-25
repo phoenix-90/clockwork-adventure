@@ -153,7 +153,7 @@ export class PhysicsWorld {
     mover.enableAutostep(shape.stepHeight, shape.radius / 2, false);
     mover.setMaxSlopeClimbAngle((shape.maxSlopeDegrees * Math.PI) / 180);
     mover.setMinSlopeSlideAngle((shape.maxSlopeDegrees * Math.PI) / 180);
-    return new CharacterBody(this.world, body, collider, mover, shape.height);
+    return new CharacterBody(this.world, body, collider, mover, shape);
   }
 
   /**
@@ -286,14 +286,47 @@ export class HitBox implements HitShape {
 export class CharacterBody {
   /** Position of the feet. */
   readonly position = new Vector3();
+  private currentHeight: number;
+  private readonly radius: number;
 
   constructor(
     private readonly world: RAPIER.World,
     private readonly body: RAPIER.RigidBody,
     readonly collider: RAPIER.Collider,
     private readonly mover: RAPIER.KinematicCharacterController,
-    private readonly height: number,
-  ) {}
+    { height, radius }: CharacterShape,
+  ) {
+    this.currentHeight = height;
+    this.radius = radius;
+  }
+
+  get height(): number {
+    return this.currentHeight;
+  }
+
+  /** Grows or shrinks at the head. The feet stay where they are. */
+  setHeight(height: number): void {
+    this.currentHeight = height;
+    this.collider.setHalfHeight(height / 2 - this.radius);
+    this.syncBody();
+  }
+
+  /** True if there is space for this height at its place. */
+  fits(height: number): boolean {
+    const { x, y, z } = this.position;
+    // A little thinner, so that touching the floor or a wall does not count.
+    const shape = new RAPIER.Capsule(height / 2 - this.radius, this.radius - SKIN / 2);
+    const center = { x, y: y + height / 2, z };
+    const inTheWay = this.world.intersectionWithShape(
+      center,
+      UPRIGHT,
+      shape,
+      undefined,
+      MOVE_GROUPS,
+      this.collider,
+    );
+    return inTheWay === null;
+  }
 
   teleport(feet: Vector3): void {
     this.position.copy(feet);
@@ -315,7 +348,7 @@ export class CharacterBody {
 
   private syncBody(): void {
     const { x, y, z } = this.position;
-    this.body.setTranslation({ x, y: y + this.height / 2, z }, true);
+    this.body.setTranslation({ x, y: y + this.currentHeight / 2, z }, true);
     this.world.propagateModifiedBodyPositionsToColliders();
   }
 }

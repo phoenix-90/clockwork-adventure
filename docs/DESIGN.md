@@ -82,6 +82,15 @@ assets/       everything meant to be edited without touching code
   health you start again with full health.
 - **The sword hits everything in front of you** with each swing, but not through walls.
   Holding the button keeps swinging.
+- **Crouching makes you 0.9 m tall** (`src/player/Stance.ts`), so you fit through gaps of 1 m. Without
+  space above you, you stay low after letting go of the key, and cannot jump. On the rope you hang upright.
+- **A slide starts when you hold the crouch key while sprinting,** also when you land from a sprinting
+  jump. It speeds you up from 8.5 to 11 m/s, then loses 1 m/s each second. It ends when you let go,
+  after 5 seconds, at a wall, or with a jump, which keeps the speed. One slide each time you hold the
+  key. The extra speed needs 2 seconds of rest, or tapping the key would be better than sprinting.
+- **The game plays in full screen,** because browsers close the tab on Ctrl + W and only leave such keys
+  to a page in full screen (`src/core/browserKeys.ts`). Chrome and Edge can do this, Firefox and Safari
+  cannot. In a window the browser asks before it closes the tab while you crouch. C crouches too.
 - **The sword's second attack is a spin** that hits everything around you. It is slower
   and stronger than a swing.
 - **The rifle holds one charge.** A quick shot uses a quarter of it. Holding the trigger
@@ -153,7 +162,8 @@ assets/       everything meant to be edited without touching code
   A closing door goes back up when somebody is under it. Being defeated resets all puzzles.
 - **The hook lets go of a door** as soon as the door moves.
 - **The training yard and the puzzle rooms** are on the other side of the safe room. Each puzzle
-  teaches one thing: hit a button, find a key, use two switches at once, and be quick. The last
+  teaches one thing: hit a button, find a key, use two switches at once, be quick, crawl, and slide.
+  The slide has to reach a door within 4 seconds: sliding takes 2.3, crawling more than 6. The last
   door leads back to the yard. Nothing is won there yet.
 - **The test level has two halls** behind the safe room. The second one can be crossed on pillars,
   on a narrow beam, by swinging, or on a high road from the balcony of the first hall.
@@ -193,8 +203,9 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
   `tools/make-textures.mjs` and `tools/make-sounds.mjs`. They are ordinary files and can be changed or replaced.
 - There is no music, and walking, jumping and the hook make no sound yet.
 
-## Rules for doors in room files
+## Rules for doors and gaps in room files
 
+- Gaps to crawl through are 1 m high. The way to the next place where you can stand should be short.
 - A door slides up by its own height, so put wall above it that is at least 0.25 m thicker.
 - Plates and keys must be reachable, and keys work through walls: keep them more than 1.2 m away
   from places where they should be out of reach.

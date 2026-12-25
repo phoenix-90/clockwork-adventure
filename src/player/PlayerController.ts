@@ -1,17 +1,16 @@
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { AimRay } from '../physics/aim';
 import type { CharacterBody, CharacterShape, PhysicsWorld } from '../physics/PhysicsWorld';
 import { GrapplingHook, type GrappleTuning, type HookOwner } from './GrapplingHook';
-import { loseBlockedVelocity, moveInAir, moveOnGround } from './movement';
+import { loseBlockedVelocity, moveInAir, moveInSlide, moveOnGround } from './movement';
+import { Stance, type StanceTuning } from './Stance';
 import { findWall, kickOffWall, WallImpact, type WallJumpTuning } from './wallJump';
 
-export interface PlayerTuning extends CharacterShape, WallJumpTuning {
+export interface PlayerTuning extends CharacterShape, StanceTuning, WallJumpTuning {
   /** Health at the start of a round. */
   maxHealth: number;
   /** Damage for falling into a pit. */
   pitDamage: number;
-  eyeHeight: number;
-  walkSpeed: number;
   sprintSpeed: number;
   groundAcceleration: number;
   groundFriction: number;
@@ -33,6 +32,8 @@ export interface PlayerIntent {
   /** Direction the player looks in, in radians. 0 looks along -Z. */
   yaw: number;
   sprint: boolean;
+  /** Held to crouch, or to slide while sprinting. */
+  crouch: boolean;
   /** True only in the step the jump key went down. */
   jump: boolean;
   /** Held to fire the hook and stay attached. */
@@ -53,6 +54,7 @@ export class PlayerController {
   speed = 0;
 
   private readonly body: CharacterBody;
+  private readonly stance: Stance;
   private readonly previousPosition = new Vector3();
   private timeSinceGround = Infinity;
   private jumpBuffer = 0;
@@ -64,6 +66,7 @@ export class PlayerController {
     private readonly physics: PhysicsWorld,
   ) {
     this.body = physics.addCharacter(tuning);
+    this.stance = new Stance(tuning, this.body, physics);
     this.wallImpact = new WallImpact(tuning);
     this.hook = new GrapplingHook(grappleTuning, physics);
   }
@@ -78,11 +81,19 @@ export class PlayerController {
   }
 
   get chest(): Vector3 {
-    return this.raised(this.position, this.tuning.height * CHEST_HEIGHT_SHARE);
+    return this.raised(this.position, this.body.height * CHEST_HEIGHT_SHARE);
   }
 
   get eyes(): Vector3 {
-    return this.raised(this.position, this.tuning.eyeHeight);
+    return this.raised(this.position, this.stance.eyeHeight);
+  }
+
+  get crouched(): boolean {
+    return this.stance.crouched;
+  }
+
+  get sliding(): boolean {
+    return this.stance.sliding;
   }
 
   /** Smoothed position for drawing, between the last two steps. */
@@ -91,7 +102,13 @@ export class PlayerController {
   }
 
   drawEyes(blend: number): Vector3 {
-    return this.raised(this.drawPosition(blend), this.tuning.eyeHeight);
+    return this.raised(this.drawPosition(blend), this.stance.drawEyeHeight(blend));
+  }
+
+  /** From 0 (upright) to 1 (as low as possible), smoothed for drawing. */
+  drawCrouch(blend: number): number {
+    const { eyeHeight, crouchEyeHeight } = this.tuning;
+    return MathUtils.inverseLerp(eyeHeight, crouchEyeHeight, this.stance.drawEyeHeight(blend));
   }
 
   /** True if the hook would reach what the crosshair is on. */
@@ -107,6 +124,7 @@ export class PlayerController {
 
   teleport(feet: Vector3): void {
     this.body.teleport(feet);
+    this.stance.reset();
     this.previousPosition.copy(feet);
     this.velocity.set(0, 0, 0);
     this.speed = 0;
@@ -122,6 +140,14 @@ export class PlayerController {
     const buttons = { fire: intent.hookFire, reel: intent.hookReel };
     this.hook.update(dt, buttons, intent.aim, this.hookOwner());
 
+    this.stance.update(dt, {
+      // On the rope you hang upright.
+      crouch: intent.crouch && !this.hook.attached,
+      sprint: intent.sprint,
+      grounded: this.grounded,
+      speed: this.speed,
+      velocity: this.velocity,
+    });
     this.applyWalking(dt, intent);
     this.applyGravity(dt);
     this.applyJump(dt, intent.jump);
@@ -131,6 +157,7 @@ export class PlayerController {
     if (this.hook.attached) displacement.copy(this.hook.constrain(this.velocity, this.chest, dt));
     displacement.addScaledVector(this.velocity, dt);
     this.move(displacement, dt);
+    this.stance.moveEyes(dt);
   }
 
   private applyWalking(dt: number, intent: PlayerIntent): void {
@@ -138,9 +165,12 @@ export class PlayerController {
     const direction = new Vector3(intent.right, 0, -intent.forward);
     if (direction.length() > 1) direction.normalize();
     direction.applyAxisAngle(new Vector3(0, 1, 0), intent.yaw);
-    const speed = intent.sprint ? tuning.sprintSpeed : tuning.walkSpeed;
+    const upright = intent.sprint ? tuning.sprintSpeed : tuning.walkSpeed;
+    const speed = this.crouched ? tuning.crouchSpeed : upright;
 
-    if (this.grounded && !this.hook.reeling) {
+    if (this.grounded && this.sliding) {
+      moveInSlide(this.velocity, direction, tuning.slideSteering, tuning.slideDrag, dt);
+    } else if (this.grounded && !this.hook.reeling) {
       const wish = direction.multiplyScalar(speed);
       moveOnGround(this.velocity, wish, tuning.groundAcceleration, tuning.groundFriction, dt);
     } else if (this.hook.attached) {
@@ -165,7 +195,7 @@ export class PlayerController {
     this.timeSinceGround = this.grounded ? 0 : this.timeSinceGround + dt;
     this.wallImpact.update(dt);
     this.jumpBuffer = pressed ? this.tuning.jumpBufferTime : this.jumpBuffer - dt;
-    if (this.jumpBuffer <= 0 || this.hook.attached) return;
+    if (this.jumpBuffer <= 0 || this.hook.attached || !this.stance.canStand) return;
 
     if (this.timeSinceGround <= this.tuning.coyoteTime) {
       this.velocity.y = this.tuning.jumpSpeed;
@@ -175,6 +205,7 @@ export class PlayerController {
     this.jumpBuffer = 0;
     this.timeSinceGround = Infinity;
     this.grounded = false;
+    this.stance.stopSliding();
   }
 
   private tryWallJump(): boolean {

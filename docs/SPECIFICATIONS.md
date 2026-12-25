@@ -179,3 +179,10 @@ Where this differs from the text above, this newer version counts.
 - The rooms have a ceiling.
 - A shot of the fully charged gun pierces enemies: it goes through them and keeps its power until it
   hits a wall.
+
+## Feedback: crouching and sliding (2026-12-24)
+
+- Hold Ctrl to crouch and go through tight areas.
+- Crouching while sprinting is a slide instead, with a small speed boost.
+- The slide ends when you let go of Ctrl, or after 5 seconds.
+- The puzzle rooms have an area where you use the crouch and the slide.

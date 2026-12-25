@@ -7,6 +7,7 @@ import { FirstPersonWeapons } from './combat/FirstPersonWeapons';
 import { Health } from './combat/Health';
 import { ImpactEffects } from './combat/ImpactEffects';
 import { loadJson } from './core/assets';
+import { confirmLeaving, fillScreen } from './core/browserKeys';
 import { GameLoop } from './core/GameLoop';
 import { Input, type Bindings } from './core/Input';
 import { Settings } from './core/Settings';
@@ -113,6 +114,7 @@ export class Game {
     this.scene.add(this.playerModel.group, this.rope.group);
 
     this.input = new Input(canvas, files.bindings, (captured) => this.setPaused(!captured));
+    confirmLeaving(() => this.input.isHeld('crouch'));
     this.hud = new Hud(ui, keyName(files.bindings.reload[0]));
     this.menu = new Menu(ui, this.settings, files.bindings, {
       onPlay: () => void this.play(),
@@ -270,7 +272,10 @@ export class Game {
 
   private async play(): Promise<void> {
     this.sounds.wake();
-    if (await this.input.capture()) return;
+    // Browsers only allow these right after a click, and full screen uses the click up.
+    const captured = this.input.capture();
+    if (this.settings.values.fullScreen) void fillScreen(this.input.keyboardKeys);
+    if (await captured) return;
     this.menu.showNotice(
       'The browser did not hand over the mouse. Wait a second and click again. ' +
         'If that does not help, open the game in Chrome, Edge or Firefox.',
@@ -307,6 +312,8 @@ export class Game {
       pitch: cameraRig.pitch,
       speed: player.speed,
       grounded: player.grounded,
+      crouch: player.drawCrouch(blend),
+      sliding: player.sliding,
       seconds,
     });
     if (hook.phase === 'stowed') {
@@ -336,6 +343,7 @@ export class Game {
       right: axis(input.isHeld('right'), input.isHeld('left')),
       yaw: cameraRig.yaw,
       sprint: input.isHeld('sprint'),
+      crouch: input.isHeld('crouch'),
       jump: input.wasPressed('jump'),
       hookFire: input.isHeld('hookFire'),
       hookReel: input.isHeld('hookReel'),

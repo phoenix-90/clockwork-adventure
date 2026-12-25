@@ -7,6 +7,19 @@ const MODEL = 'player';
 const STRIDE_PER_METRE = 1.9;
 const MAX_SWING = 0.8;
 const RELOAD_TILT_SPEED = 12;
+/**
+ * How far the body leans when it is low, in radians. Forward to crawl, backward to slide. With
+ * less, the hat would stick through a roof that you just fit under.
+ */
+const CRAWL_LEAN = -1.35;
+const SLIDE_LEAN = 1.35;
+/** The share of the lean that the head makes up for, to look ahead. */
+const HEAD_LIFT = 0.35;
+const LEAN_SPEED = 14;
+/** From the feet to the middle of the body, which stays in place while the body leans. */
+const BODY_MIDDLE = 0.9;
+/** Keeps toes and backpack out of the floor. */
+const LYING_HEIGHT = 0.15;
 /** The hand, seen from the shoulder. */
 const HAND = new Vector3(0, -0.56, 0);
 /** Turns a weapon so that it points along the arm. */
@@ -18,6 +31,9 @@ export interface PlayerPose {
   pitch: number;
   speed: number;
   grounded: boolean;
+  /** From 0 (upright) to 1 (as low as possible). */
+  crouch: number;
+  sliding: boolean;
   /** Seconds since the last picture. 0 while paused. */
   seconds: number;
 }
@@ -25,6 +41,7 @@ export interface PlayerPose {
 /** Your character as seen in third person. */
 export class PlayerModel {
   readonly group: Object3D;
+  private readonly head: Object3D;
   private readonly leftLeg: Object3D;
   private readonly rightLeg: Object3D;
   private readonly leftArm: Object3D;
@@ -33,12 +50,15 @@ export class PlayerModel {
   private readonly glow: RifleGlow;
   private stride = 0;
   private reloadTilt = 0;
+  private lowLean = CRAWL_LEAN;
 
   constructor(
     private readonly arsenal: Arsenal,
     library: ModelLibrary,
   ) {
     this.group = library.create(MODEL);
+    this.group.rotation.order = 'YXZ';
+    this.head = findPart(this.group, 'head', MODEL);
     this.leftLeg = findPart(this.group, 'left_leg', MODEL);
     this.rightLeg = findPart(this.group, 'right_leg', MODEL);
     this.leftArm = findPart(this.group, 'left_arm', MODEL);
@@ -68,20 +88,24 @@ export class PlayerModel {
   }
 
   update(pose: PlayerPose): void {
-    this.group.position.copy(pose.position);
-    this.group.rotation.y = pose.yaw;
+    const lean = this.lean(pose);
 
     this.stride += pose.speed * STRIDE_PER_METRE * pose.seconds;
     const swing = pose.grounded
       ? Math.sin(this.stride) * Math.min(MAX_SWING, pose.speed * 0.12)
       : MAX_SWING * 0.5;
-    this.leftLeg.rotation.x = swing;
-    this.rightLeg.rotation.x = -swing;
-    this.leftArm.rotation.set(-swing, 0, 0);
+    const step = pose.sliding ? 0 : swing * (1 - 0.7 * pose.crouch);
+    this.leftLeg.rotation.x = step;
+    this.rightLeg.rotation.x = -step;
+    this.leftArm.rotation.set(-step, 0, 0);
 
     for (const id of WEAPON_IDS) this.weapons[id].visible = id === this.arsenal.currentId;
-    if (this.arsenal.currentId === 'sword') this.holdSword();
+    if (this.arsenal.currentId === 'sword') this.holdSword(pose.crouch);
     else this.holdRifle(pose.pitch, pose.seconds);
+    // The head and the weapon keep looking ahead.
+    this.head.rotation.x = -lean * HEAD_LIFT;
+    this.rightArm.rotation.x -= lean;
+    if (this.arsenal.currentId === 'rifle') this.leftArm.rotation.x -= lean;
     this.group.updateMatrixWorld();
   }
 
@@ -92,11 +116,25 @@ export class PlayerModel {
     this.group.updateMatrixWorld();
   }
 
-  private holdSword(): void {
+  /** Puts the body in its place. Returns how far it leans. */
+  private lean({ position, yaw, crouch, sliding, seconds }: PlayerPose): number {
+    const goal = sliding ? SLIDE_LEAN : CRAWL_LEAN;
+    // Nobody sees it turn while it stands up straight.
+    this.lowLean = crouch > 0.1 ? MathUtils.damp(this.lowLean, goal, LEAN_SPEED, seconds) : goal;
+    const lean = this.lowLean * crouch;
+    const ahead = new Vector3(0, LYING_HEIGHT * crouch, -BODY_MIDDLE * Math.sin(lean));
+    this.group.rotation.set(lean, yaw, 0);
+    this.group.position.copy(position).add(ahead.applyAxisAngle(new Vector3(0, 1, 0), yaw));
+    return lean;
+  }
+
+  private holdSword(crouch: number): void {
     const { progress, move, moveCount } = this.arsenal.sword;
     if (progress === null) {
-      this.rightArm.rotation.set(0.7, 0, 0);
-      this.weapons.sword.rotation.x = ALONG_ARM + 1.3;
+      // Higher when you are low, to keep the hand off the floor. The blade does not turn with it.
+      const raised = 0.5 * crouch;
+      this.rightArm.rotation.set(0.7 + raised, 0, 0);
+      this.weapons.sword.rotation.x = ALONG_ARM + 1.3 - raised;
       return;
     }
     this.weapons.sword.rotation.x = ALONG_ARM;

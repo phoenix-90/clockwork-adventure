@@ -10,6 +10,8 @@ import type { Switch } from './Switch';
 const SPEED = 3;
 /** The player's key opens the door from this distance. */
 const KEY_REACH = 3;
+/** An open door goes this much deeper into the wall, or its underside would flicker with the wall's. */
+const HIDDEN_DEPTH = 0.02;
 
 /** A solid box that slides up while its switches are on and its lock is open. */
 export class Door {
@@ -69,7 +71,7 @@ export class Door {
 
   private slideTo(height: number): void {
     this.previousRaised = this.raised;
-    this.raised = MathUtils.clamp(height, 0, this.size.y);
+    this.raised = MathUtils.clamp(height, 0, this.size.y + HIDDEN_DEPTH);
     this.box.moveTo(this.raisedBy(this.raised));
   }
 

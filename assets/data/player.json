@@ -12,6 +12,15 @@
   "groundFriction": 45,
   "airAcceleration": 18,
 
+  "crouchHeight": 0.9,
+  "crouchEyeHeight": 0.72,
+  "crouchSpeed": 2.5,
+  "slideSpeed": 11,
+  "slideTime": 5,
+  "slideDrag": 1,
+  "slideSteering": 8,
+  "slideBoostPause": 2,
+
   "gravity": 24,
   "jumpSpeed": 9,
   "maxFallSpeed": 40,

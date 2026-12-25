@@ -15,6 +15,7 @@ const ACTION_LABELS: Record<Action, string> = {
   left: 'Left',
   right: 'Right',
   sprint: 'Sprint (hold)',
+  crouch: 'Crouch (hold). While sprinting: slide',
   jump: 'Jump, or kick off a wall',
   hookFire: 'Grapple: hold to fire, release to let go',
   hookReel: 'Reel in while grappling (hold)',

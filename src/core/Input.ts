@@ -4,6 +4,7 @@ export type Action =
   | 'left'
   | 'right'
   | 'sprint'
+  | 'crouch'
   | 'jump'
   | 'hookFire'
   | 'hookReel'
@@ -75,6 +76,12 @@ export class Input {
     } catch {
       return false;
     }
+  }
+
+  /** All keys of the keyboard that do something in the game. */
+  get keyboardKeys(): string[] {
+    const keys = Object.values(this.bindings).flat();
+    return keys.filter((key) => !/^(Mouse|Wheel)/.test(key));
   }
 
   isHeld(action: Action): boolean {

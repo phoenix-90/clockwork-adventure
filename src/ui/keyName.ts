@@ -2,6 +2,8 @@ const NAMES: Record<string, string> = {
   Mouse0: 'Left mouse',
   Mouse1: 'Middle mouse',
   Mouse2: 'Right mouse',
+  ControlLeft: 'Ctrl',
+  ControlRight: 'Right Ctrl',
   ShiftLeft: 'Shift',
   ShiftRight: 'Right Shift',
   WheelUp: 'Mouse wheel',

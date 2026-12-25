@@ -13,6 +13,7 @@ type Control =
 
 /** To add a setting: add it to SettingsData, then add a row here. */
 const CONTROLS: Control[] = [
+  { kind: 'toggle', key: 'fullScreen', label: 'Full screen (without it, Ctrl + W closes the tab)' },
   { kind: 'choice', key: 'view', label: 'View', options: [['first', 'First person'], ['third', 'Third person']] },
   { kind: 'range', key: 'cameraDistance', label: 'Third person distance', min: 2, max: 8, step: 0.5, unit: ' m' },
   { kind: 'range', key: 'fieldOfView', label: 'Field of view', min: 60, max: 110, step: 5, unit: '°' },

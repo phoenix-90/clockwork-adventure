@@ -36,6 +36,7 @@ const spaces: Space[] = [
   { name: 'key room', x: [-20, -7], z: [83, 97], top: 7.3, ceiling: 7.4 },
   { name: 'shooting room', x: [-6, 6], z: [83, 97], top: 7.3, ceiling: 7.4 },
   { name: 'running room', x: [7, 20], z: [83, 97], top: 7.3, ceiling: 7.4 },
+  { name: 'crawl hall', x: [21, 27], z: [52, 97], top: 7.3, ceiling: 7.4 },
 ];
 const named = (list: Space[]) => list.map((space) => [space.name, space] as const);
 

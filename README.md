@@ -16,7 +16,7 @@ typing mistake, the game shows which file it is in.
 
 | File | What it changes |
 | --- | --- |
-| `assets/data/player.json` | Walking, sprinting, jumping, wall jumps, gravity |
+| `assets/data/player.json` | Walking, sprinting, crouching, sliding, jumping, wall jumps, gravity |
 | `assets/data/grapple.json` | Range, flight, cooldown, reeling and swinging of the grappling hook |
 | `assets/data/weapons.json` | Damage, speed, reload time and range of the weapons |
 | `assets/data/enemies.json` | Health, speed, damage and distances of the spider and the drone. Size, jumps, damage and colours of the fire blobs |

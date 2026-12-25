@@ -4,6 +4,7 @@
   "left": ["KeyA", "ArrowLeft"],
   "right": ["KeyD", "ArrowRight"],
   "sprint": ["ShiftLeft", "ShiftRight"],
+  "crouch": ["ControlLeft", "ControlRight", "KeyC"],
   "jump": ["Space"],
   "hookFire": ["KeyQ"],
   "hookReel": ["KeyE"],

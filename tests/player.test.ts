@@ -39,6 +39,7 @@ function play(seconds: number, intent: Partial<PlayerIntent> = {}, target?: Vect
       right: 0,
       yaw: 0,
       sprint: false,
+      crouch: false,
       jump: false,
       hookFire: false,
       hookReel: false,

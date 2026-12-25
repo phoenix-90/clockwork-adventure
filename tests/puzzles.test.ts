@@ -61,6 +61,7 @@ function play(seconds: number, doing: Doing = {}, watch?: () => boolean | void):
       right: 0,
       yaw: 0,
       sprint: false,
+      crouch: false,
       jump: false,
       hookFire: false,
       hookReel: false,
@@ -242,7 +243,7 @@ describe('door', () => {
     expect(inTheWay()?.point.z).toBeCloseTo(-9.8);
 
     standAt(ON_PLATE, 1.5);
-    expect(raised()).toBeCloseTo(3);
+    expect(raised()).toBeCloseTo(3, 1);
     expect(inTheWay()).toBeNull();
     play(2, { walk: { forward: 1 } });
     expect(player.position.z).toBeLessThan(-10.5);
@@ -254,7 +255,7 @@ describe('door', () => {
     standAt(new Vector3(-4, 0, -4), 1);
     expect(raised()).toBe(0);
     standAt(new Vector3(4, 0, -4), 2);
-    expect(raised()).toBeCloseTo(3);
+    expect(raised()).toBeCloseTo(3, 1);
     play(4);
     expect(raised()).toBe(0);
     expect(count('doorCloses')).toBe(1);
@@ -292,7 +293,7 @@ describe('door', () => {
     it('waits while the player is underneath', () => {
       standAt(IN_DOORWAY, 5);
       expect(isOn()).toBe(false);
-      expect(raised()).toBeCloseTo(3);
+      expect(raised()).toBeCloseTo(3, 1);
       standAt(AWAY, 1.5);
       expect(raised()).toBe(0);
     });
@@ -305,7 +306,7 @@ describe('door', () => {
       player.teleport(IN_DOORWAY);
       play(2, {}, () => void (lowest = Math.min(lowest, raised())));
       expect(lowest).toBeGreaterThan(1.8);
-      expect(raised()).toBeCloseTo(3);
+      expect(raised()).toBeCloseTo(3, 1);
     });
 
     it('never ends up inside the player, whenever they run through', () => {
@@ -362,9 +363,9 @@ describe('key', () => {
     standAt(new Vector3(0, 0, -6.6), 1);
     expect(raised()).toBe(0);
     standAt(new Vector3(0, 0, -7), 1.5);
-    expect(raised()).toBeCloseTo(3);
+    expect(raised()).toBeCloseTo(3, 1);
     standAt(AWAY, 5);
-    expect(raised()).toBeCloseTo(3);
+    expect(raised()).toBeCloseTo(3, 1);
   });
 
   it('is needed together with the switches of a door that has both', () => {
@@ -434,7 +435,7 @@ describe('grappling hook', () => {
 
     standAt(ON_PLATE, 0);
     play(1.5, { ...hanging, target: new Vector3(3, 2, -10) });
-    expect(raised()).toBeCloseTo(3);
+    expect(raised()).toBeCloseTo(3, 1);
     expect(player.hook.attached).toBe(true);
   });
 });

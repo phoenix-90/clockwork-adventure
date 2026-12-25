@@ -45,6 +45,22 @@ export function moveInAir(
   }
 }
 
+/** Sliding: steers without gaining speed, and slowly loses it. */
+export function moveInSlide(
+  velocity: Vector3,
+  wishDirection: Vector3,
+  steering: number,
+  drag: number,
+  dt: number,
+): void {
+  moveInAir(velocity, wishDirection, steering, 0, dt);
+  const speed = Math.hypot(velocity.x, velocity.z);
+  if (speed === 0) return;
+  const share = Math.max(0, speed - drag * dt) / speed;
+  velocity.x *= share;
+  velocity.z *= share;
+}
+
 /**
  * Removes the part of the velocity that was lost by bumping into something in the
  * air. Not for walking: climbing a step needs the speed that the step blocks.

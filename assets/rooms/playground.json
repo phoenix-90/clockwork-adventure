@@ -124,19 +124,18 @@
     { "note": "training yard: doorstep, floor, side walls", "at": [0, -1, 45.5], "size": [4, 1, 1], "material": "iron" },
     { "at": [0, -1, 64], "size": [40, 1, 36], "material": "planks" },
     { "at": [-20.5, -1, 64], "size": [1, 19, 36], "material": "brick" },
-    { "at": [20.5, -1, 64], "size": [1, 19, 36], "material": "brick" },
+    { "note": "its right wall has the way back from the puzzle rooms: before, behind and above the doorway, doorstep", "at": [20.5, -1, 49.75], "size": [1, 19, 7.5], "material": "brick" },
+    { "at": [20.5, -1, 69.25], "size": [1, 19, 25.5], "material": "brick" },
+    { "at": [20.5, 3.6, 55], "size": [1, 14.4, 3], "material": "brick" },
+    { "at": [20.5, -1, 55], "size": [1, 1, 3], "material": "iron" },
 
-    { "note": "wall between yard and puzzle rooms: left, middle, right, then above the two doorways", "at": [-18, -1, 82.5], "size": [6, 19, 1], "material": "brick" },
-    { "at": [0, -1, 82.5], "size": [24, 19, 1], "material": "brick" },
-    { "at": [18, -1, 82.5], "size": [6, 19, 1], "material": "brick" },
+    { "note": "wall between yard and puzzle rooms: left, right, above the doorway", "at": [-18, -1, 82.5], "size": [6, 19, 1], "material": "brick" },
+    { "at": [4.5, -1, 82.5], "size": [33, 19, 1], "material": "brick" },
     { "at": [-13.5, 3.6, 82.5], "size": [3, 14.4, 1], "material": "brick" },
-    { "at": [13.5, 3.6, 82.5], "size": [3, 14.4, 1], "material": "brick" },
-    { "note": "puzzle rooms: floor with doorsteps, roof, outer walls", "at": [0, -1, 90], "size": [40, 1, 14], "material": "iron" },
+    { "note": "puzzle rooms: floor with doorstep, roof, outer walls", "at": [0, -1, 90], "size": [40, 1, 14], "material": "iron" },
     { "at": [-13.5, -1, 82.5], "size": [3, 1, 1], "material": "iron" },
-    { "at": [13.5, -1, 82.5], "size": [3, 1, 1], "material": "iron" },
     { "at": [0, 7.4, 90], "size": [40, 0.6, 14], "material": "planks" },
     { "at": [-20.5, -1, 90.5], "size": [1, 9, 15], "material": "brick" },
-    { "at": [20.5, -1, 90.5], "size": [1, 9, 15], "material": "brick" },
     { "at": [0, -1, 97.5], "size": [40, 9, 1], "material": "brick" },
     { "note": "wall between key room and shooting room: before, behind and above the door", "at": [-6.5, 0, 85.75], "size": [1, 7.4, 5.5], "material": "brick" },
     { "at": [-6.5, 0, 94.25], "size": [1, 7.4, 5.5], "material": "brick" },
@@ -151,6 +150,25 @@
     { "note": "shooting room: hides the button from the plate", "at": [0, 0, 90], "size": [6, 3.2, 0.6], "material": "brick" },
     { "note": "running room: walls to run around or jump over", "at": [13.5, 0, 94], "size": [0.8, 1.4, 6], "material": "brass" },
     { "at": [17, 0, 91], "size": [6, 1.4, 0.8], "material": "brass" },
+    { "note": "wall between running room and crawl hall: before, behind and above the door, doorstep", "at": [20.5, -1, 88], "size": [1, 9, 10], "material": "brick" },
+    { "at": [20.5, -1, 97], "size": [1, 9, 2], "material": "brick" },
+    { "at": [20.5, 3.6, 94.5], "size": [1, 4.4, 3], "material": "brick" },
+    { "at": [20.5, -1, 94.5], "size": [1, 1, 3], "material": "iron" },
+
+    { "note": "crawl hall, next to the yard: floor, roof, outer walls", "at": [24, -1, 74.5], "size": [6, 1, 45], "material": "iron" },
+    { "at": [24, 7.4, 74.5], "size": [6, 0.6, 45], "material": "planks" },
+    { "at": [27.5, -1, 74.5], "size": [1, 9, 47], "material": "brick" },
+    { "at": [24, -1, 97.5], "size": [6, 9, 1], "material": "brick" },
+    { "at": [24, -1, 51.5], "size": [6, 9, 1], "material": "brick" },
+    { "note": "crawl tunnel, 1 m high, with two bends: everything above it, then the blocks around it", "at": [24, 1, 85.5], "size": [6, 6.4, 7], "material": "copper" },
+    { "at": [21.2, 0, 85.5], "size": [0.4, 1, 7], "material": "copper" },
+    { "at": [24.8, 0, 87.55], "size": [4.4, 1, 2.9], "material": "copper" },
+    { "at": [26.8, 0, 84.05], "size": [0.4, 1, 4.1], "material": "copper" },
+    { "at": [23.4, 0, 83.45], "size": [4, 1, 2.9], "material": "copper" },
+    { "note": "slide passage, 1 m high: everything above it, and the block next to it", "at": [24, 1, 68], "size": [6, 6.4, 14], "material": "brass" },
+    { "at": [22.5, 0, 68], "size": [3, 1, 14], "material": "brass" },
+    { "note": "wall behind the slide passage: next to and above the door", "at": [22.5, 0, 58.5], "size": [3, 7.4, 1], "material": "brick" },
+    { "at": [25.5, 2.4, 58.5], "size": [3, 5, 1], "material": "brick" },
 
     { "note": "first hall, ceiling: planks along the walls and at both ends", "at": [-17.5, 18, -2], "size": [7, 1, 66], "material": "planks" },
     { "at": [17.5, 18, -2], "size": [7, 1, 66], "material": "planks" },
@@ -242,9 +260,11 @@
     { "at": [0, 11.6, -66], "color": "#ffb45e", "brightness": 3, "range": 28 },
     { "at": [0, 8.6, -76], "color": "#6fd8ff", "brightness": 1.2, "range": 18 },
     { "note": "training yard", "at": [0, 9, 60], "color": "#ffb45e", "brightness": 3, "range": 28 },
-    { "note": "puzzle rooms: key, shooting, running", "at": [-12, 6.4, 88], "color": "#ffb45e", "brightness": 1, "range": 16 },
+    { "note": "puzzle rooms: key, shooting, running, then two in the crawl hall", "at": [-12, 6.4, 88], "color": "#ffb45e", "brightness": 1, "range": 16 },
     { "at": [0, 6.4, 86], "color": "#6fd8ff", "brightness": 1, "range": 16 },
-    { "at": [12, 6.4, 88], "color": "#9dffd0", "brightness": 1, "range": 16 }
+    { "at": [12, 6.4, 88], "color": "#9dffd0", "brightness": 1, "range": 16 },
+    { "at": [24, 6, 78.5], "color": "#ffb45e", "brightness": 1, "range": 16 },
+    { "at": [24, 5, 55], "color": "#6fd8ff", "brightness": 0.8, "range": 12 }
   ],
 
   "signs": [
@@ -260,10 +280,12 @@
     { "at": [4, 0, 43.6], "turn": 180, "text": "Training yard\nDummies and door puzzles" },
     { "at": [4, 0, 50], "turn": 180, "text": "Dummies never fight back\nThey come back after a while" },
     { "at": [-7.4, 0, 79.5], "turn": 180, "text": "Door puzzles\nHit the button to open the door" },
-    { "at": [9.6, 0, 80.5], "turn": 180, "text": "Way out of the puzzle rooms\nOpens from the inside" },
+    { "at": [19.4, 0, 58.7], "turn": -90, "text": "Way out of the puzzle rooms\nOpens from the inside" },
     { "at": [-9.6, 0, 91.4], "turn": 180, "text": "This door needs a key\nIt is up on the ledge" },
     { "at": [-3.4, 0, 88.4], "turn": -90, "text": "Step on the plate, then shoot\nthe button before the light goes out" },
     { "at": [10.6, 0, 90.6], "turn": -90, "text": "Step on all three plates\nbefore the first light goes out" },
+    { "at": [24.7, 0, 89.4], "turn": 0, "text": "Hold Ctrl to crouch\nCrawl through the gap" },
+    { "at": [22.6, 0, 75.4], "turn": 0, "text": "Step on the plate and sprint\nThen hold Ctrl to slide" },
     { "at": [5, 0, -36.5], "turn": 0, "text": "Jump from pillar to pillar\nor swing from the beams" },
     { "at": [2.4, 0, -65], "turn": 0, "text": "Climb the clock tower\nand hook to the top balcony" },
     { "at": [0, 9.6, -86], "turn": 0, "text": "You made it!\nThis is the end of the level" }
@@ -338,7 +360,9 @@
     { "name": "shooting button", "kind": "button", "at": [3.5, 4.6, 97], "turn": 180, "staysOn": 9 },
     { "note": "running room", "name": "running plate 1", "kind": "plate", "at": [9, 0, 95], "staysOn": 7 },
     { "name": "running plate 2", "kind": "plate", "at": [18, 0, 95], "staysOn": 7 },
-    { "name": "running plate 3", "kind": "plate", "at": [18, 0, 87], "staysOn": 7 }
+    { "name": "running plate 3", "kind": "plate", "at": [18, 0, 87], "staysOn": 7 },
+    { "note": "crawl hall: too short for crawling, long enough for a slide", "name": "slide plate", "kind": "plate", "at": [25.5, 0, 79.5], "staysOn": 4 },
+    { "name": "way out", "kind": "button", "at": [27, 1.5, 55], "turn": -90 }
   ],
 
   "keys": [
@@ -349,6 +373,8 @@
     { "note": "yard to key room", "at": [-13.5, 0, 82.5], "size": [3, 3.6, 0.5], "material": "iron", "switches": ["entrance"] },
     { "note": "key room to shooting room", "at": [-6.5, 0, 90], "size": [0.5, 3.6, 3], "material": "brass", "key": "brass key" },
     { "note": "shooting room to running room", "at": [6.5, 0, 86.5], "size": [0.5, 3.6, 3], "material": "iron", "switches": ["shooting plate", "shooting button"] },
-    { "note": "running room back to the yard", "at": [13.5, 0, 82.5], "size": [3, 3.6, 0.5], "material": "copper", "switches": ["running plate 1", "running plate 2", "running plate 3"] }
+    { "note": "running room to crawl hall", "at": [20.5, 0, 94.5], "size": [0.5, 3.6, 3], "material": "copper", "switches": ["running plate 1", "running plate 2", "running plate 3"] },
+    { "note": "end of the slide passage", "at": [25.5, 0, 58.5], "size": [3, 2.4, 0.5], "material": "iron", "switches": ["slide plate"] },
+    { "note": "crawl hall back to the yard", "at": [20.5, 0, 55], "size": [0.5, 3.6, 3], "material": "copper", "switches": ["way out"] }
   ]
 }
