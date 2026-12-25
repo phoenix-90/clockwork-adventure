@@ -483,7 +483,7 @@ describe('model files', () => {
       const { model } = targets[kind];
       if (model) expect(partNames(model)).not.toHaveLength(0);
     }
-    expect(partNames(tuning.sword.model)).toContain('glow_blade');
+    expect(partNames(tuning.sword.model)).toContain('glow_cable');
     expect(partNames(tuning.rifle.model)).toContain('barrel');
   });
 

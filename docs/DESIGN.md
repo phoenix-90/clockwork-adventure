@@ -128,8 +128,10 @@ assets/       everything meant to be edited without touching code
 - **The rifle's laser is a fast bolt** that has to travel, not an instant beam.
 - **You can fight while grappling.** The left hand holds the rope, the right the weapon.
 - **The hook ignores targets** and only sticks to the level itself.
-- **The sword's laser is green,** so it stands apart from your blue rifle and the red
-  lasers of the drones.
+- **The sword's light is cyan,** like in the picture it was made after. It is close to the blue of a weak
+  rifle shot, but enemies shoot red, so you can still tell your own light from theirs. `color` in
+  `weapons.json` sets the sparks when you block. The light on the model itself has its own colour in
+  the model file.
 - **The spider has no map.** It looks at what is in front, below and behind the next edge
   (`src/enemies/SurfaceCrawler.ts`). It climbs whatever is in the way, walks around thin
   posts, and looks for a wall when you are above it.

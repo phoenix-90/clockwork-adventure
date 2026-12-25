@@ -14,6 +14,10 @@ const colors = {
   agedBrass: [104, 72, 38],
   agedCopper: [112, 54, 34],
   gold: [176, 134, 56],
+  /** For the big plates of the sword. */
+  swordCopper: [136, 60, 24],
+  swordGold: [172, 126, 34],
+  swordEdge: [224, 178, 62],
   gunmetal: [62, 62, 70],
   walnut: [118, 72, 42],
   hose: [40, 36, 36],
@@ -27,7 +31,7 @@ const colors = {
   white: [226, 214, 190],
   red: [190, 52, 40],
   canvas: [176, 146, 100],
-  swordLaser: [150, 255, 200],
+  swordLaser: [70, 215, 235],
   rifleLaser: [120, 200, 255],
   enemyLaser: [255, 60, 44],
   tankGreen: [96, 255, 88],
@@ -242,20 +246,156 @@ function battery(name, z) {
   ]);
 }
 
-export const models = {
-  'laser-sword': [
-    box('matte_grip', 'leather', [-0.6, -0.6, -2.2], [0.6, 0.6, 3]),
-    box('grip_ring', 'brass', [-0.75, -0.75, 0], [0.75, 0.75, 0.6]),
-    box('pommel', 'brass', [-0.9, -0.9, 3], [0.9, 0.9, 4]),
-    box('guard', 'brass', [-2.4, -0.7, -3], [2.4, 0.7, -2.2]),
-    box('emitter', 'copper', [-1.1, -1, -4.4], [1.1, 1, -3]),
-    box('prong_left', 'brass', [-1.6, -0.4, -6.2], [-1, 0.4, -3]),
-    box('prong_right', 'brass', [1, -0.4, -6.2], [1.6, 0.4, -3]),
-    ...cog('iron', [0, 1.1, -3.7], 0.9, 0.3, 'z'),
-    box('glow_blade', 'swordLaser', [-0.65, -0.22, -20], [0.65, 0.22, -4.4]),
-    box('glow_tip', 'swordLaser', [-0.35, -0.2, -21], [0.35, 0.2, -20]),
-  ],
+/** A flat cog with teeth and a hub, facing along X or Y. The hub sticks out a little. */
+function gear(axis, color, hubColor, centre, radius, thickness) {
+  const teeth = Array.from({ length: 5 }, (_, i) => {
+    const long = thickness / 2 - i * 0.008;
+    const half = axis === 'x' ? [long, radius, radius * 0.1] : [radius * 0.1, long, radius];
+    const angle = i * 36;
+    return box('gear_teeth', color, centre.map((v, k) => v - half[k]), centre.map((v, k) => v + half[k]), {
+      origin: centre,
+      rotation: axis === 'x' ? [angle, 0, 0] : [0, angle, 0],
+    });
+  });
+  return [
+    ...teeth,
+    ...wheel('gear_rim', color, axis, centre, radius * 0.74, thickness * 0.8),
+    ...wheel('gear_hub', hubColor, axis, centre, radius * 0.52, thickness + 0.24),
+  ];
+}
 
+/**
+ * The sword is the same on both of its flat sides. `make` gets 1 for the upper and -1 for the
+ * lower side, and `plate`, a box between two heights on that side.
+ */
+const onBothSides = (make) =>
+  [1, -1].flatMap((side) => {
+    const plate = (name, color, [x1, z1], [x2, z2], low, high) =>
+      box(name, color, [x1, Math.min(side * low, side * high), z1], [x2, Math.max(side * low, side * high), z2]);
+    return make(side, plate);
+  });
+
+/** A small glass tube of light between two caps, across the blade of the sword. */
+const vial = (plate, capColor, x, z, length, width, height) => [
+  plate('glow_vial', 'swordLaser', [x, z - width / 2], [x + length, z + width / 2], height - 0.1, height + width * 0.6),
+  plate('vial_cap', capColor, [x - 0.22, z - width * 0.62], [x, z + width * 0.62], height - 0.1, height + width * 0.75),
+  plate('vial_cap', capColor, [x + length, z - width * 0.62], [x + length + 0.22, z + width * 0.62], height - 0.1, height + width * 0.75),
+];
+
+/** One feather of the sword's guard: gold with a longer steel blade in it. */
+function feather(start, angle, length) {
+  const turn = (angle * Math.PI) / 180;
+  const at = (reach) => [start[0] + Math.sin(turn) * reach, start[1], start[2] + Math.cos(turn) * reach];
+  return [
+    rod('feather', 'swordGold', start, at(length * 0.68), 0.62, 0.34),
+    rod('feather_blade', 'steel', at(length * 0.2), at(length), 0.36, 0.22),
+  ];
+}
+
+export const models = {
+  // The open back with the cables is on the left, the cutting edge on the right.
+  'laser-sword': [
+    // Handle, wrapped in crossed bands of gold.
+    box('grip', 'gunmetal', [-0.52, -0.52, -3.4], [0.52, 0.52, 5.2]),
+    ...onBothSides((side, plate) => [
+      plate('glow_line', 'swordLaser', [-0.05, -3.2], [0.05, 4.4], 0.45, 0.62),
+      ...[-2, -1.2, -0.4, 0.4, 1.2].flatMap((z) => [
+        rod('band', 'swordGold', [-0.4, side * 0.59, z], [0.4, side * 0.59, z + 0.8], 0.18, 0.12),
+        rod('band', 'swordGold', [0.4, side * 0.6, z], [-0.4, side * 0.6, z + 0.8], 0.18, 0.12),
+        rod('band', 'swordGold', [side * 0.59, -0.4, z], [side * 0.59, 0.4, z + 0.8], 0.12, 0.18),
+        rod('band', 'swordGold', [side * 0.6, 0.4, z], [side * 0.6, -0.4, z + 0.8], 0.12, 0.18),
+      ]),
+    ]),
+    ...[-2.9, 2.5, 3.2].flatMap((z) => tube('band', 'swordGold', [0, 0, z], 0.7, 0.26)),
+
+    // Pommel: a big cog on each side, and a copper cap with slots.
+    ...onBothSides((side) => [
+      ...gear('y', 'iron', 'swordGold', [0, side * 0.72, 5], 1.4, 0.26),
+      ...wheel('glow_hub', 'swordLaser', 'y', [0, side * 0.9, 5], 0.26, 0.2),
+    ]),
+    ...tube('cap_ring', 'swordGold', [0, 0, 5.9], 0.82, 0.5),
+    ...tube('cap', 'swordCopper', [0, 0, 6.7], 0.74, 1.3),
+    ...onBothSides((side, plate) =>
+      [6.35, 6.65, 6.95].map((z) => plate('cap_slot', 'darkIron', [-0.3, z - 0.06], [0.3, z + 0.06], 0.6, 0.78)),
+    ),
+
+    // Guard: a housing with a dome on the left, cogs on both sides, and feathers.
+    box('housing', 'swordCopper', [-1.5, -0.8, -5.5], [2.1, 0.8, -3.5]),
+    box('housing_end', 'swordCopper', [-0.9, -0.7, -3.6], [1.4, 0.7, -3.1]),
+    box('housing_band', 'swordGold', [-1.58, -0.88, -3.75], [2.18, 0.88, -3.5]),
+    ...wheel('dome', 'swordCopper', 'y', [-1.6, 0, -4.7], 1.5, 1.3),
+    ...wheel('dome_fan', 'swordGold', 'y', [-1.6, 0, -4.7], 0.95, 1.56),
+    ...wheel('dome_bolt', 'gunmetal', 'y', [-1.6, 0, -4.7], 0.35, 1.72),
+    ...[-0.5, -0.17, 0.16, 0.49].map((y) =>
+      box('dome_slot', 'darkIron', [-3.12, y - 0.07, -5.2], [-2.6, y + 0.07, -4.2]),
+    ),
+    ...onBothSides((side) => [
+      ...gear('y', 'iron', 'swordGold', [0.25, side * 0.86, -4.5], 0.85, 0.2),
+      ...wheel('glow_hub', 'swordLaser', 'y', [0.25, side * 1, -4.5], 0.24, 0.2),
+      ...gear('y', 'iron', 'swordCopper', [1.75, side * 0.86, -4.4], 0.7, 0.2),
+    ]),
+    ...feather([-2.4, 0, -4.2], -52, 4),
+    ...feather([1.7, 0.2, -3.8], 68, 3.7),
+    ...feather([1.6, -0.1, -3.6], 45, 3.7),
+    ...feather([1.4, 0.2, -3.5], 24, 3.5),
+
+    // Collar where the blade begins, with three vials.
+    box('collar', 'swordCopper', [-1.45, -0.72, -8], [1.35, 0.72, -5.4]),
+    box('collar_band', 'swordGold', [-1.52, -0.78, -8.1], [1.42, 0.78, -7.85]),
+    ...onBothSides((side, plate) => [
+      ...[-5.95, -6.6, -7.25].flatMap((z) => vial(plate, 'gunmetal', -0.85, z, 0.7, 0.28, 0.72)),
+      ...[-6, -6.35, -6.7].map((z) => plate('slot', 'darkIron', [0.55, z - 0.07], [1.05, z + 0.07], 0.6, 0.74)),
+    ]),
+
+    // The blade: a golden edge that gets wider towards the end, between two copper plates.
+    box('works', 'darkIron', [-0.75, -0.28, -20.6], [0.4, 0.28, -8]),
+    box('edge', 'swordEdge', [0.3, -0.34, -14.4], [1.2, 0.34, -8]),
+    box('edge_sharp', 'swordEdge', [1.1, -0.15, -14.5], [1.5, 0.15, -8]),
+    box('edge', 'swordEdge', [0.3, -0.33, -20.4], [2.05, 0.33, -14]),
+    box('edge_sharp', 'swordEdge', [1.95, -0.14, -20.4], [2.4, 0.14, -14.6]),
+    rod('edge_step', 'swordEdge', [1.25, 0, -13.4], [2.2, 0, -14.8], 0.34, 0.26),
+    ...onBothSides((side, plate) => [
+      plate('belly', 'swordEdge', [-0.5, -20.5], [1.85, -14.1], 0.3, 0.5),
+      plate('belly_end', 'swordEdge', [-0.2, -21.3], [1.55, -20.4], 0.12, 0.48),
+      plate('belly_tip', 'swordEdge', [0.1, -21.9], [1, -21.2], 0.12, 0.46),
+      ...[0.3, 0.65, 1].map((x) => plate('tip_slot', 'darkIron', [x - 0.06, -21.6], [x + 0.06, -20.8], 0.3, 0.5)),
+
+      plate('plate', 'swordCopper', [-0.95, -15.6], [0.85, -8], 0.3, 0.6),
+      plate('plate_end', 'swordCopper', [-0.95, -16.1], [0.5, -15.5], 0.3, 0.585),
+      plate('plate_low', 'swordCopper', [0.7, -10.4], [1.2, -8], 0.3, 0.57),
+      plate('trim', 'swordGold', [-0.72, -15.9], [-0.6, -8], 0.5, 0.66),
+      plate('glow_line', 'swordLaser', [-1.01, -15.9], [-0.88, -8], 0.5, 0.67),
+      plate('glow_thread', 'swordLaser', [-0.42, -15.4], [-0.36, -10], 0.5, 0.63),
+      ...[-14.9, -14.65, -14.4, -14.15].map((z) => plate('slot', 'darkIron', [0.05, z - 0.06], [0.5, z + 0.06], 0.5, 0.62)),
+      ...[-9.4, -9.15, -8.9, -8.65].map((z) => plate('slot', 'darkIron', [0.2, z - 0.06], [0.65, z + 0.06], 0.5, 0.62)),
+      ...[-13.2, -12.2, -11.2].map((z) => plate('rivet', 'swordGold', [0.45, z - 0.08], [0.61, z + 0.08], 0.5, 0.66)),
+
+      // Near the tip: copper with a row of small vials and a cog.
+      plate('front', 'swordCopper', [-1, -20], [-0.1, -16.6], 0.3, 0.6),
+      rod('front_end', 'swordCopper', [-0.75, side * 0.44, -19.8], [-0.35, side * 0.44, -20.9], 0.5, 0.28),
+      plate('glow_line', 'swordLaser', [-1.04, -19.8], [-0.92, -16.3], 0.5, 0.66),
+      ...[0, 1, 2, 3, 4].flatMap((i) => vial(plate, 'swordCopper', -0.15, -18.3 - i * 0.42, 0.7, 0.18, 0.56)),
+      ...gear('y', 'iron', 'swordCopper', [-0.55, side * 0.7, -17.1], 0.8, 0.18),
+      ...[-16.4, -16.1, -15.8].map((z) => plate('rivet', 'swordCopper', [1.2, z - 0.08], [1.5, z + 0.08], 0.4, 0.58)),
+    ]),
+
+    // Cogs in the open back, at the tip, and along the edge.
+    ...gear('y', 'swordCopper', 'swordGold', [-0.35, 0, -20.7], 1.2, 0.34),
+    ...gear('y', 'iron', 'swordCopper', [-0.95, 0, -9.3], 0.85, 0.3),
+    ...gear('y', 'iron', 'swordGold', [-0.95, 0, -11.6], 0.8, 0.3),
+    ...[-14, -14.8, -15.6].flatMap((z) => gear('y', 'swordCopper', 'swordGold', [-0.85, 0, z], 0.5, 0.3)),
+    ...gear('y', 'swordCopper', 'swordCopper', [1.15, 0, -10.9], 0.62, 0.2),
+    ...gear('y', 'swordCopper', 'swordCopper', [1.15, 0, -12.6], 0.62, 0.2),
+    ...gear('y', 'swordCopper', 'swordCopper', [1.95, 0, -15.4], 0.75, 0.2),
+    ...gear('x', 'iron', 'swordCopper', [-1.1, 0, -19], 0.66, 0.2),
+    ...wheel('glow_hub', 'swordLaser', 'x', [-1.24, 0, -19], 0.22, 0.2),
+    ...tube('piston', 'steel', [-0.75, 0, -13], 0.32, 1.2),
+
+    // Glowing cables that arch out of the back.
+    ...pipe('glow_cable', 'swordLaser', [[-0.7, 0.2, -13.6], [-1.5, 0.22, -12.6], [-2.2, 0.24, -11.2], [-2.3, 0.22, -10], [-1.9, 0.2, -8.8], [-1.3, 0.2, -7.8]], 0.13),
+    ...pipe('glow_cable', 'swordLaser', [[-0.7, -0.2, -14.4], [-1.4, -0.22, -13.2], [-1.9, -0.24, -11.8], [-1.95, -0.22, -10.4], [-1.65, -0.2, -9], [-1.3, -0.2, -7.8]], 0.13),
+    ...pipe('glow_cable', 'swordLaser', [[-0.7, 0, -10.5], [-1.6, 0, -10.7], [-2.05, 0.02, -11.6], [-1.7, 0, -12.9], [-0.7, 0, -13.3]], 0.13),
+  ],
   'steam-rifle': [
     // The stock is an open wooden frame.
     rod('matte_wrist', 'walnut', [0, 0.9, 0.4], [0, -0.7, 3.2], 1.2, 2.2),

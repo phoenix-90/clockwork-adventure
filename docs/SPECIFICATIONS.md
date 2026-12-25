@@ -208,3 +208,9 @@ Where this differs from the text above, this newer version counts.
 - The reload animation is better than just tilting the rifle.
 - Instead of pumping the rifle, reloading looks like putting batteries filled with blue liquid into the
   gun, like reloading a sniper rifle.
+
+## Feedback: sword model (2026-12-24)
+
+- The sword looks like a picture of a steampunk sword: copper plates with a golden cutting edge, an open
+  back with cogs and glowing cyan cables, small glowing vials, a geared guard with golden feathers, a
+  handle wrapped in gold bands, and big cogs at its end.
