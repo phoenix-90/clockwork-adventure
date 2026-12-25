@@ -1,10 +1,8 @@
 import { MathUtils, Mesh, MeshBasicMaterial, Vector3, type Object3D } from 'three';
 import { AssetError } from '../core/assets';
 import { findPart } from '../render/ModelLibrary';
-import type { SteamRifle } from './SteamRifle';
+import { BATTERIES, type SteamRifle } from './SteamRifle';
 
-/** One battery holds enough for one quick shot. */
-const BATTERIES = 4;
 /** Away from the rack, seen from the rifle. */
 const OUTWARDS = new Vector3(-0.77, 0.64, 0);
 /** Where a new battery comes from, and where it waits to be pushed in, in metres from its slot. */

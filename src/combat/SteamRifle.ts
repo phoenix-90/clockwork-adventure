@@ -45,6 +45,9 @@ export interface RifleTuning extends WeaponTuning {
 /** Rounding may leave a shot at full power just below 1. */
 const FULL_STRENGTH = 0.9999;
 
+/** The charge is divided into this many batteries. Each holds enough for one quick shot. */
+export const BATTERIES = 4;
+
 export const isFullPower = (strength: number) => strength >= FULL_STRENGTH;
 
 /** Picks the value for a shot strength between 0 (quick shot) and 1 (full power). */
@@ -106,6 +109,7 @@ export class SteamRifle implements Weapon {
       level: this.charge,
       spending: this.power ?? 0,
       color: this.color,
+      cells: BATTERIES,
       hint: this.reloading ? 'reloading' : empty ? 'empty' : 'none',
     };
   }

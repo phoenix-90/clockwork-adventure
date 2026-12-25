@@ -68,14 +68,17 @@ const sounds = {
       return (t) => (air(t) * 0.9 + hum(t) * 0.22) * swell(t, 0.28);
     },
   },
-  'sword-whirl': {
+  // The shield of light. Whole numbers of waves in a second, so that it repeats without a click.
+  'sword-guard': {
     seconds: 1,
     loop: true,
     make: () => {
-      const wave = (t) => 0.4 + 0.6 * Math.sin(t * Math.PI * 5) ** 2;
-      const air = hiss(2, (t) => 500 + 2400 * wave(t));
-      const hum = tone((t) => 130 + 60 * wave(t), buzz);
-      return (t) => (air(t) * 0.8 + hum(t) * 0.25) * wave(t);
+      const hum = tone(steady(110), buzz);
+      const fifth = tone(steady(165));
+      const high = tone(steady(660));
+      const air = hiss(2, steady(900));
+      const wave = (t) => 0.75 + 0.25 * Math.sin(t * Math.PI * 4);
+      return (t) => (hum(t) * 0.22 + fifth(t) * 0.25 + high(t) * 0.05 + air(t) * 0.25) * wave(t);
     },
   },
   'sword-block': {

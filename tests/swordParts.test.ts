@@ -14,7 +14,7 @@ function setUp() {
   const blade = add(model, 'blade');
   const front = add(blade, 'blade_front');
   const feathers = [1, 2, 3].map((number) => add(model, `feather_${number}`));
-  const sword = { progress: null as number | null, blocking: false, tuning: { model: 'test' } };
+  const sword = { progress: null as number | null, blocking: false, catchAge: Infinity, tuning: { model: 'test' } };
   const arsenal = { currentId: 'rifle', sword };
   const parts = new SwordParts(model, arsenal as unknown as Arsenal);
   const play = (seconds: number) => {

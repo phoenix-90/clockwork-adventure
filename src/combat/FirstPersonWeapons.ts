@@ -58,7 +58,8 @@ export class FirstPersonWeapons {
     const light = new DirectionalLight('#ffdcae', 3.5);
     light.position.set(1, 3, 2);
     this.scene.add(light, new HemisphereLight('#ffeedd', '#5a4038', 3));
-    this.scene.add(this.models.sword, this.swordMotion.trail.mesh, this.models.rifle);
+    const { trail, shield } = this.swordMotion;
+    this.scene.add(this.models.sword, trail.mesh, shield.mesh, this.models.rifle);
   }
 
   /** `view` is where the player looks in the world. */

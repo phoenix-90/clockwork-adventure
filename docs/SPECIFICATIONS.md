@@ -225,3 +225,10 @@ Where this differs from the text above, this newer version counts.
 
 - Up, up, down, down, left, right, left, right (arrow keys), A, B, Enter in that order gives you 999 HP
   and 999 damage with every weapon.
+
+## Feedback: screen and block (2026-12-24)
+
+- All text that would appear in the middle of the screen is at the bottom.
+- The screen shows a silhouette picture of the weapon you are using.
+- The indicator of the rifle's charge is better.
+- The block animation is better than spinning.

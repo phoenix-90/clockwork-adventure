@@ -1,11 +1,12 @@
-import { Euler, MathUtils, Vector3, type Object3D } from 'three';
+import { Euler, MathUtils, Quaternion, Vector3, type Object3D } from 'three';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from '../combat/Arsenal';
-import { WHIRL_SPEED } from '../combat/LaserSword';
+import { turnSword } from '../combat/guardPose';
 import { recoilAt } from '../combat/recoil';
 import { RifleParts } from '../combat/RifleParts';
 import { isFullPower } from '../combat/SteamRifle';
 import { swingAt, swingSide } from '../combat/swing';
 import { SwordParts } from '../combat/SwordParts';
+import { SwordShield } from '../combat/SwordShield';
 import { SwordTrail } from '../combat/SwordTrail';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
 
@@ -35,6 +36,15 @@ const SWING_TWIST = 0.4;
 const ARM_TURN = 1.1;
 const ARM_OUTWARDS = 0.25;
 const UP = new Vector3(0, 1, 0);
+/** To block, both arms reach ahead, and the sword is held across the body with its edge ahead. */
+const GUARD_RIGHT_ARM = new Vector3(1.25, 0.3, 0);
+const GUARD_LEFT_ARM = new Vector3(1.5, -0.3, 0);
+const GUARD_TURN = turnSword(new Vector3(-0.85, 0.5, -0.1), new Vector3(0, 0.3, -1));
+const CHEST = new Vector3(0, 1.25, 0);
+/** Seen from the chest. It is higher when you lie down, to keep it off the floor. */
+const SHIELD = new Vector3(0, -0.1, -1.05);
+const SHIELD_LIFT = 0.5;
+const SHIELD_SIZE = 0.85;
 
 export interface PlayerPose {
   position: Vector3;
@@ -61,6 +71,7 @@ export class PlayerModel {
   private readonly swordParts: SwordParts;
   private readonly rifleParts: RifleParts;
   private readonly trail: SwordTrail;
+  private readonly shield: SwordShield;
   private swings = 0;
   /** The turns of the arm and of the sword when the latest swing began. */
   private readonly startArm = new Vector3();
@@ -89,7 +100,8 @@ export class PlayerModel {
     this.swordParts = new SwordParts(this.weapons.sword, arsenal);
     this.rifleParts = new RifleParts(this.weapons.rifle, arsenal);
     this.trail = new SwordTrail(arsenal.sword);
-    this.group.add(this.trail.mesh);
+    this.shield = new SwordShield(arsenal.sword.tuning.color, SHIELD_SIZE);
+    this.group.add(this.trail.mesh, this.shield.mesh);
     for (const id of WEAPON_IDS) {
       this.weapons[id].position.copy(HAND);
       this.rightArm.add(this.weapons[id]);
@@ -121,6 +133,7 @@ export class PlayerModel {
     for (const id of WEAPON_IDS) this.weapons[id].visible = id === this.arsenal.currentId;
     this.swordParts.update(pose.seconds);
     this.trail.mesh.visible = false;
+    this.shield.update(this.swordParts);
     this.head.rotation.y = 0;
     if (this.arsenal.currentId === 'sword') this.holdSword(pose.crouch, lean);
     else this.holdRifle(pose.pitch, pose.seconds);
@@ -154,15 +167,8 @@ export class PlayerModel {
 
   /** The cutting edge points away from the body, and goes first in every move. */
   private holdSword(crouch: number, lean: number): void {
-    const { swingAge, swingCount, blockAge } = this.arsenal.sword;
+    const { swingAge, swingCount } = this.arsenal.sword;
     const { sword } = this.weapons;
-    if (blockAge !== null) {
-      // The arm points ahead, and the blade whirls around it like a wheel.
-      this.rightArm.rotation.set(1.5 - lean, 0.5, 0);
-      // Never more than one turn, or a swing that follows would unwind all of them.
-      sword.rotation.set(0, (blockAge * WHIRL_SPEED) % (2 * Math.PI), Math.PI);
-      return;
-    }
     if (swingCount !== this.swings) {
       this.swings = swingCount;
       this.startArm.setFromEuler(this.rightArm.rotation);
@@ -186,6 +192,30 @@ export class PlayerModel {
     });
     this.rightArm.rotation.copy(arm);
     sword.rotation.copy(turn);
+    this.raiseGuard(crouch, lean);
+  }
+
+  /** From where the arms and the sword are into the guard. */
+  private raiseGuard(crouch: number, lean: number): void {
+    const { leftArm, rightArm, shield } = this;
+    const { sword } = this.weapons;
+    const { guarding, jolt } = this.swordParts;
+    if (guarding === 0) return;
+    const raise = (arm: Object3D, guard: Vector3) => {
+      const from = new Vector3().setFromEuler(arm.rotation);
+      // An attack that is stopped pushes the arms back.
+      const to = new Vector3(guard.x - lean - 0.25 * jolt, guard.y, guard.z);
+      arm.rotation.setFromVector3(from.lerp(to, guarding));
+    };
+    raise(rightArm, GUARD_RIGHT_ARM);
+    raise(leftArm, GUARD_LEFT_ARM);
+    const upright = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -lean);
+    const turn = rightArm.quaternion.clone().invert().multiply(upright).multiply(GUARD_TURN);
+    sword.quaternion.slerp(turn, guarding);
+    // The shield stands upright, however the body leans.
+    const place = SHIELD.clone().setY(SHIELD.y + SHIELD_LIFT * crouch);
+    shield.mesh.position.copy(place.applyQuaternion(upright)).add(CHEST);
+    shield.mesh.rotation.x = -lean;
   }
 
   /** How far the body turns along with a swing. */

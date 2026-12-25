@@ -1,5 +1,5 @@
 import { Scene, Vector3 } from 'three';
-import { WEAPON_IDS, type ArsenalTuning } from './combat/Arsenal';
+import { WEAPON_IDS, type ArsenalTuning, type WeaponId } from './combat/Arsenal';
 import { Combat, type TargetsTuning } from './combat/Combat';
 import { COMBAT_SOUNDS, CombatSounds, type CombatSound } from './combat/CombatSounds';
 import { CombatView } from './combat/CombatView';
@@ -34,6 +34,7 @@ import { Checkpoints } from './world/Checkpoints';
 import { MaterialLibrary, type MaterialsData } from './world/MaterialLibrary';
 import { addRoomColliders } from './world/roomColliders';
 import type { RoomData } from './world/roomData';
+import { drawSilhouette, type Silhouette } from './ui/silhouette';
 import { RoomView } from './world/RoomView';
 import { SafeZones } from './world/SafeZones';
 
@@ -84,6 +85,7 @@ export class Game {
   private readonly checkpoints: Checkpoints;
   private readonly input: Input;
   private readonly hud: Hud;
+  private readonly silhouettes: Record<WeaponId, Silhouette>;
   private readonly menu: Menu;
 
   private constructor(files: GameFiles, canvas: HTMLCanvasElement, ui: HTMLElement) {
@@ -129,6 +131,12 @@ export class Game {
       },
     );
     confirmLeaving(() => this.input.isHeld('crouch'));
+    const { sword, rifle } = files.arsenalTuning;
+    this.silhouettes = {
+      // Both point to the left. The sword is seen from its flat side, with the edge down.
+      sword: drawSilhouette(models.create(sword.model), ({ x, z }) => [z, x]),
+      rifle: drawSilhouette(models.create(rifle.model), ({ y, z }) => [z, -y]),
+    };
     this.hud = new Hud(ui, keyName(files.bindings.reload[0]));
     this.menu = new Menu(ui, this.settings, files.bindings, {
       onPlay: () => void this.play(),
@@ -284,6 +292,7 @@ export class Game {
       keyColors: this.puzzles.heldKeys.map(({ data }) => data.color),
       weaponName: combat.arsenal.current.tuning.name,
       weapon: combat.arsenal.current.status,
+      silhouette: this.silhouettes[combat.arsenal.currentId],
       scoped,
     });
     const weaponInView = settings.values.view === 'first' && !scoped;

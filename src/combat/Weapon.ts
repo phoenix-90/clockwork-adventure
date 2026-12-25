@@ -37,6 +37,8 @@ export interface WeaponStatus {
   /** The part of `level` that the coming shot will use. */
   spending: number;
   color: string;
+  /** Number of batteries that `level` is divided into. 0 if the weapon needs none. */
+  cells: number;
   hint: 'none' | 'empty' | 'reloading';
 }
 

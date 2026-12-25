@@ -27,7 +27,7 @@ export interface PlayerVictim extends Victim {
 
 /** Something that the player holds up against attacks. */
 export interface Guard {
-  /** Returns where it stops an attack that comes from a point, or null if it does not. */
+  /** Stops an attack that comes from a point, and returns where. Null if it lets it through. */
   catches(from: Vector3): Vector3 | null;
 }
 

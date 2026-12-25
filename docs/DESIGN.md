@@ -94,8 +94,8 @@ assets/       everything meant to be edited without touching code
 - **You walk at 10 m/s and sprint at 15 m/s.** Starting and stopping are quick enough to take as long as
   at lower speeds, and slides are scaled along. Steering in the air is not stronger, because that would
   make wall jumps climb higher. A walking jump goes 7.5 m far, a sprinting jump 11 m.
-- **Holding the right mouse button blocks with the sword** (`LaserSword.catches`). The blade whirls in
-  front of you and stops all damage and pushes from the front half, also from above. Attacks from behind
+- **Holding the right mouse button blocks with the sword** (`LaserSword.catches`). You hold it
+  across, and it makes a shield of light in the shape of a cog. That stops all damage and pushes from the front half, also from above. Attacks from behind
   still hit: `block.arcDegrees` in `weapons.json` sets how much is covered, 360 is all around. A swing
   that has begun is finished first. Falling into a pit still hurts.
 - **Blocking slows you down** by a share that the player chooses in the settings, 50% at first. With any
@@ -116,7 +116,7 @@ assets/       everything meant to be edited without touching code
   open. The movement follows the charge and has no clock of its own: a new `reloadTime` needs no other
   change. Putting the rifle away or pausing lets go of a powered-up shot without firing.
 - **Power colours** go from blue over violet and pink to gold. They show on the rifle, the
-  ring around the crosshair, the charge bar and the laser itself.
+  ring around the crosshair, the batteries on the weapon panel and the laser itself.
 - **A rifle shot at full power goes through everyone in its way,** with full damage and push for each,
   until a wall, a closed door or the edge of a safe zone stops it. Any weaker shot stops at the first
   hit. `piercing` on a `Strike` does this, so other weapons can use it too. In third person the shot
@@ -142,7 +142,15 @@ assets/       everything meant to be edited without touching code
   button, the sword does not return to rest in between. The blade passes the middle at `hitMoment`, so
   what you see fits what is hit. The trail of light is worked out from the same movement and not
   recorded, so it is smooth at any frame rate and stands still in the pause.
-- **The cutting edge points away from you,** and goes first in swings and while the blade whirls.
+- **The cutting edge points away from you,** and goes first in swings. When you block, it points ahead.
+- **A block shows when it works** (`src/combat/SwordShield.ts`): the shield flashes and the sword is
+  pushed back. The middle of the shield is nearly clear, so that you can see who attacks.
+- **All texts are at the bottom of the screen,** between the health and the weapon, or below them in a
+  narrow window. The middle only has the crosshair, with a ring around it while you power up a shot.
+- **The weapon panel shows a silhouette of the weapon** (`src/ui/silhouette.ts`). It is drawn from the
+  model when the game starts, so a changed or new model needs no extra picture.
+- **The rifle's charge is shown as four batteries,** the same four that you put into it. Each is enough
+  for one quick shot. While you power up a shot, the part it will use takes its colour. Empty ones blink.
 - **The sword's light is cyan,** like in the picture it was made after. It is close to the blue of a weak
   rifle shot, but enemies shoot red, so you can still tell your own light from theirs. `color` in
   `weapons.json` sets the sparks when you block. The light on the model itself has its own colour in

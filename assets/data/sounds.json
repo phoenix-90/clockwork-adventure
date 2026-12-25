@@ -1,6 +1,6 @@
 {
   "swing": { "file": "sword-swing.wav", "volume": 0.45, "pitchSpread": 0.12 },
-  "blocking": { "file": "sword-whirl.wav", "volume": 0.35 },
+  "blocking": { "file": "sword-guard.wav", "volume": 0.35 },
   "blocked": { "file": "sword-block.wav", "volume": 0.75, "pitchSpread": 0.1 },
   "swordHit": { "file": "sword-hit.wav", "volume": 0.6, "pitchSpread": 0.12 },
   "shot": { "file": "rifle-shot.wav", "volume": 0.55, "pitchSpread": 0.06 },

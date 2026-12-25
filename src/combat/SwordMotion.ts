@@ -1,7 +1,9 @@
 import { Euler, MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import { WHIRL_SPEED, type LaserSword } from './LaserSword';
+import { turnSword } from './guardPose';
+import type { LaserSword } from './LaserSword';
 import { swingAt, swingSide } from './swing';
 import type { SwordParts } from './SwordParts';
+import { SwordShield } from './SwordShield';
 import { SwordTrail } from './SwordTrail';
 
 /** Where the sword is held, relative to the eyes. */
@@ -11,9 +13,14 @@ const REST_TURN = new Vector3(0.95, 0.35, 0.35 - Math.PI / 2);
 /** Turned to show its side while it unfolds. */
 const UNFOLD = new Vector3(0.36, -0.52, -1);
 const UNFOLD_TURN = new Vector3(0.95, 0.35, 0.9 - Math.PI / 2);
-/** Below the crosshair, so that you can see what you are blocking. */
-const BLOCK = new Vector3(0, -0.3, -1.5);
-const RAISE_SECONDS = 0.12;
+/** To block, the sword is held across, with the blade below the crosshair and its edge ahead. */
+const GUARD = new Vector3(0.42, -0.4, -1);
+const GUARD_TURN = turnSword(new Vector3(-0.88, 0.42, -0.22), new Vector3(0, 0.75, -0.65));
+const SHIELD = new Vector3(0, -0.03, -1.7);
+const SHIELD_SIZE = 0.8;
+/** Where an attack pushes the sword that stops it, in metres and radians. */
+const JOLT = new Vector3(0.03, -0.05, 0.14);
+const JOLT_TURN = 0.18;
 
 /** A swing turns around this point, on a slope from high on the right to low on the left. */
 const SHOULDER = new Vector3(0.12, -0.28, -0.4);
@@ -28,6 +35,7 @@ const BLADE_LIFT = 0.45;
 /** Moves the sword in first person. */
 export class SwordMotion {
   readonly trail: SwordTrail;
+  readonly shield: SwordShield;
   private swings = 0;
   /** Where the sword was when the latest swing began. */
   private readonly startPosition = new Vector3();
@@ -40,6 +48,8 @@ export class SwordMotion {
   ) {
     model.rotation.order = 'YXZ';
     this.trail = new SwordTrail(sword);
+    this.shield = new SwordShield(sword.tuning.color, SHIELD_SIZE);
+    this.shield.mesh.position.copy(SHIELD);
   }
 
   update(): void {
@@ -55,7 +65,8 @@ export class SwordMotion {
       for (const point of points) point.applyMatrix4(model.matrix);
     });
     this.pose(sword.swingAge);
-    if (sword.blockAge !== null) this.block(sword.blockAge);
+    this.raise();
+    this.shield.update(this.parts);
   }
 
   private pose(swingAge: number): void {
@@ -89,12 +100,14 @@ export class SwordMotion {
     model.rotation.set(turn.x - parts.snap * 0.08, turn.y, turn.z);
   }
 
-  /** From where it is into a wheel in front of you, with the cutting edge first. */
-  private block(age: number): void {
-    const raised = MathUtils.smoothstep(age / RAISE_SECONDS, 0, 1);
-    const upright = new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, Math.PI));
-    const whirl = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), age * WHIRL_SPEED);
-    this.model.position.lerp(BLOCK, raised);
-    this.model.quaternion.slerp(whirl.multiply(upright), raised);
+  /** From where it is into the guard. It breathes a little, and shakes when it stops an attack. */
+  private raise(): void {
+    const { model, parts, sword } = this;
+    const breath = Math.sin((sword.blockAge ?? 0) * 3) * 0.008;
+    const place = GUARD.clone().addScaledVector(JOLT, parts.jolt);
+    place.y += breath;
+    const jolt = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), JOLT_TURN * parts.jolt);
+    model.position.lerp(place, parts.guarding);
+    model.quaternion.slerp(jolt.multiply(GUARD_TURN), parts.guarding);
   }
 }

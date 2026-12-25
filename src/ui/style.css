@@ -96,24 +96,28 @@ body {
   mask: radial-gradient(circle, transparent 17px, #000 17.5px);
 }
 
-.hint {
+/* All texts, at the bottom between the health and the weapon. */
+.captions {
   position: absolute;
   left: 50%;
-  top: calc(50% + 40px);
+  bottom: 24px;
+  width: calc(100% - 580px);
   translate: -50% 0;
-  font-size: 17px;
-  text-shadow: 0 1px 3px #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  text-shadow: 0 1px 4px #000, 0 0 10px #000;
+}
+
+.hint {
+  min-height: 24px;
+  font-size: 19px;
 }
 
 .message {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 28%;
-  padding-inline: 16px;
-  text-align: center;
-  font-size: 28px;
-  text-shadow: 0 2px 6px #000;
+  font-size: 26px;
   opacity: 0;
 }
 
@@ -191,7 +195,98 @@ body {
 
 .weapon {
   right: 24px;
+  width: min(250px, 46vw);
   text-align: right;
+}
+
+.weapon-panel {
+  margin-top: 6px;
+  padding: 12px 14px;
+  background: linear-gradient(#241812d9, #140c08d9);
+  border: 2px solid var(--line);
+  border-top-color: var(--brass);
+  border-radius: 4px;
+}
+
+.silhouette {
+  position: relative;
+  width: 100%;
+  max-height: 84px;
+  margin-bottom: 8px;
+}
+
+.silhouette-body,
+.silhouette-light {
+  position: absolute;
+  inset: 0;
+  mask: center / contain no-repeat;
+}
+
+.silhouette-body {
+  background: var(--ink);
+}
+
+.silhouette-light {
+  background: var(--power);
+}
+
+.weapon-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.weapon-amount {
+  color: var(--power);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The batteries of the rifle. Each holds enough for one quick shot. */
+.batteries {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.battery {
+  position: relative;
+  flex: 1;
+  height: 22px;
+  background: #0d0806;
+  border: 2px solid var(--brass);
+  border-width: 2px 5px;
+  border-radius: 3px;
+}
+
+.liquid,
+.liquid-spending {
+  position: absolute;
+  inset-block: 0;
+}
+
+.liquid {
+  left: 0;
+  width: calc(var(--kept) * 100%);
+  background: linear-gradient(#c4efff, var(--steam) 35%, #3a9cc4);
+}
+
+.liquid-spending {
+  left: calc(var(--kept) * 100%);
+  width: calc((var(--filled) - var(--kept)) * 100%);
+  background: var(--power);
+  box-shadow: 0 0 10px var(--power);
+}
+
+.batteries[data-state='empty'] .battery {
+  border-color: #d8452f;
+  animation: warn 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes warn {
+  to {
+    opacity: 0.4;
+  }
 }
 
 .keys {
@@ -237,15 +332,22 @@ body {
   background: #d8452f;
 }
 
-.fill.waiting {
-  background: var(--steam);
-}
+/* On a narrow screen there is no room between them, so the texts go below. */
+@media (max-width: 1000px) {
+  .captions {
+    bottom: 10px;
+    width: calc(100% - 32px);
+    gap: 0;
+  }
 
-.spending {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  background: var(--power);
+  .message {
+    font-size: 20px;
+  }
+
+  .health,
+  .weapon {
+    bottom: 72px;
+  }
 }
 
 /* Menu */

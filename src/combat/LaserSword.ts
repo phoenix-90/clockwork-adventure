@@ -26,10 +26,7 @@ export interface SwordTuning extends WeaponTuning {
 /** How far in front of your eyes the blade catches attacks. */
 const GUARD_DISTANCE = 1.6;
 
-/** How fast the blade whirls while you block, in radians per second. */
-export const WHIRL_SPEED = 16;
-
-/** Quick swings, and a block: the blade whirls in front of you and lets no attack through. */
+/** Quick swings, and a block: a shield of light in front of you lets no attack through. */
 export class LaserSword implements Weapon, Guard {
   /** How far the current swing is, from 0 to 1, or null when not swinging. */
   progress: number | null = null;
@@ -39,6 +36,8 @@ export class LaserSword implements Weapon, Guard {
   swingAge = Infinity;
   /** Seconds since you started to block, or null when not blocking. */
   blockAge: number | null = null;
+  /** Seconds since the block stopped an attack. */
+  catchAge = Infinity;
   private readonly eyes = new Vector3();
   private readonly facing = new Vector3();
 
@@ -52,11 +51,12 @@ export class LaserSword implements Weapon, Guard {
   }
 
   get status(): WeaponStatus {
-    return { level: this.progress ?? 1, spending: 0, color: this.tuning.color, hint: 'none' };
+    return { level: this.progress ?? 1, spending: 0, color: this.tuning.color, cells: 0, hint: 'none' };
   }
 
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void {
     this.swingAge += dt;
+    this.catchAge += dt;
     // A swing that has begun is finished first. Else a block would be a way to swing faster.
     if (this.progress === null && buttons.secondary) {
       this.blockAge = (this.blockAge ?? 0) + dt;
@@ -82,6 +82,7 @@ export class LaserSword implements Weapon, Guard {
     const toAttacker = from.clone().sub(this.eyes);
     const angle = toAttacker.clone().setY(0).angleTo(this.facing);
     if (angle > MathUtils.degToRad(this.tuning.block.arcDegrees) / 2) return null;
+    this.catchAge = 0;
     return toAttacker.setLength(GUARD_DISTANCE).add(this.eyes);
   }
 
