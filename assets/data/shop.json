@@ -1,0 +1,36 @@
+{
+  "reach": 1.7,
+
+  "potion": { "price": 10, "perLevel": 3, "text": "Drink it to get back {heal} health. You can carry {most}." },
+
+  "weapons": [
+    {
+      "weapon": "gauntlet",
+      "price": 80,
+      "text": "Lightning that jumps from one enemy to the next. The shock freezes an enemy for a moment."
+    },
+    {
+      "weapon": "hammer",
+      "price": 80,
+      "text": "A slow smash that sends enemies flying. Build up steam, and it takes you along like a rocket."
+    },
+    {
+      "weapon": "cannon",
+      "price": 80,
+      "text": "Eight pellets from each barrel, strongest up close. Both at once throw you back, or up."
+    }
+  ],
+
+  "armor": [
+    {
+      "armor": "boots",
+      "price": 100,
+      "text": "Press {jump} again in the air for a second jump. It is ready again when you land."
+    },
+    {
+      "armor": "legs",
+      "price": 80,
+      "text": "Press {dash} for a quick burst in the direction you move. Once in the air, until you land."
+    }
+  ]
+}

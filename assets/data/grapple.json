@@ -11,6 +11,13 @@
   "reelGravityScale": 0.25,
   "minRopeLength": 0.8,
 
+  "enemies": {
+    "pullSpeed": 24,
+    "pullAcceleration": 140,
+    "arrivalDistance": 2.3,
+    "dazeTime": 1
+  },
+
   "swingAcceleration": 14,
   "swingMaxSpeed": 16
 }

@@ -32,10 +32,12 @@ export class GameLoop {
 
     if (!this.paused) {
       this.unspent += frameSeconds;
-      while (this.unspent >= STEP_SECONDS) {
+      while (this.unspent >= STEP_SECONDS && !this.paused) {
         this.handlers.step(STEP_SECONDS);
         this.unspent -= STEP_SECONDS;
       }
+      // A step can pause the game. Then the time that is left is skipped.
+      this.unspent %= STEP_SECONDS;
     }
     this.handlers.draw(this.unspent / STEP_SECONDS, frameSeconds);
   };

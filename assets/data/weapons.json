@@ -37,5 +37,49 @@
       "shake": [0.3, 1],
       "sparks": [18, 70]
     }
+  },
+
+  "gauntlet": {
+    "name": "Tesla gauntlet",
+    "model": "tesla-gauntlet",
+    "color": "#7fd8ff",
+    "muzzle": [-0.02, -0.13, 0],
+
+    "zap": { "damage": 20, "knockback": 1.5, "time": 0.4, "range": 14, "aimDegrees": 14, "energy": 0.1 },
+    "jumps": { "count": 3, "range": 7, "damageShare": 0.8 },
+    "shock": { "damage": 10, "freezeSmall": 2, "freezeBig": 1, "cooldown": 8 },
+    "recharge": { "delay": 0.6, "time": 2.5 }
+  },
+
+  "hammer": {
+    "name": "Steam hammer",
+    "model": "steam-hammer",
+    "color": "#ffb14a",
+
+    "swing": { "damage": 60, "knockback": 12, "time": 0.9, "hitMoment": 0.5, "reach": 3.4, "arcDegrees": 120 },
+    "rocket": {
+      "buildTime": 1.5,
+      "forward": [6, 12],
+      "up": [6, 8],
+      "damage": [50, 150],
+      "radius": [2.5, 4.5],
+      "push": [9, 15],
+      "cooldown": 6
+    }
+  },
+
+  "cannon": {
+    "name": "Scatter cannon",
+    "model": "scatter-cannon",
+    "color": "#ff9a4d",
+    "muzzle": [0, 0.075, -0.84],
+
+    "pellets": 8,
+    "pellet": { "damage": 10, "knockback": 0.9, "fullUntil": 6, "weakFrom": 14, "weakest": 0.25, "range": 30 },
+    "spreadDegrees": 13,
+    "shotInterval": 0.4,
+    "reloadTime": 1.2,
+    "kick": 14,
+    "recoil": { "degrees": [2.5, 7], "time": 0.45 }
   }
 }

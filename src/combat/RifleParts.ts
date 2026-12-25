@@ -102,6 +102,11 @@ export class RifleParts {
     return Math.sin((this.batteries.arrival ?? 0) * Math.PI);
   }
 
+  /** Where the hand with a new battery is, seen from the rifle. */
+  get batteryPlace(): Vector3 {
+    return this.batteries.handPlace;
+  }
+
   update(seconds: number): void {
     const { arsenal, rifle, unfolding } = this;
     const inUse = rifle.power !== null || rifle.scoped > 0 || rifle.reloading;

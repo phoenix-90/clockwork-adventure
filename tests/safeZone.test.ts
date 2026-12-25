@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NO_BUTTONS } from '../src/combat/Weapon';
 import { toVector, type EnemyPlacement, type RoomData } from '../src/world/roomData';
 import { SafeZones } from '../src/world/SafeZones';
 import { Arena, enemiesTuning } from './Arena';
+import { LEVELS, readRoom, SANDBOX } from './rooms';
 
 /** The zone starts at z = 0 and goes on behind the player. Enemies come from negative z. */
 const ZONE = { at: [0, -1, 10], size: [20, 10, 20] } as const;
@@ -137,8 +137,8 @@ describe('safe zone', () => {
   });
 });
 
-describe('test level', () => {
-  const room = JSON.parse(readFileSync('assets/rooms/playground.json', 'utf8')) as RoomData;
+describe.each([SANDBOX, ...LEVELS])('room "%s"', (name) => {
+  const room = readRoom(name);
   const zones = new SafeZones(room.safeZones);
 
   it('starts in a safe zone', () => {

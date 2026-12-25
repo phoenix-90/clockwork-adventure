@@ -10,13 +10,15 @@ import {
   type PlayerTuning,
 } from '../src/player/PlayerController';
 import { addRoomColliders } from '../src/world/roomColliders';
-import { toVector, type RoomData } from '../src/world/roomData';
+import { toVector } from '../src/world/roomData';
 
-// These tests play the real playground with the real tuning files.
+// These tests play the real sandbox with the real tuning files.
+import { readRoom, SANDBOX } from './rooms';
+
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
 const tuning = readAsset<PlayerTuning>('data/player.json');
 const grapple = readAsset<GrappleTuning>('data/grapple.json');
-const room = readAsset<RoomData>('rooms/playground.json');
+const room = readRoom(SANDBOX);
 
 let player: PlayerController;
 let physics: PhysicsWorld;
@@ -397,8 +399,10 @@ describe('ways through the test level', () => {
     return isEdge || isStep;
   }
 
-  it('leads from the safe zone into the first hall', () => {
+  it('leads from the start through the yard and the safe room into the first hall', () => {
     player.teleport(toVector(room.spawn.at));
+    expect(runTo(0, 75)).toBe(true);
+    expect(runTo(0, 38)).toBe(true);
     expect(runTo(0, 26)).toBe(true);
   });
 

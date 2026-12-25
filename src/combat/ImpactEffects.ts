@@ -5,9 +5,16 @@ import { atStrength, type RifleTuning } from './SteamRifle';
 export type ImpactFrame = 'none' | 'light' | 'dark';
 
 const SHAKE_FADE_PER_SECOND = 9;
+const SLAM_SHAKE = 0.5;
+/** The rocket hammer lands, one of its blows hits somebody, and the cannon fires one or two barrels. */
+const ROCKET_SHAKE = 1;
+const HAMMER_SHAKE = 0.45;
+const BLAST_SHAKE = [0.2, 0.5];
+/** Seconds that everything stops when the hammer hits. */
+const HAMMER_FREEZE = 0.06;
 
 /**
- * Makes rifle hits feel heavy: the game freezes, flashes black and white, and shakes. A shot that
+ * Makes heavy hits feel heavy. For the rifle the game freezes, flashes black and white, and shakes. A shot that
  * goes through several victims only does so for the first. One freeze after another would feel
  * like stuttering. The others keep the shaking going.
  */
@@ -32,14 +39,26 @@ export class ImpactEffects {
 
   handle(events: readonly CombatEvent[]): void {
     for (const event of events) {
-      if (event.type !== 'impact' || !event.hurt || event.shotStrength === undefined) continue;
+      if (event.type === 'groundSlam') this.shakeBy(SLAM_SHAKE);
+      if (event.type === 'rocketLands') this.shakeBy(ROCKET_SHAKE);
+      if (event.type === 'blast') this.shakeBy(BLAST_SHAKE[event.barrels - 1]);
+      if (event.type !== 'impact' || !event.hurt) continue;
+      if (event.kind === 'hammer') {
+        this.shakeBy(HAMMER_SHAKE);
+        this.freezeLeft = Math.max(this.freezeLeft, HAMMER_FREEZE);
+      }
+      if (event.shotStrength === undefined) continue;
       const strength = event.shotStrength;
-      this.shake = Math.max(this.shake, atStrength(this.tuning.shake, strength));
+      this.shakeBy(atStrength(this.tuning.shake, strength));
       if (event.followUp) continue;
       this.freezeLeft = atStrength(this.tuning.freezeTime, strength);
       this.frameTime = atStrength(this.tuning.frameTime, strength);
       this.frameLeft = this.frameTime;
     }
+  }
+
+  private shakeBy(amount: number): void {
+    this.shake = Math.max(this.shake, amount);
   }
 
   /** Call for every game step, also while frozen. */

@@ -21,6 +21,8 @@ export type MaterialsData = Record<
     tileSize: number;
     /** 0 (normal) to 1 (fully lit from within). */
     glow?: number;
+    /** True for lights, which get a soft halo around them. */
+    halo?: boolean;
     /** False for glass and the like, which lets the sun through. */
     castsShadow?: boolean;
   }
@@ -62,6 +64,10 @@ export class MaterialLibrary {
       throw new AssetError(`Unknown material "${name}". Known materials: ${known}`);
     }
     return material;
+  }
+
+  hasHalo(name: string): boolean {
+    return this.data[name]?.halo ?? false;
   }
 
   castsShadow(name: string): boolean {

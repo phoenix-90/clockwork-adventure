@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import type { Battlefield } from '../combat/Battlefield';
+import type { Battlefield, Freeze } from '../combat/Battlefield';
 import type { CombatEvent } from '../combat/events';
 import { randomIn, type Range } from '../core/range';
 import { Enemy, SAFE_ZONE_DISTANCE, type EnemyTuning, type Prey } from './Enemy';
@@ -168,6 +168,23 @@ export class Spider extends Enemy {
     this.behave(dt, prey);
     this.slideBack(dt);
     if (this.alive) this.moveBody(1 - Math.exp(-BODY_FOLLOW_SPEED * dt));
+  }
+
+  /** It loses its hold on walls, and drops out of the air. */
+  override shock(freeze: Freeze, push: Vector3): void {
+    super.shock(freeze, push);
+    if (this.flight) {
+      if (this.mood === 'leaping') this.takeOff('falling', new Vector3());
+    } else if (!this.crawler.onFloor) {
+      this.takeOff('falling', this.crawler.up.clone().multiplyScalar(2.5));
+    } else if (this.mood !== 'stunned') {
+      this.recover(freeze.big, 'stalking');
+    }
+  }
+
+  /** It falls and rests by itself. */
+  protected override stayFrozen(dt: number, prey: Prey): void {
+    this.act(dt, prey);
   }
 
   protected goHome(): void {

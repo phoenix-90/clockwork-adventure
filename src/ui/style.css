@@ -5,6 +5,7 @@
   --line: #6b4a2a;
   --brass: #d9a441;
   --steam: #7fe0ff;
+  --exp: #c58bff;
   font-family: Georgia, 'Times New Roman', serif;
   color: var(--ink);
 }
@@ -46,6 +47,30 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
+}
+
+/* Around the enemy that the third person camera is locked on to. */
+.lock-mark {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  border: 2px solid var(--brass);
+  /* Only the corners are left. */
+  mask:
+    conic-gradient(#000 0 0) 0 0 / 14px 14px no-repeat,
+    conic-gradient(#000 0 0) 100% 0 / 14px 14px no-repeat,
+    conic-gradient(#000 0 0) 0 100% / 14px 14px no-repeat,
+    conic-gradient(#000 0 0) 100% 100% / 14px 14px no-repeat;
+  animation: lock-on 0.25s ease-out;
+}
+
+@keyframes lock-on {
+  from {
+    scale: 2.2;
+    opacity: 0;
+  }
 }
 
 /* The drawing is in Crosshair.ts. Lengths in it are pixels. */
@@ -106,11 +131,14 @@ body {
 
 .crosshair[data-shape='lines'] .aim-lines,
 .crosshair[data-shape='arcs'] .aim-arcs,
-.crosshair[data-shape='circle'] .aim-circle {
+.crosshair[data-shape='circle'] .aim-circle,
+.crosshair[data-shape='wedge'] .aim-wedge,
+.crosshair[data-shape='ring'] .aim-ring {
   opacity: 1;
 }
 
-.crosshair[data-usable='false'] :is(.aim, .dot) {
+/* Not on `.aim` itself, or the shapes of the other weapons would show up too. */
+.crosshair[data-usable='false'] :is(.aim path, .aim .circle, .dot) {
   opacity: 0.35;
 }
 
@@ -140,7 +168,7 @@ body {
   }
 }
 
-[data-enemy='true'] :is(.aim-arcs, .aim-circle) {
+[data-enemy='true'] :is(.aim-arcs, .aim-circle, .aim-wedge, .aim-ring) {
   transform: scale(0.8);
 }
 
@@ -264,6 +292,28 @@ body {
     );
 }
 
+/* Little health is left. The less there is, the stronger the edges pulse. */
+.low-health {
+  --strength: calc(0.55 + 0.45 * var(--danger, 0));
+  position: absolute;
+  inset: 0;
+  opacity: var(--strength);
+  box-shadow: inset 0 0 120px 25px #d3180c;
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: calc(0.2 * var(--strength));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .low-health {
+    animation: none;
+  }
+}
+
 .pain {
   position: absolute;
   inset: 0;
@@ -273,6 +323,18 @@ body {
 
 .pain.active {
   animation: fade-out 0.6s ease-out;
+}
+
+/* A potion worked. */
+.healing {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  box-shadow: inset 0 0 130px 20px #45d98a;
+}
+
+.healing.active {
+  animation: fade-out 0.9s ease-out;
 }
 
 @keyframes fade-out {
@@ -301,6 +363,70 @@ body {
   right: 24px;
   width: min(250px, 46vw);
   text-align: right;
+}
+
+/* The rank of your combo. `--rank` is its colour. */
+.combo {
+  position: absolute;
+  right: 24px;
+  /* Above the weapon, also in a low window. */
+  top: clamp(12px, 24%, calc(100% - 420px));
+  width: 104px;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+}
+
+.combo-letter {
+  font-size: 84px;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--rank);
+  text-shadow: 0 2px 3px #000, 0 0 18px var(--rank);
+}
+
+.combo-letter.active {
+  animation: rank-up 0.35s ease-out;
+}
+
+@keyframes rank-up {
+  from {
+    scale: 1.7;
+    filter: brightness(2);
+  }
+}
+
+.combo .bar {
+  margin-top: 12px;
+}
+
+.combo .fill {
+  background: var(--rank);
+}
+
+.combo[data-dropping='true'] .bar {
+  animation: warn 0.4s ease-in-out infinite alternate;
+}
+
+.combo-bonus {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
+.combo-bonus .cog-icon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combo-letter.active,
+  .combo[data-dropping='true'] .bar {
+    animation: none;
+  }
 }
 
 .weapon-panel {
@@ -375,6 +501,11 @@ body {
   background: linear-gradient(#c4efff, var(--steam) 35%, #3a9cc4);
 }
 
+/* Shells instead of batteries. */
+.batteries[data-kind='shells'] .liquid {
+  background: linear-gradient(#ffd9a8, var(--power) 35%, #b5532a);
+}
+
 .liquid-spending {
   left: calc(var(--kept) * 100%);
   width: calc((var(--filled) - var(--kept)) * 100%);
@@ -382,12 +513,12 @@ body {
   box-shadow: 0 0 10px var(--power);
 }
 
-.batteries[data-state='empty'] .battery {
+.batteries:is([data-state='empty'], [data-state='drained']) .battery {
   border-color: #d8452f;
   animation: warn 0.7s ease-in-out infinite alternate;
 }
 
-/* When the sword can block again. */
+/* When the sword can block again, the gauntlet can shock, or the hammer can fly. */
 .block {
   display: flex;
   align-items: center;
@@ -401,6 +532,14 @@ body {
   background: var(--power);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0 19 3v8c0 5-4 9-9 11C5 20 1 16 1 11V3Z'/%3E%3C/svg%3E")
     center / contain no-repeat;
+}
+
+.block[data-kind='shock'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M12 0 3 12h6l-2 10 10-13h-6l3-9Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='rocket'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0c4 3 5 7 5 10l3 4v3l-5-2H7l-5 2v-3l3-4c0-3 1-7 5-10ZM8 17h4l-2 5Z'/%3E%3C/svg%3E");
 }
 
 .block-bar {
@@ -450,6 +589,59 @@ body {
     center / contain no-repeat;
 }
 
+.cogs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.cogs.active .cog-icon {
+  animation: cog-taken 0.25s ease-out;
+}
+
+.cog-icon {
+  width: 26px;
+  height: 26px;
+  background: var(--brass);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M20.4 12.0L23.0 13.0L22.4 15.6L19.7 15.5L17.9 17.9L19.0 20.5L16.8 21.9L15.0 19.9L12.0 20.4L11.0 23.0L8.4 22.4L8.5 19.7L6.1 17.9L3.5 19.0L2.1 16.8L4.1 15.0L3.6 12.0L1.0 11.0L1.6 8.4L4.3 8.5L6.1 6.1L5.0 3.5L7.2 2.1L9.0 4.1L12.0 3.6L13.0 1.0L15.6 1.6L15.5 4.3L17.9 6.1L20.5 5.0L21.9 7.2L19.9 9.0ZM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+@keyframes cog-taken {
+  from {
+    rotate: -45deg;
+    scale: 1.35;
+  }
+}
+
+.exp {
+  margin-bottom: 8px;
+}
+
+.exp.active {
+  animation: ready 0.9s ease-out;
+}
+
+.exp-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 17px;
+}
+
+.exp-number {
+  color: var(--exp);
+  font-variant-numeric: tabular-nums;
+}
+
+.health .exp .fill {
+  background: var(--exp);
+  transition: scale 0.15s;
+}
+
 .safe-label {
   font-size: 17px;
   color: #8df0c4;
@@ -478,6 +670,68 @@ body {
   background: #d8452f;
 }
 
+.health-line {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.potions,
+.potion-bottles {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.potions {
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.potion-key {
+  margin-right: 3px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* An empty one is only its outline. */
+.potion-bottle {
+  width: 16px;
+  height: 26px;
+  background: #ff4766;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 26'%3E%3Cpath d='M5 0h6v3h-1v5c3 1 5 4 5 8v6a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-6c0-4 2-7 5-8V3H5Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Next to the health. The dash fills up from below, and is bright when it is ready. */
+.dash {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 14px);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 15px;
+  color: var(--muted);
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.dash-icon {
+  width: 36px;
+  height: 30px;
+  background: linear-gradient(to top, #ffb27a calc(100% * var(--charge)), #6b4a3a 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M12 1h5l7 10-7 10h-5l7-10ZM2 1h5l7 10-7 10H2l7-10Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.dash[data-ready='false'] {
+  opacity: 0.65;
+}
+
+.potion-bottle[data-full='false'] {
+  background: var(--muted);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 26'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.6' d='M5.8 1h4.4M6.8 2v6.6c-3 1-5 3.8-5 7.4v6a2.2 2.2 0 0 0 2.2 2.2h8a2.2 2.2 0 0 0 2.2-2.2v-6c0-3.6-2-6.4-5-7.4V2'/%3E%3C/svg%3E");
+}
+
 /* On a narrow screen there is no room between them, so the texts go below. */
 @media (max-width: 1000px) {
   .captions {
@@ -493,6 +747,325 @@ body {
   .health,
   .weapon {
     bottom: 72px;
+  }
+}
+
+/* Choosing an upgrade after a level-up */
+
+.upgrade-choice {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Automatic margins instead of centring, so that nothing is cut off on a low screen. */
+  overflow: auto;
+  padding: 16px;
+  text-align: center;
+  background: #140c08c0;
+}
+
+.upgrade-choice h1 {
+  margin: auto 0 6px;
+  font-size: 34px;
+  color: var(--exp);
+}
+
+.upgrade-choice > p {
+  margin: 0 0 24px;
+  font-size: 18px;
+}
+
+.upgrade-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: auto;
+}
+
+.upgrade-card {
+  --kind: var(--steam);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 230px;
+  padding: 18px 16px 14px;
+  background: linear-gradient(#2e2017, #1a110c);
+  border: 2px solid var(--brass);
+  border-top: 6px solid var(--kind);
+  border-radius: 4px;
+  animation: card-in 0.35s ease-out backwards;
+}
+
+.upgrade-card:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.upgrade-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+@keyframes card-in {
+  from {
+    translate: 0 40px;
+    opacity: 0;
+  }
+}
+
+.upgrade-card[data-for='Rifle'] {
+  --kind: #ff8fdc;
+}
+
+.upgrade-card[data-for='Gauntlet'] {
+  --kind: #9db4ff;
+}
+
+.upgrade-card[data-for='Hammer'] {
+  --kind: #ffb14a;
+}
+
+.upgrade-card[data-for='Cannon'] {
+  --kind: #ff8a5c;
+}
+
+.upgrade-card[data-for='Body'] {
+  --kind: #8df0c4;
+}
+
+.upgrade-card[data-for='Hook'] {
+  --kind: #ffd24a;
+}
+
+.upgrade-key {
+  width: 44px;
+  font-size: 28px;
+  line-height: 40px;
+  color: #1a110c;
+  background: var(--brass);
+  border-radius: 4px;
+}
+
+.upgrade-for {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--kind);
+}
+
+.upgrade-card h2 {
+  margin: 2px 0 8px;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.upgrade-card p {
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.upgrade-count {
+  margin-top: auto;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* The shop. It looks like the choice of upgrades. */
+
+.shop-screen h1 {
+  color: var(--brass);
+}
+
+.shop-screen .cogs {
+  margin-bottom: 8px;
+}
+
+.shop-screen .upgrade-cards {
+  margin-bottom: 18px;
+}
+
+/* The open tab is lit. The keys that change it stand at both ends. */
+.shop-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.shop-tab {
+  padding: 6px 18px;
+  font-size: 19px;
+  color: var(--muted);
+  background: #1a110c;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+
+.shop-tab[data-open='true'] {
+  color: #1a110c;
+  background: var(--brass);
+  border-color: var(--brass);
+}
+
+.tab-key {
+  min-width: 30px;
+  padding: 0 6px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--brass);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+
+.shop-notice {
+  min-height: 1.4em;
+  margin-bottom: auto !important;
+  color: #ffb59a;
+}
+
+.shop-card {
+  --power: var(--steam);
+  width: 270px;
+}
+
+.still .shop-card {
+  animation: none;
+}
+
+.shop-card[data-kind='Potion'] {
+  --kind: #8df0c4;
+  --power: #ff4766;
+}
+
+.shop-card[data-kind='Armor'] {
+  --kind: #ff9d5c;
+  --power: #ffb27a;
+}
+
+.shop-card[data-kind='Armor'] .silhouette {
+  width: 130px;
+  max-height: none;
+}
+
+.shop-card[data-state='soldOut'] .upgrade-count {
+  color: var(--muted);
+}
+
+.shop-card .silhouette {
+  margin: 12px 0;
+}
+
+.shop-card .upgrade-count {
+  font-size: 18px;
+  color: var(--brass);
+}
+
+.shop-card[data-state='poor'] .upgrade-count {
+  color: #ff8a70;
+}
+
+.shop-card:is([data-state='owned'], [data-state='free']) .upgrade-count {
+  color: #8df0c4;
+}
+
+/* The shop and the workbench. The cards get narrower to stay next to each other, because you cannot
+   scroll while the game has the mouse. */
+@media (min-width: 761px) {
+  :is(.shop-screen, .workbench-screen) .upgrade-cards {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .shop-screen .shop-card {
+    flex: 0 1 270px;
+    min-width: 0;
+  }
+
+  .workbench-screen .shop-card {
+    flex: 0 1 226px;
+    min-width: 0;
+  }
+}
+
+/* A cog for each time that you can build something. */
+.upgrade-card[data-for='Potions'] {
+  --kind: #ff4766;
+}
+
+.upgrade-card[data-for='Cogs'] {
+  --kind: var(--brass);
+}
+
+.built-steps {
+  display: flex;
+  gap: 6px;
+  margin: auto 0 10px;
+}
+
+.built-steps .cog-icon[data-built='false'] {
+  background: #5a4332;
+}
+
+.workbench-screen .upgrade-count {
+  margin-top: 0;
+}
+
+.shop-card[data-state='complete'] .upgrade-count {
+  color: #8df0c4;
+}
+
+/* On a narrow screen the cards are rows below each other. */
+@media (max-width: 760px) {
+  .upgrade-card {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 14px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+  }
+
+  .upgrade-cards {
+    gap: 10px;
+    width: 100%;
+  }
+
+  .upgrade-key {
+    grid-row: span 4;
+    text-align: center;
+  }
+
+  .upgrade-for {
+    margin: 0;
+  }
+
+  .upgrade-card p {
+    margin-bottom: 4px;
+  }
+
+  /* What you have and the price are at the right, so that all five fit below each other. */
+  .workbench-screen .shop-card {
+    grid-template-columns: 44px 1fr auto;
+    padding: 6px 12px;
+  }
+
+  .workbench-screen .upgrade-key {
+    grid-row: span 3;
+  }
+
+  .workbench-screen .shop-card :is(.upgrade-for, h2, p) {
+    grid-column: 2;
+  }
+
+  .workbench-screen .built-steps {
+    grid-area: 1 / 3 / 3 / 4;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  .workbench-screen .upgrade-count {
+    grid-area: 3 / 3;
+    text-align: right;
   }
 }
 
@@ -556,6 +1129,62 @@ body {
   }
 }
 
+/* Death screen */
+
+.death-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(#3a0d08b3, #140604f2 80%);
+  animation: death-in 0.5s ease-out;
+}
+
+.death-screen h1 {
+  margin: 0;
+  font-size: clamp(48px, 9vw, 112px);
+  line-height: 1;
+  color: #e2553d;
+  text-shadow: 0 2px 0 #4d130a, 0 4px 18px #000;
+}
+
+.death-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(260px, 100%);
+  /* Clicks that were meant for the fight must not press a button. */
+  animation: buttons-wait 0.7s;
+}
+
+.death-buttons button {
+  padding: 14px 20px;
+  font-size: 22px;
+}
+
+.death-screen .notice {
+  max-width: 40ch;
+  margin: 0;
+}
+
+@keyframes death-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes buttons-wait {
+  from,
+  99% {
+    visibility: hidden;
+  }
+}
+
 /* Menu */
 
 .menu {
@@ -598,6 +1227,12 @@ h2 {
   color: var(--steam);
 }
 
+.owned-upgrades {
+  margin: 0 0 18px;
+  color: var(--exp);
+}
+
+.owned-upgrades:empty,
 .notice:empty {
   display: none;
 }
@@ -635,19 +1270,238 @@ button.primary {
   gap: 24px 36px;
 }
 
-.controls {
+.key-help {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.key-help[data-locked='true'] {
+  padding: 8px 12px;
+  font-size: 18px;
+  color: #ffd24a;
+  background: #0d0806;
+  border: 2px solid var(--brass);
+  border-radius: 4px;
+}
+
+/* Tabs of the menu */
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--line);
+}
+
+.tab {
+  padding: 9px 22px;
+  margin-bottom: -2px;
+  background: none;
+  border: 2px solid transparent;
+  border-bottom-color: var(--line);
+  color: var(--muted);
+}
+
+.tab:hover {
+  border-color: transparent transparent var(--brass);
+  color: var(--ink);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--brass);
+  background: var(--panel);
+  border-color: var(--line) var(--line) var(--panel);
+}
+
+/* The inventory: a slot on each side of your character, and all weapons below. */
+
+.inventory-character {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 7px 16px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.inventory-character .character-preview {
   margin: 0;
 }
 
-.controls dt {
+.slot,
+.weapon-card {
+  --power: var(--steam);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  background: linear-gradient(#2e2017, #1a110c);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+
+.slot[aria-pressed='true'] {
+  border-color: var(--brass);
+  box-shadow: 0 0 14px #d9a44160;
+}
+
+.slot-label {
   color: var(--brass);
 }
 
-.controls dd {
+.slot-column {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.weapon-cards + h2 {
+  margin-top: 18px;
+}
+
+.slot[data-empty='true'] {
+  border-style: dashed;
+}
+
+.slot[data-empty='true'] strong {
+  color: var(--muted);
+}
+
+.slot-picture {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 92px;
+}
+
+:is(.slot, .weapon-card) .silhouette {
   margin: 0;
+}
+
+.slot-key,
+.weapon-state {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.weapon-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+
+.weapon-card .silhouette {
+  height: 64px;
+  aspect-ratio: auto !important;
+}
+
+.weapon-card[data-equipped='true'] {
+  border-color: var(--brass);
+}
+
+.weapon-card[data-equipped='true'] .weapon-state {
+  color: #8df0c4;
+}
+
+.weapon-card:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--line);
+}
+
+.weapon-card:disabled .silhouette {
+  opacity: 0.35;
+}
+
+/* It is yours, but only a safe zone lets you change it. */
+.weapon-card[data-locked='true'] .silhouette {
+  opacity: 0.65;
+}
+
+@media (max-width: 700px) {
+  .inventory-character {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inventory-character .character-preview {
+    grid-row: 1;
+    grid-column: span 2;
+    justify-self: center;
+  }
+}
+
+/* Stays in view when you change a key further down. */
+.key-notice {
+  position: sticky;
+  /* The padding of the menu. */
+  top: -16px;
+  margin-bottom: 6px;
+  padding: 6px 0;
+  background: var(--panel);
+}
+
+.key-list {
+  margin-bottom: 14px;
+}
+
+.key-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid #6b4a2a60;
+}
+
+.key-how {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.key-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  max-width: 220px;
+}
+
+.key-button {
+  min-width: 32px;
+  padding: 4px 9px;
+  color: var(--brass);
+}
+
+.key-button.add {
+  color: var(--muted);
+}
+
+.key-button.missing {
+  color: #ff9a7a;
+  border-color: #c4512f;
+}
+
+/* Covers the menu while it waits for a key. */
+.key-catcher {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #140c08d0;
+  outline: none;
+}
+
+.key-catcher .panel {
+  width: min(420px, 100%);
+  text-align: center;
+}
+
+.key-catcher .buttons {
+  justify-content: center;
+  margin: 18px 0 0;
 }
 
 .setting {
@@ -700,7 +1554,7 @@ button.primary {
 /* The crosshair as it looks in the game, on the colours of the walls. */
 .crosshair-preview {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin-bottom: 8px;
   font-size: 14px;
   text-align: center;

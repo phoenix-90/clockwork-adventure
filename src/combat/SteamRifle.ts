@@ -45,6 +45,9 @@ export interface RifleTuning extends WeaponTuning {
 /** Rounding may leave a shot at full power just below 1. */
 const FULL_STRENGTH = 0.9999;
 
+/** A shot stronger than this is a heavy one: it sounds different, and counts as another attack. */
+export const POWER_SHOT_STRENGTH = 0.35;
+
 /** The charge is divided into this many batteries. Each holds enough for one quick shot. */
 export const BATTERIES = 4;
 
@@ -139,9 +142,14 @@ export class SteamRifle implements Weapon {
     this.scoped = 0;
   }
 
+  /** What is loaded already stays loaded. */
+  stopReload(): void {
+    this.reloading = false;
+  }
+
   reset(): void {
     this.interrupt();
-    this.reloading = false;
+    this.stopReload();
     this.charge = 1;
   }
 
@@ -196,6 +204,7 @@ export class SteamRifle implements Weapon {
         knockback: atStrength(tuning.knockback, strength),
         shotStrength: strength,
         piercing: isFullPower(strength),
+        move: strength > POWER_SHOT_STRENGTH ? 'powerShot' : 'quickShot',
       },
       hits: 'enemies',
     });

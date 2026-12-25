@@ -3,11 +3,13 @@ import { Box3, Ray, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { MaterialsData } from '../src/world/MaterialLibrary';
 import { addRoomColliders } from '../src/world/roomColliders';
-import { centreOf, toVector, type BoxData, type RoomData, type Triple } from '../src/world/roomData';
+import { centreOf, toVector, type BoxData, type Triple } from '../src/world/roomData';
 import { Arena, enemiesTuning, PLAYER_WIDTH } from './Arena';
 
+import { readRoom, SANDBOX } from './rooms';
+
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
-const room = readAsset<RoomData>('rooms/playground.json');
+const room = readRoom(SANDBOX);
 const materials = readAsset<MaterialsData>('data/materials.json');
 
 const UP = new Vector3(0, 1, 0);
@@ -32,12 +34,15 @@ const highRooms: Space[] = [
 ];
 const spaces: Space[] = [
   ...highRooms,
+  { name: 'side area of the yard', x: [-34, -21], z: [48, 69], top: 6.9, ceiling: 7 },
   { name: 'safe room', x: [-8, 8], z: [31, 45], top: 7.9, ceiling: 8 },
   { name: 'key room', x: [-20, -7], z: [83, 97], top: 7.3, ceiling: 7.4 },
   { name: 'shooting room', x: [-6, 6], z: [83, 97], top: 7.3, ceiling: 7.4 },
   { name: 'running room', x: [7, 20], z: [83, 97], top: 7.3, ceiling: 7.4 },
   { name: 'crawl hall', x: [21, 27], z: [52, 97], top: 7.3, ceiling: 7.4 },
 ];
+/** The samples of the levels are behind the halls, and some of them are under the open sky. */
+const inHalls = ({ at }: { at: Triple }) => at[2] < 98;
 const named = (list: Space[]) => list.map((space) => [space.name, space] as const);
 
 /** Places all over a room, up to 5 cm from its walls. */
@@ -96,7 +101,7 @@ describe('ceilings of the test level', () => {
   it('are above all cogs, and all chimneys end inside them', () => {
     const planks = room.boxes.filter(({ at, material }) => at[1] === 18 && material === 'planks').map(boxAt);
     for (const { at, radius } of room.cogs) expect(at[1] + radius).toBeLessThan(18);
-    const chimneys = room.cylinders.filter(({ at, height, turn }) => !turn && at[1] + height > 15);
+    const chimneys = room.cylinders.filter(inHalls).filter(({ at, height, turn }) => !turn && at[1] + height > 15);
     expect(chimneys).toHaveLength(4);
     for (const { at, radius, height } of chimneys) {
       const end = new Vector3(at[0], at[1] + height, at[2]);

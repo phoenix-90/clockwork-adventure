@@ -10,6 +10,8 @@ export interface BoltData {
   range: number;
   strike: Strike;
   hits: 'enemies' | 'player';
+  /** What it looks like. A streak of light if left out. */
+  look?: 'blade';
 }
 
 /** One laser bolt in flight. */

@@ -1,7 +1,18 @@
-// The first version of every model, as a list of shapes. The player is in player-shapes.mjs.
+// The first version of every model, as a list of shapes. The player is in player-shapes.mjs,
+// the enemies of the sky fleet in sky-shapes.mjs and captain-shapes.mjs, the samurai in
+// samurai-shapes.mjs, the ninja in ninja-shapes.mjs, and the hammer and cannon in weapon-shapes.mjs.
 // Measurements are in Blockbench units: 16 units are 1 metre.
 // Models look towards -Z. x is right, y is up.
+import { harpoonerParts } from './captain-shapes.mjs';
+import { ninjaParts } from './ninja-shapes.mjs';
+import { dashLegsParts, jumpBootsParts } from './armor-shapes.mjs';
 import { playerParts } from './player-shapes.mjs';
+import { potionParts } from './potion-shapes.mjs';
+import { gauntletParts, shopParts } from './shop-shapes.mjs';
+import { samuraiParts } from './samurai-shapes.mjs';
+import { balloonMineParts } from './sky-shapes.mjs';
+import { cannonParts, hammerParts } from './weapon-shapes.mjs';
+import { workbenchParts } from './workbench-shapes.mjs';
 import { box, group, degrees, rod, round, tube, wheel, ball, pipe, around, scroll } from './shapes.mjs';
 
 /** The head of a bolt on the side of the drone. */
@@ -243,6 +254,14 @@ function feather(number, start, angle, length) {
 }
 
 export const models = {
+  'tesla-gauntlet': gauntletParts(),
+  'steam-hammer': hammerParts(),
+  'scatter-cannon': cannonParts(),
+  'shop-stall': shopParts(),
+  workbench: workbenchParts(),
+  'heal-potion': potionParts(),
+  'jump-boots': jumpBootsParts(),
+  'dash-legs': dashLegsParts(),
   // The open back with the cables is on the left, the cutting edge on the right.
   'laser-sword': [
     // Handle, wrapped in crossed bands of gold.
@@ -520,6 +539,11 @@ export const models = {
       ...flameTongue(0.6, 2, 3, 1.1),
     ]),
   ],
+
+  'balloon-mine': balloonMineParts,
+  harpooner: harpoonerParts,
+  samurai: samuraiParts,
+  ninja: ninjaParts,
 
   'target-dummy': [
     box('foot', 'iron', [-5, 0, -5], [5, 1.2, 5]),

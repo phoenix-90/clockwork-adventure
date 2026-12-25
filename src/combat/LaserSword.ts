@@ -146,7 +146,7 @@ export class LaserSword implements Weapon, Guard {
 
   private hit(wielder: Wielder): void {
     const { reach, arcDegrees, damage, knockback } = this.tuning.swing;
-    const strike = { damage, color: this.tuning.color, knockback };
+    const strike = { damage, color: this.tuning.color, knockback, move: 'sword' } as const;
     this.battlefield.hitArc(wielder.eyes, this.direction(wielder), reach, arcDegrees, strike);
   }
 

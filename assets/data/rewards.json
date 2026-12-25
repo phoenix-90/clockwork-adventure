@@ -1,0 +1,40 @@
+{
+  "startingCogs": 0,
+
+  "levels": { "firstExp": 10, "moreExpPerLevel": 2 },
+
+  "drops": {
+    "burstSpeed": [2.5, 5],
+    "pullRange": 6,
+    "comesAfter": 8
+  },
+
+  "combo": {
+    "points": {
+      "sword": 6,
+      "quickShot": 10,
+      "powerShot": 24,
+      "zap": 7,
+      "shock": 14,
+      "smash": 14,
+      "rocket": 22,
+      "oneBarrel": 12,
+      "bothBarrels": 18,
+      "groundSlam": 12,
+      "hookPull": 10
+    },
+    "repeats": [1, 0.7, 0.4, 0.2],
+    "crowdShare": 0.5,
+    "wait": 4,
+    "moveWait": 2.5,
+    "drain": 5,
+    "mercy": 1.5,
+    "ranks": [
+      { "name": "D", "size": 15, "extraCogs": 0 },
+      { "name": "C", "size": 20, "extraCogs": 0.2 },
+      { "name": "B", "size": 25, "extraCogs": 0.4 },
+      { "name": "A", "size": 30, "extraCogs": 0.6 },
+      { "name": "S", "size": 40, "extraCogs": 1 }
+    ]
+  }
+}

@@ -67,10 +67,19 @@ export class ModelLibrary {
     return copyModel(model);
   }
 
-  /** Like `create`, but only its rotors can move. Everything else is joined, to draw it faster. */
-  createStill(name: string): Object3D {
-    const still = this.stillModels.get(name) ?? joinGroups(this.create(name));
-    this.stillModels.set(name, still);
+  /**
+   * Like `create`, but only its rotors can move. Everything else is joined, to draw it faster.
+   * `pose` can turn its parts before that.
+   */
+  createStill(name: string, pose?: (model: Object3D, name: string) => void): Object3D {
+    const key = pose ? `${name}, posed` : name;
+    let still = this.stillModels.get(key);
+    if (!still) {
+      const model = this.create(name);
+      pose?.(model, name);
+      still = joinGroups(model);
+      this.stillModels.set(key, still);
+    }
     return copyModel(still);
   }
 

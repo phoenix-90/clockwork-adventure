@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { crosshairPoint, type AimRay } from '../physics/aim';
-import type { CharacterBody, MovingBox, PhysicsWorld } from '../physics/PhysicsWorld';
+import type { CharacterBody, HitShape, MovingBox, PhysicsWorld, RayHit } from '../physics/PhysicsWorld';
 
 export interface GrappleTuning {
   /** Rope length. A hook that gets this far without hitting anything comes back. */
@@ -19,6 +19,17 @@ export interface GrappleTuning {
   reelGravityScale: number;
   minRopeLength: number;
 
+  /** What happens when the hook catches an enemy. */
+  enemies: {
+    /** How fast small ones come to you. Big ones pull you in at `reelSpeed`. */
+    pullSpeed: number;
+    pullAcceleration: number;
+    /** The hook lets go when the two of you are this close, in metres. */
+    arrivalDistance: number;
+    /** Seconds in which a small one cannot do anything after it was pulled in. */
+    dazeTime: number;
+  };
+
   swingAcceleration: number;
   swingMaxSpeed: number;
 }
@@ -26,6 +37,20 @@ export interface GrappleTuning {
 export interface HookButtons {
   fire: boolean;
   reel: boolean;
+}
+
+/** An enemy, as the hook sees it. */
+export interface Catch {
+  readonly hitBox: HitShape;
+  readonly alive: boolean;
+  /** Small ones are pulled to you. Big ones pull you to them. */
+  readonly small: boolean;
+  /** The hook bites. */
+  provoke(): void;
+  /** Moves it with this velocity during the next step, instead of its own. */
+  tow(velocity: Vector3): void;
+  /** It cannot do anything for some seconds. */
+  daze(seconds: number): void;
 }
 
 /** The player's side of the rope. */
@@ -46,6 +71,10 @@ const HANGING_DAMPING = 8;
 const RETURN_SIDEWAYS_DAMPING = 10;
 const CATCH_DISTANCE = 0.6;
 const MAX_CORRECTION_PER_STEP = 0.2;
+/** The claw is this share of the way from the middle of an enemy to the edge of its hit box. */
+const GRIP_DEPTH = 0.6;
+/** Speed that is left when a big enemy has pulled you in, in m/s. */
+const ARRIVAL_SPEED = 4;
 
 /** The hook and its rope: how it flies, where it sticks and how it moves the player. */
 export class GrapplingHook {
@@ -53,11 +82,20 @@ export class GrapplingHook {
   readonly velocity = new Vector3();
   phase: HookPhase = 'stowed';
   reeling = false;
+  /** Finds the enemy that a hit box belongs to. Null for everything the hook flies through. */
+  findCatch: (hitBox: HitShape) => Catch | null = () => null;
+  /** Called each time the hook bites an enemy. */
+  onCatch: () => void = () => {};
 
   private readonly previousPosition = new Vector3();
   private ropeLength = 0;
-  /** The door that the hook is stuck in, and where that door was. */
+  /** The door or lift that the hook is stuck in, and where that was. */
   private stuckIn: { box: MovingBox; place: Vector3 } | null = null;
+  /** The enemy that the hook holds, and where on it, seen from its middle. */
+  private caught: { enemy: Catch; grip: Vector3 } | null = null;
+  private pullSpeed = 0;
+  /** The enemy that the shot was aimed at. The hook goes along with its movement. */
+  private chased: { enemy: Catch; place: Vector3 } | null = null;
   private cooldownLeft = 0;
   private fireWasHeld = false;
   /** Pressing fire early is remembered for as long as the button is held. */
@@ -70,6 +108,16 @@ export class GrapplingHook {
 
   get attached(): boolean {
     return this.phase === 'attached';
+  }
+
+  /** True while you hang on the rope. With a small enemy on it, you are free to move. */
+  get carriesYou(): boolean {
+    return this.attached && !this.caught?.enemy.small;
+  }
+
+  /** True while a big enemy pulls you in. */
+  get pullsYouToEnemy(): boolean {
+    return this.carriesYou && this.caught !== null;
   }
 
   get ready(): boolean {
@@ -85,6 +133,8 @@ export class GrapplingHook {
   reset(): void {
     this.phase = 'stowed';
     this.reeling = false;
+    this.caught = null;
+    this.chased = null;
     this.cooldownLeft = 0;
     this.shotRequested = false;
   }
@@ -95,6 +145,8 @@ export class GrapplingHook {
     this.fireWasHeld = buttons.fire;
 
     this.previousPosition.copy(this.position);
+    this.goAlong();
+    this.stayOnCatch();
     if (this.phase === 'stowed') {
       this.cooldownLeft -= dt;
       if (this.shotRequested && this.ready) this.launch(aim, owner);
@@ -104,7 +156,13 @@ export class GrapplingHook {
 
     if (this.phase === 'flying') this.fly(dt, owner);
     else if (this.phase === 'returning') this.windIn(dt, owner);
-    this.reeling = this.attached && buttons.reel;
+    this.pullTogether(dt, owner);
+    this.reeling = this.pullsYouToEnemy || (this.carriesYou && buttons.reel);
+  }
+
+  /** Call after the enemies have moved, so that the claw does not lag behind. */
+  stayOnCatch(): void {
+    if (this.caught) this.position.copy(this.caught.enemy.hitBox.center).add(this.caught.grip);
   }
 
   /** The point the crosshair is on, or null if the rope cannot reach it. */
@@ -116,7 +174,7 @@ export class GrapplingHook {
     const toSeen = seen.clone().sub(owner.chest);
     const direction = toSeen.clone().normalize();
     const reach = toSeen.length() + 0.1;
-    const reachable = this.physics.raycast(owner.chest, direction, reach, owner.body);
+    const reachable = this.look(owner.chest, direction, reach, owner);
     const target = reachable?.point ?? seen;
     return target.distanceTo(owner.chest) <= this.tuning.range ? target : null;
   }
@@ -161,9 +219,13 @@ export class GrapplingHook {
   private launch(aim: AimRay, owner: HookOwner): void {
     const { range, launchSpeed, hookGravity } = this.tuning;
     const farAway = aim.origin.clone().addScaledVector(aim.direction, range);
-    const path = (this.lookAlong(aim, owner) ?? farAway).sub(owner.chest);
+    const target = this.lookAlong(aim, owner) ?? farAway;
+    const path = target.clone().sub(owner.chest);
     const distance = path.length();
     const direction = path.divideScalar(distance || 1);
+    const hitBox = this.look(owner.chest, direction, distance + 0.1, owner)?.hitBox;
+    const enemy = hitBox && this.findCatch(hitBox);
+    this.chased = enemy ? { enemy, place: enemy.hitBox.center.clone() } : null;
 
     // The hook keeps the player's momentum. The launcher corrects its aim for that,
     // so the hook leaves at launchSpeed and still goes where the crosshair points.
@@ -182,10 +244,11 @@ export class GrapplingHook {
   private fly(dt: number, owner: HookOwner): void {
     const fall = 0.5 * this.tuning.hookGravity * dt;
     this.velocity.y -= fall;
-    const speed = this.velocity.length();
-    const direction = this.velocity.clone().divideScalar(speed || 1);
-    const hit = this.physics.raycast(this.position, direction, speed * dt, owner.body);
+    const path = this.velocity.clone().multiplyScalar(dt).add(this.chase());
     this.velocity.y -= fall;
+    const distance = path.length();
+    const direction = path.clone().divideScalar(distance || 1);
+    const hit = this.look(this.position, direction, distance, owner);
 
     if (hit) {
       this.position.copy(hit.point);
@@ -194,20 +257,68 @@ export class GrapplingHook {
       this.ropeLength = hit.point.distanceTo(owner.chest);
       const box = hit.movingBox;
       this.stuckIn = box ? { box, place: box.center.clone() } : null;
+      const enemy = hit.hitBox && this.findCatch(hit.hitBox);
+      if (enemy) this.catch(enemy);
       return;
     }
-    this.position.addScaledVector(direction, speed * dt);
+    this.position.add(path);
     if (this.position.distanceTo(owner.chest) >= this.tuning.range) this.startReturn();
   }
 
-  /** A door shakes the hook off when it moves. */
+  /** How far the enemy it was aimed at has moved since the last step. */
+  private chase(): Vector3 {
+    if (!this.chased?.enemy.alive) return new Vector3();
+    const { enemy, place } = this.chased;
+    const moved = enemy.hitBox.center.clone().sub(place);
+    place.copy(enemy.hitBox.center);
+    return moved;
+  }
+
+  private catch(enemy: Catch): void {
+    const grip = this.position.clone().sub(enemy.hitBox.center).multiplyScalar(GRIP_DEPTH);
+    this.caught = { enemy, grip };
+    this.pullSpeed = 0;
+    enemy.provoke();
+    this.onCatch();
+    this.stayOnCatch();
+  }
+
+  /** Pulls a small enemy to you, and lets go once you and the enemy are close. */
+  private pullTogether(dt: number, owner: HookOwner): void {
+    if (!this.attached || !this.caught) return;
+    const { enemy } = this.caught;
+    const { pullSpeed, pullAcceleration, arrivalDistance, dazeTime } = this.tuning.enemies;
+    const toYou = owner.chest.clone().sub(enemy.hitBox.center);
+    const missing = toYou.length() - arrivalDistance;
+    if (enemy.small) {
+      this.pullSpeed = Math.min(pullSpeed, this.pullSpeed + pullAcceleration * dt);
+      enemy.tow(toYou.setLength(Math.max(0, Math.min(this.pullSpeed, missing / dt))));
+    }
+    if (missing > 0.01) return;
+    if (enemy.small) enemy.daze(dazeTime);
+    else owner.velocity.clampLength(0, ARRIVAL_SPEED);
+    this.startReturn();
+  }
+
+  /** A lift takes the hook with it. */
+  private goAlong(): void {
+    if (!this.attached || !this.stuckIn?.box.carriesHook) return;
+    const { box, place } = this.stuckIn;
+    this.position.add(box.center).sub(place);
+    place.copy(box.center);
+  }
+
+  /** A door shakes the hook off when it moves, and a destroyed enemy cannot hold it. */
   private lostHold(): boolean {
+    if (this.caught && !this.caught.enemy.alive) return true;
     return this.attached && this.stuckIn !== null && !this.stuckIn.box.center.equals(this.stuckIn.place);
   }
 
   private startReturn(): void {
     this.phase = 'returning';
     this.reeling = false;
+    this.caught = null;
+    this.stuckIn = null;
   }
 
   /** The rope pulls the hook home. A hook still flying outward has to turn around first. */
@@ -229,8 +340,15 @@ export class GrapplingHook {
   }
 
   private lookAlong(aim: AimRay, owner: HookOwner): Vector3 | null {
-    return crosshairPoint(this.physics, aim, owner.chest, this.tuning.range, owner.body);
+    return crosshairPoint(this.physics, aim, owner.chest, this.tuning.range, owner.body, 'enemies', this.canCatch);
   }
+
+  /** The first thing on a line that the hook can hold on to. */
+  private look(from: Vector3, direction: Vector3, distance: number, owner: HookOwner): RayHit | null {
+    return this.physics.raycast(from, direction, distance, owner.body, 'enemies', this.canCatch);
+  }
+
+  private readonly canCatch = (hitBox: HitShape): boolean => this.findCatch(hitBox)?.alive === true;
 }
 
 /** Speeds something up along a rope, up to `maxSpeed`, and calms sideways movement. */

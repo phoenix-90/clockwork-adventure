@@ -96,6 +96,19 @@ export class Drone extends Enemy {
     this.shootAt(dt, prey, inSight);
   }
 
+  protected override beHelpless(dt: number, _prey: Prey, towedAt: Vector3 | null): void {
+    this.lastShot.age += dt;
+    this.aimingFor = null;
+    if (towedAt) {
+      this.velocity.copy(towedAt);
+      this.move(dt);
+    } else {
+      this.fly(dt, new Vector3());
+    }
+    this.turn(dt, null);
+    this.turnGuns(dt, null);
+  }
+
   protected goHome(): void {
     this.position.copy(this.home);
     this.velocity.set(0, 0, 0);
@@ -158,6 +171,10 @@ export class Drone extends Enemy {
   private fly(dt: number, wish: Vector3): void {
     const change = wish.sub(this.velocity).clampLength(0, this.tuning.acceleration * dt);
     this.velocity.add(change);
+    this.move(dt);
+  }
+
+  private move(dt: number): void {
     const speed = this.velocity.length();
     if (speed < 0.001) return;
     const direction = this.velocity.clone().divideScalar(speed);

@@ -12,6 +12,9 @@ const STATUS: Omit<CrosshairStatus, 'weaponId' | 'onEnemy'> = {
 const EXAMPLES: [label: string, weaponId: WeaponId, onEnemy: boolean][] = [
   ['Sword', 'sword', false],
   ['Rifle', 'rifle', false],
+  ['Gauntlet', 'gauntlet', false],
+  ['Hammer', 'hammer', false],
+  ['Cannon', 'cannon', false],
   ['You would hit', 'rifle', true],
 ];
 

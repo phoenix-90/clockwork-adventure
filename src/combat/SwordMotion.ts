@@ -7,11 +7,11 @@ import { SwordShield } from './SwordShield';
 import { SwordTrail } from './SwordTrail';
 
 /** Where the sword is held, relative to the eyes. */
-const REST = new Vector3(0.46, -0.46, -0.85);
+const REST = new Vector3(0.38, -0.36, -0.92);
 /** Its turns around x, y and z. The cutting edge points away from you. */
 const REST_TURN = new Vector3(0.95, 0.35, 0.35 - Math.PI / 2);
 /** Turned to show its side while it unfolds. */
-const UNFOLD = new Vector3(0.36, -0.52, -1);
+const UNFOLD = new Vector3(0.32, -0.42, -1.02);
 const UNFOLD_TURN = new Vector3(0.95, 0.35, 0.9 - Math.PI / 2);
 /** To block, the sword is held across, with the blade below the crosshair and its edge ahead. */
 const GUARD = new Vector3(0.42, -0.4, -1);

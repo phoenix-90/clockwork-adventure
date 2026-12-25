@@ -1,6 +1,8 @@
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
-import type { ArsenalTuning } from '../combat/Arsenal';
+import type { ArsenalTuning, Carried } from '../combat/Arsenal';
 import type { SettingsData } from '../core/Settings';
+import type { ArmorTuning, Worn } from '../player/armor';
+import { ArmorParts } from '../player/ArmorParts';
 import { PlayerRig } from '../player/PlayerRig';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { Sparks } from '../render/Sparks';
@@ -27,14 +29,16 @@ export class TitleScene {
   readonly camera = new PerspectiveCamera(36, 1, 0.1, 60);
   private readonly rig: PlayerRig;
   private readonly pose: RestingPose;
+  private readonly armor: ArmorParts;
   private readonly room: RoomView;
   private readonly steam = new Sparks(STEAM, 60);
   private time = 0;
 
-  constructor(room: RoomLook, materials: MaterialLibrary, models: ModelLibrary, arsenal: ArsenalTuning) {
+  constructor(room: RoomLook, materials: MaterialLibrary, models: ModelLibrary, arsenal: ArsenalTuning, armor: ArmorTuning) {
     this.room = new RoomView(room, materials, this.scene);
     this.rig = new PlayerRig(models);
     this.pose = new RestingPose(this.rig, models, arsenal);
+    this.armor = new ArmorParts(this.rig, models, armor);
     this.rig.group.rotation.y = TURN;
     this.scene.add(this.rig.group, this.steam.mesh);
   }
@@ -42,6 +46,16 @@ export class TitleScene {
   applySettings(settings: Readonly<SettingsData>): void {
     this.room.applySettings(settings);
     this.rig.applyLook(settings);
+  }
+
+  /** Your character shows the weapons that you carry. */
+  equip(carried: Carried): void {
+    this.pose.equip(carried);
+  }
+
+  /** It also shows the armor that you wear. */
+  wear(worn: Worn): void {
+    this.armor.wear(worn);
   }
 
   /** `aspect` is the width of the screen divided by its height. */

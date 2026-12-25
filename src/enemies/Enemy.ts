@@ -1,20 +1,26 @@
 import { Quaternion, Vector3 } from 'three';
-import type { Attacker, Battlefield, Hittable } from '../combat/Battlefield';
+import type { Attacker, Battlefield, Freeze, Hittable } from '../combat/Battlefield';
 import { Health } from '../combat/Health';
 import type { HitBox } from '../physics/PhysicsWorld';
+import type { Catch } from '../player/GrapplingHook';
+import type { Loot } from '../rewards/Drops';
 import type { Triple } from '../world/roomData';
 
 /** What every enemy in assets/data/enemies.json has. */
 export interface EnemyTuning {
   model: string;
+  /** The grappling hook pulls small ones to you. Big ones pull you to them. */
+  small: boolean;
   health: number;
   hitBox: Triple;
   /** Attacks a player it can see within this distance. */
   noticeRange: number;
   /** Gives up when the player is further than this from its home. */
   leash: number;
-  /** Seconds until a new one appears. 0 means never. */
+  /** Seconds until a new one appears, in rooms where enemies come back. 0 means never. */
   respawnTime: number;
+  /** What it leaves behind when it is destroyed. */
+  drops: Loot;
 }
 
 /** What an enemy knows about the player. */
@@ -32,7 +38,7 @@ const RESPAWN_CLEARANCE = 12;
 export const SAFE_ZONE_DISTANCE = 0.75;
 
 /** What all enemies have in common: health, noticing the player, and coming back. */
-export abstract class Enemy implements Hittable {
+export abstract class Enemy implements Hittable, Catch {
   readonly isMachine = true;
   readonly hitBox: HitBox;
   readonly health: Health;
@@ -41,11 +47,19 @@ export abstract class Enemy implements Hittable {
   secondsSinceHit = Infinity;
   /** True while it is after the player. */
   hunting = false;
+  /** True if a new one appears some time after it was destroyed. */
+  returns = false;
+  /** Called each time it is destroyed, whatever destroyed it. */
+  onDefeat: () => void = () => {};
 
   private readonly previousPosition = new Vector3();
   private readonly previousRotation = new Quaternion();
   private brokenFor = 0;
   private angryFor = 0;
+  private dazedFor = 0;
+  private frozenFor = 0;
+  /** The speed at which the hook moves it in the next step. */
+  private towedAt: Vector3 | null = null;
 
   constructor(
     readonly home: Vector3,
@@ -63,9 +77,40 @@ export abstract class Enemy implements Hittable {
   /** Puts it back at its home, ready for a new fight. */
   protected abstract goHome(): void;
   protected abstract knockBack(push: Vector3): void;
+  /** Instead of `act`, while the hook tows it at a speed, or while it is dazed. Only for small ones. */
+  protected beHelpless(_dt: number, _prey: Prey, _towedAt: Vector3 | null): void {}
+  /** Instead of `act`, while a shock holds it still. Only for big ones. */
+  protected stayFrozen(_dt: number, _prey: Prey): void {}
 
   get alive(): boolean {
     return !this.health.empty;
+  }
+
+  /** True while a shock runs through it. */
+  get shocked(): boolean {
+    return this.alive && this.frozenFor > 0;
+  }
+
+  get small(): boolean {
+    return this.tuning.small;
+  }
+
+  /** Makes it hunt you, wherever you are. */
+  provoke(): void {
+    this.angryFor = ANGRY_SECONDS;
+  }
+
+  tow(velocity: Vector3): void {
+    this.towedAt = velocity.clone();
+  }
+
+  daze(seconds: number): void {
+    this.dazedFor = Math.max(this.dazedFor, seconds);
+  }
+
+  shock({ small, big }: Freeze, _push: Vector3): void {
+    this.frozenFor = Math.max(this.frozenFor, this.small ? small : big);
+    if (this.small) this.daze(small);
   }
 
   drawPosition(blend: number): Vector3 {
@@ -78,16 +123,16 @@ export abstract class Enemy implements Hittable {
 
   takeHit(damage: number, push: Vector3, attacker: Attacker = 'player'): void {
     if (!this.alive) return;
-    if (attacker === 'player') this.angryFor = ANGRY_SECONDS;
+    if (attacker === 'player') this.provoke();
     this.health.damage(damage);
     this.secondsSinceHit = 0;
     this.knockBack(push);
-    if (!this.alive) this.hitBox.setSolid(false);
+    if (!this.alive) this.leave();
   }
 
   step(dt: number, prey: Prey): void {
     if (!this.alive) {
-      this.waitForReturn(dt, prey);
+      if (this.returns) this.waitForReturn(dt, prey);
       return;
     }
     this.previousPosition.copy(this.position);
@@ -95,7 +140,12 @@ export abstract class Enemy implements Hittable {
     this.secondsSinceHit += dt;
     this.angryFor -= dt;
     this.hunting = this.wantsToHunt(prey);
-    this.act(dt, prey);
+    if (this.towedAt || this.dazedFor > 0) this.beHelpless(dt, prey, this.towedAt);
+    else if (this.frozenFor > 0) this.stayFrozen(dt, prey);
+    else this.act(dt, prey);
+    this.towedAt = null;
+    this.dazedFor -= dt;
+    this.frozenFor -= dt;
     this.hitBox.moveTo(this.middle);
   }
 
@@ -106,6 +156,9 @@ export abstract class Enemy implements Hittable {
     this.hunting = false;
     this.brokenFor = 0;
     this.angryFor = 0;
+    this.dazedFor = 0;
+    this.frozenFor = 0;
+    this.towedAt = null;
     this.goHome();
     this.previousPosition.copy(this.position);
     this.previousRotation.copy(this.rotation);
@@ -115,8 +168,13 @@ export abstract class Enemy implements Hittable {
   /** Destroys it at once, for example when it falls into a pit. */
   protected breakApart(): void {
     this.health.damage(this.health.current);
-    this.hitBox.setSolid(false);
+    this.leave();
     this.battlefield.events.emit({ type: 'broken', point: this.middle });
+  }
+
+  private leave(): void {
+    this.hitBox.setSolid(false);
+    this.onDefeat();
   }
 
   protected canSee(target: Vector3): boolean {

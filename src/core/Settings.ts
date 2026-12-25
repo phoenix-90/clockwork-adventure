@@ -3,7 +3,7 @@ export type ShapeDetail = 'low' | 'medium' | 'high';
 export type Gender = 'male' | 'female';
 export type HairStyle = 'swept' | 'long' | 'ponytail' | 'curly' | 'bald';
 export type Beard = 'none' | 'moustache' | 'goatee' | 'full';
-export type CrosshairShape = 'lines' | 'arcs' | 'circle' | 'dot';
+export type CrosshairShape = 'lines' | 'arcs' | 'circle' | 'wedge' | 'ring' | 'dot';
 
 export interface SettingsData {
   /** Playing fills the screen. In a window, browsers keep Ctrl + W for closing the tab. */
@@ -11,6 +11,8 @@ export interface SettingsData {
   /** How much slower you are while blocking with the sword, in percent. */
   blockSlowdown: number;
   view: 'first' | 'third';
+  /** 'lockOn' stays behind you and can hold on to an enemy. 'free' turns around you. */
+  thirdPersonCamera: 'lockOn' | 'free';
   cameraDistance: number;
   fieldOfView: number;
   mouseSensitivity: number;
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   fullScreen: true,
   blockSlowdown: 50,
   view: 'first',
+  thirdPersonCamera: 'lockOn',
   cameraDistance: 4,
   fieldOfView: 80,
   mouseSensitivity: 1,

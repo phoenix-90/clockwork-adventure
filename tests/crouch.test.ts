@@ -13,13 +13,15 @@ import {
 } from '../src/player/PlayerController';
 import { Puzzles } from '../src/puzzles/Puzzles';
 import { addRoomColliders } from '../src/world/roomColliders';
-import type { RoomData, Triple } from '../src/world/roomData';
+import type { Triple } from '../src/world/roomData';
+
+import { readRoom, SANDBOX } from './rooms';
 
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
 const tuning = readAsset<PlayerTuning>('data/player.json');
 const grapple = readAsset<GrappleTuning>('data/grapple.json');
 const arsenal = readAsset<ArsenalTuning>('data/weapons.json');
-const room = readAsset<RoomData>('rooms/playground.json');
+const room = readRoom(SANDBOX);
 
 const SPRINT = { forward: 1, sprint: true };
 const SLIDE = { ...SPRINT, crouch: true };

@@ -16,8 +16,33 @@ const HEIGHT = 1.1;
 const POST_HEIGHT = 1.4;
 const PIXELS_PER_METRE = 160;
 
+/** Puts the names of keys into a text: "Hold {jump}" becomes "Hold Space". */
+export function fillKeyNames(text: string, nameOf: (action: string) => string): string {
+  return text.replace(/\{(\w+)\}/g, (_, action: string) => nameOf(action));
+}
+
 /** A readable sign on a post. */
-export function createSign(data: SignData): Group {
+export class SignView {
+  readonly group: Group;
+  private readonly material: MeshBasicMaterial;
+  private shown: string;
+
+  constructor(private readonly data: SignData) {
+    this.shown = data.text;
+    this.material = new MeshBasicMaterial({ map: drawText(data.text) });
+    this.group = createSign(data, this.material);
+  }
+
+  nameKeys(nameOf: (action: string) => string): void {
+    const text = fillKeyNames(this.data.text, nameOf);
+    if (text === this.shown) return;
+    this.shown = text;
+    this.material.map?.dispose();
+    this.material.map = drawText(text);
+  }
+}
+
+function createSign(data: SignData, writing: MeshBasicMaterial): Group {
   const frame = new MeshLambertMaterial({ color: 0x8a6430 });
   const post = new Mesh(new BoxGeometry(0.12, POST_HEIGHT, 0.12), frame);
   post.position.y = POST_HEIGHT / 2;
@@ -26,10 +51,7 @@ export function createSign(data: SignData): Group {
   board.position.y = POST_HEIGHT + HEIGHT / 2;
   board.castShadow = true;
 
-  const text = new Mesh(
-    new PlaneGeometry(WIDTH, HEIGHT),
-    new MeshBasicMaterial({ map: drawText(data.text) }),
-  );
+  const text = new Mesh(new PlaneGeometry(WIDTH, HEIGHT), writing);
   text.position.set(0, board.position.y, 0.045);
 
   const sign = new Group();

@@ -26,6 +26,7 @@ export class PlayerRig {
   readonly arms: Record<Side, Limb>;
   /** Height of the hips and of the body when standing up straight. */
   private readonly restHeight: number;
+  private readonly restDepth: { hips: number; body: number };
 
   constructor(library: ModelLibrary) {
     this.group = library.create(PLAYER_MODEL);
@@ -39,6 +40,7 @@ export class PlayerRig {
     this.arms = { left: arm('left'), right: arm('right') };
     for (const side of SIDES) this.arms[side].upper.rotation.order = 'YXZ';
     this.restHeight = this.hips.position.y;
+    this.restDepth = { hips: this.hips.position.z, body: this.body.position.z };
   }
 
   applyLook(look: Readonly<CharacterLook>): void {
@@ -49,6 +51,12 @@ export class PlayerRig {
   lift(height: number): void {
     this.hips.position.y = this.restHeight + height;
     this.body.position.y = this.restHeight + height;
+  }
+
+  /** Moves the same parts ahead of the feet, in metres. */
+  shiftAhead(distance: number): void {
+    this.hips.position.z = this.restDepth.hips - distance;
+    this.body.position.z = this.restDepth.body - distance;
   }
 
   /** The middle of a hand, in world space. */

@@ -9,7 +9,7 @@ type KeysOfType<T> = {
 type Control =
   | {
       kind: 'choice';
-      key: 'view' | 'shapeDetail' | 'resolution' | 'crosshairShape' | 'gender' | 'hairStyle' | 'beard';
+      key: 'view' | 'thirdPersonCamera' | 'shapeDetail' | 'resolution' | 'crosshairShape' | 'gender' | 'hairStyle' | 'beard';
       label: string;
       options: [string | number, string][];
       /** Other settings that change along with it. You can still change them afterwards. */
@@ -30,6 +30,12 @@ export const GENERAL_CONTROLS: Control[] = [
   { kind: 'toggle', key: 'fullScreen', label: 'Full screen (without it, Ctrl + W closes the tab)' },
   { kind: 'range', key: 'blockSlowdown', label: 'Slower while blocking', min: 0, max: 100, step: 5, unit: '%' },
   { kind: 'choice', key: 'view', label: 'View', options: [['first', 'First person'], ['third', 'Third person']] },
+  {
+    kind: 'choice',
+    key: 'thirdPersonCamera',
+    label: 'Third person camera',
+    options: [['lockOn', 'Lock-on (behind you)'], ['free', 'Free (turns around you)']],
+  },
   { kind: 'range', key: 'cameraDistance', label: 'Third person distance', min: 2, max: 8, step: 0.5, unit: ' m' },
   { kind: 'range', key: 'fieldOfView', label: 'Field of view', min: 60, max: 110, step: 5, unit: '°' },
   { kind: 'range', key: 'mouseSensitivity', label: 'Mouse speed', min: 0.2, max: 3, step: 0.1, unit: '×' },
@@ -88,7 +94,7 @@ export const CROSSHAIR_CONTROLS: Control[] = [
     kind: 'choice',
     key: 'crosshairShape',
     label: 'Shape',
-    options: [['weapon', 'Fits the weapon'], ['lines', 'Lines'], ['arcs', 'Arcs'], ['circle', 'Circle'], ['dot', 'Only a dot']],
+    options: [['weapon', 'Fits the weapon'], ['lines', 'Lines'], ['arcs', 'Arcs'], ['circle', 'Circle'], ['wedge', 'Wedge'], ['ring', 'Broken ring'], ['dot', 'Only a dot']],
   },
   { kind: 'color', key: 'crosshairColor', label: 'Color' },
   { kind: 'color', key: 'crosshairHitColor', label: 'Color when you would hit' },

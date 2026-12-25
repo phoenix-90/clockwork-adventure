@@ -1,8 +1,8 @@
-import type { BlockStatus, WeaponStatus } from '../combat/Weapon';
+import type { BlockStatus, SpecialStatus, WeaponStatus } from '../combat/Weapon';
 import { element } from './dom';
 import type { Silhouette } from './silhouette';
 
-/** Shows the weapon in your hand as a silhouette, and its batteries or when it can block. */
+/** Shows the weapon in your hand as a silhouette, its batteries, and when its second attack is ready. */
 export class WeaponPanel {
   readonly root = element('div', 'weapon-panel');
   private readonly picture = element('div', 'silhouette');
@@ -20,7 +20,7 @@ export class WeaponPanel {
   }
 
   update(name: string, status: WeaponStatus, silhouette: Silhouette): void {
-    const { level, spending, color, cells, block, hint } = status;
+    const { level, spending, color, cells, block, special, hint } = status;
     this.root.style.setProperty('--power', color);
     this.name.textContent = name;
     this.show(silhouette);
@@ -28,13 +28,17 @@ export class WeaponPanel {
     this.light.style.opacity = String(cells > 0 ? level : 1);
 
     this.batteries.hidden = cells === 0;
+    this.batteries.dataset.kind = status.amount ? 'shells' : 'charge';
     this.batteries.dataset.state = spending > 0 ? 'spending' : hint;
-    this.amount.textContent = block ? describeBlock(block) : describeCharge(status);
-    this.block.hidden = !block;
-    if (block) {
-      this.block.dataset.state = block.active ? 'active' : block.wait > 0 ? 'cooling' : 'ready';
-      this.block.style.setProperty('--ready', String(block.ready));
+    this.amount.textContent = block ? describeBlock(block) : special ? describeSpecial(special, spending) : describeCharge(status);
+    const second = block ?? special;
+    this.block.hidden = !second;
+    if (second) {
+      this.block.dataset.kind = block ? 'block' : special?.kind;
+      this.block.dataset.state = block?.active ? 'active' : second.wait > 0 ? 'cooling' : 'ready';
+      this.block.style.setProperty('--ready', String(second.ready));
     }
+    while (this.batteries.childElementCount > cells) this.batteries.lastElementChild?.remove();
     while (this.batteries.childElementCount < cells) this.batteries.append(createBattery());
     [...this.batteries.children].forEach((battery, i) => {
       const inside = (charge: number) => Math.min(1, Math.max(0, charge * cells - i));
@@ -54,14 +58,26 @@ export class WeaponPanel {
 }
 
 /** How much the coming shot uses, or else how much there is. */
-function describeCharge({ level, spending }: WeaponStatus): string {
-  const percent = (share: number) => `${Math.round(share * 100)}%`;
+function describeCharge({ level, spending, amount }: WeaponStatus): string {
+  if (amount) return amount;
   return spending > 0 ? `Shot ${percent(spending)}` : percent(level);
 }
 
 function describeBlock({ active, wait }: BlockStatus): string {
   if (active) return 'Blocking';
   return wait > 0 ? `Block in ${Math.ceil(wait)} s` : 'Block ready';
+}
+
+function describeSpecial({ kind, wait }: SpecialStatus, steam: number): string {
+  if (steam > 0) return `Steam ${percent(steam)}`;
+  const seconds = `${Math.ceil(wait)} s`;
+  // The name of the hammer leaves less space.
+  if (kind === 'rocket') return wait > 0 ? `Rocket ${seconds}` : 'Ready';
+  return wait > 0 ? `Shock in ${seconds}` : 'Shock ready';
+}
+
+function percent(share: number): string {
+  return `${Math.round(share * 100)}%`;
 }
 
 /** The liquid that stays, and the part of it that the coming shot will use. */

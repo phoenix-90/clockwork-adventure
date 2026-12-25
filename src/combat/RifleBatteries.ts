@@ -11,6 +11,8 @@ const ABOVE_SLOT = OUTWARDS.clone().multiplyScalar(0.13);
 /** The shares of its time at which a new battery is above its slot, and fully in. */
 const ARRIVES = 0.5;
 const SITS = 0.85;
+/** The hand is this far outside of the battery that it holds, in metres. */
+const HAND_OUTSIDE = 0.03;
 /** An empty battery is thrown out at this speed, falls, and disappears. In metres and seconds. */
 const THROW_SPEED = 1.1;
 const GRAVITY = 5;
@@ -66,6 +68,15 @@ export class RifleBatteries {
     return progress < ARRIVES ? 0 : Math.sin(((progress - ARRIVES) / (1 - ARRIVES)) * Math.PI);
   }
 
+  /** Where the hand is that brings the new battery, seen from the rifle. Between two, it goes back for the next. */
+  get handPlace(): Vector3 {
+    const progress = this.arrival ?? 1;
+    const index = Math.min(Math.floor(this.rifle.charge * BATTERIES), BATTERIES - 1);
+    const back = MathUtils.smoothstep(progress, SITS, 1);
+    const offset = batteryOffset(progress).lerp(FROM_POCKET, back).addScaledVector(OUTWARDS, HAND_OUTSIDE);
+    return offset.add(this.batteries[index].slot);
+  }
+
   /** While `awake` goes from 0 to 1, their light comes on, one after another. */
   update(seconds: number, awake = 1): void {
     const { reloading, charge, color } = this.rifle;
@@ -116,10 +127,15 @@ export class RifleBatteries {
 /** From below into view, over the slot, and then pressed in. */
 function bringIn(part: Object3D, progress: number): void {
   const near = MathUtils.smoothstep(progress, 0, ARRIVES);
-  const inside = MathUtils.smoothstep(progress, ARRIVES, SITS);
-  const offset = FROM_POCKET.clone().lerp(ABOVE_SLOT, near).multiplyScalar(1 - inside);
-  part.position.add(offset);
+  part.position.add(batteryOffset(progress));
   part.rotation.set(0.5 * (1 - near), 0.9 * (1 - near), 1.2 * (1 - near));
+}
+
+/** How far a new battery is from its slot. */
+function batteryOffset(progress: number): Vector3 {
+  const near = MathUtils.smoothstep(progress, 0, ARRIVES);
+  const inside = MathUtils.smoothstep(progress, ARRIVES, SITS);
+  return FROM_POCKET.clone().lerp(ABOVE_SLOT, near).multiplyScalar(1 - inside);
 }
 
 /** The box of liquid. Without its texture, it can take on any colour. */

@@ -18,6 +18,8 @@ const COLOR = new Color('#2fae7c').multiplyScalar(0.07);
  */
 export function createSafeZoneCurtain({ at, size }: SafeZoneData): Mesh {
   const shape = new BoxGeometry(...size);
+  // Only its four sides. Its bottom would be a sheet of light in the air below a bridge.
+  shape.setIndex([...shape.index!.array].filter((_, i) => i < 12 || i >= 24));
   const { position } = shape.attributes;
   const colors: number[] = [];
   for (let i = 0; i < position.count; i++) {

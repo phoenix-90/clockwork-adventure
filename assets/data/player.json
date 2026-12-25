@@ -1,6 +1,15 @@
 {
   "maxHealth": 100,
+  "lowHealth": 0.3,
   "pitDamage": 25,
+  "healPerKill": 0,
+
+  "potions": { "model": "heal-potion", "most": 3, "heal": 50, "drinkTime": 1.2 },
+
+  "armor": {
+    "boots": { "name": "Double jump boots", "model": "jump-boots", "jumpSpeed": 9 },
+    "legs": { "name": "Dash legs", "model": "dash-legs", "speed": 30, "time": 0.2, "wait": 1.5 }
+  },
 
   "height": 1.8,
   "radius": 0.35,
@@ -28,6 +37,16 @@
   "maxFallSpeed": 40,
   "coyoteTime": 0.12,
   "jumpBufferTime": 0.12,
+
+  "slam": {
+    "minHeight": 0.8,
+    "speed": 32,
+    "damage": 15,
+    "radius": 4,
+    "push": 14,
+    "jumpBoost": 1.2,
+    "jumpBoostTime": 0.3
+  },
 
   "wallKickSpeed": 5,
   "wallGrip": 0.65,

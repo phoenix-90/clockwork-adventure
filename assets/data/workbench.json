@@ -1,0 +1,34 @@
+{
+  "upgrades": [
+    {
+      "id": "health", "name": "Copper ribs", "for": "Body",
+      "text": "You have 10 more health",
+      "prices": [30, 60, 90],
+      "changes": [{ "number": "player.maxHealth", "plus": 10 }]
+    },
+    {
+      "id": "potions", "name": "Potion belt", "for": "Potions",
+      "text": "You can carry one more potion",
+      "prices": [100],
+      "changes": [{ "number": "player.potions.most", "plus": 1 }]
+    },
+    {
+      "id": "hook", "name": "Longer chain", "for": "Hook",
+      "text": "The hook reaches 5 m further",
+      "prices": [40, 80],
+      "changes": [{ "number": "grapple.range", "plus": 5 }]
+    },
+    {
+      "id": "grip", "name": "Rubber soles", "for": "Body",
+      "text": "Your shoes grip walls 40% better, so wall jumps go higher",
+      "prices": [80],
+      "changes": [{ "number": "player.wallGrip", "times": 1.4 }]
+    },
+    {
+      "id": "cogs", "name": "Hidden pocket", "for": "Cogs",
+      "text": "You start each round with 10 more cogs",
+      "prices": [50, 100],
+      "changes": [{ "number": "rewards.startingCogs", "plus": 10 }]
+    }
+  ]
+}

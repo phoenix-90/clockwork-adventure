@@ -78,6 +78,7 @@ export class Plate extends Switch {
 export class Button extends Switch implements Hittable {
   readonly alive = true;
   readonly isMachine = false;
+  readonly ignoresSlams = true;
   readonly hitBox: HitBox;
 
   constructor(data: SwitchData, battlefield: Battlefield) {

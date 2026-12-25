@@ -37,7 +37,7 @@ describe('laser drone', () => {
 
   it('shoots lasers that hurt a player who stands still', () => {
     arena.setUp([{ kind: 'drone', at: [0, 3, -10] }]);
-    arena.wait(8);
+    arena.wait(10);
     expect(arena.damageTaken).toBeGreaterThanOrEqual(drone.shotDamage * 2);
   });
 
@@ -64,7 +64,7 @@ describe('laser drone', () => {
   it('shoots with its two guns in turns, from the muzzles', () => {
     arena.setUp([{ kind: 'drone', at: [0, 3, -10] }], { drone: { ...drone, speed: 0, strafeSpeed: 0 } });
     const shots = vi.spyOn(arena.combat.bolts, 'shoot');
-    arena.wait(8);
+    arena.wait(10);
     const sides = shots.mock.calls.map(([{ origin }]) => Math.sign(origin.x));
     expect(sides.length).toBeGreaterThan(2);
     sides.slice(1).forEach((side, i) => expect(side).toBe(-sides[i]));

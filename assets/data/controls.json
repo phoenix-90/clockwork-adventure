@@ -6,13 +6,17 @@
   "sprint": ["ShiftLeft", "ShiftRight"],
   "crouch": ["ControlLeft", "ControlRight", "KeyC"],
   "jump": ["Space"],
+  "dash": ["KeyX"],
   "hookFire": ["KeyQ"],
   "hookReel": ["KeyE"],
   "attack": ["Mouse0"],
   "secondary": ["Mouse2"],
   "reload": ["KeyR"],
-  "sword": ["Digit1"],
-  "rifle": ["Digit2"],
+  "weapon1": ["Digit1"],
+  "weapon2": ["Digit2"],
   "switchWeapon": ["WheelUp", "WheelDown"],
-  "toggleView": ["KeyV"]
+  "toggleView": ["KeyV"],
+  "lockOn": ["KeyF"],
+  "shop": ["KeyB"],
+  "drink": ["KeyG"]
 }

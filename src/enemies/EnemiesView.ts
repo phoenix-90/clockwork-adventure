@@ -1,12 +1,17 @@
-import type { Quaternion, Scene } from 'three';
+import { MathUtils, Vector3, type Quaternion, type Scene } from 'three';
 import { makeGlow } from '../render/glow';
+import { Lightning } from '../render/Lightning';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { HOT_CLOUD, Sparks, STEAM } from '../render/Sparks';
+import { BalloonMineView } from './BalloonMineView';
 import { DroneView } from './DroneView';
 import type { Enemies } from './Enemies';
 import type { FireColors } from './FireBlob';
 import { FireBlobView } from './FireBlobView';
+import { HarpoonerView } from './HarpoonerView';
 import { LavaBitsView } from './LavaBitsView';
+import { NinjaView } from './NinjaView';
+import { SamuraiView } from './SamuraiView';
 import { SpiderView } from './SpiderView';
 
 export interface EnemyPicture {
@@ -20,25 +25,36 @@ export interface EnemyPicture {
   hotCloud: Sparks;
 }
 
+/** Lightning that runs over an enemy while a shock holds it. */
+const SHOCK_COLOR = '#7fd8ff';
+const SHOCK_ARCS = 4;
+const SHOCK_ARC = { pieces: 5, jag: 0.16, thickness: 0.03 };
+
 /** Draws all enemies, and the steam and pieces that come out of them. */
 export class EnemiesView {
   private readonly sparks = new Sparks();
   private readonly steam = new Sparks(STEAM);
   private readonly hotCloud = new Sparks(HOT_CLOUD);
-  private readonly views: (SpiderView | DroneView)[];
+  private readonly views: (SpiderView | DroneView | BalloonMineView | HarpoonerView | SamuraiView | NinjaView)[];
   private readonly fireBlobs: FireBlobView[];
   private readonly lavaBits: LavaBitsView;
+  private readonly shocks = new Lightning(SHOCK_COLOR, 200);
+  private time = 0;
 
-  constructor(enemies: Enemies, library: ModelLibrary, fire: FireColors, scene: Scene) {
+  constructor(private readonly enemies: Enemies, library: ModelLibrary, fire: FireColors, scene: Scene) {
     this.views = [
       ...enemies.spiders.map((spider) => new SpiderView(spider, library)),
       ...enemies.drones.map((drone) => new DroneView(drone, library)),
+      ...enemies.balloonMines.map((mine) => new BalloonMineView(mine, library)),
+      ...enemies.harpooners.map((harpooner) => new HarpoonerView(harpooner, library)),
+      ...enemies.samurai.map((samurai) => new SamuraiView(samurai, library)),
+      ...enemies.ninjas.map((ninja) => new NinjaView(ninja, library)),
     ];
     const pieces = [this.sparks, this.steam, this.hotCloud].map(({ mesh }) => mesh);
     this.fireBlobs = enemies.fireBlobs.map((blob) => new FireBlobView(blob, fire));
     this.lavaBits = new LavaBitsView(enemies.lavaBits, fire);
     scene.add(makeGlow(this.lavaBits.mesh), ...this.fireBlobs.map(({ group }) => makeGlow(group)));
-    scene.add(...pieces, ...this.views.flatMap(({ parts }) => parts));
+    scene.add(this.shocks.mesh, ...pieces, ...this.views.flatMap(({ parts }) => parts));
   }
 
   update(blend: number, seconds: number, cameraRotation: Quaternion): void {
@@ -47,6 +63,28 @@ export class EnemiesView {
     for (const view of this.views) view.update(picture);
     for (const blob of this.fireBlobs) blob.update(blend, seconds);
     this.lavaBits.update(blend);
+    this.drawShocks(blend, seconds);
     for (const pieces of [sparks, steam, hotCloud]) pieces.update(seconds);
+  }
+
+  private drawShocks(blend: number, seconds: number): void {
+    const { shocks } = this;
+    this.time += seconds;
+    shocks.begin(this.time);
+    for (const enemy of this.enemies.machines) {
+      if (!enemy.shocked) continue;
+      const middle = enemy.middle.add(enemy.drawPosition(blend)).sub(enemy.position);
+      const [width, height, depth] = enemy.tuning.hitBox;
+      for (let i = 0; i < SHOCK_ARCS; i++) {
+        // Each arc climbs around the body.
+        const place = (share: number) => {
+          const angle = this.time * 5 + (i / SHOCK_ARCS + share * 0.4) * 2 * Math.PI;
+          const up = MathUtils.euclideanModulo(this.time * 1.4 + i * 0.37, 1) - 0.5 + (share - 0.5) * 0.5;
+          return new Vector3(Math.cos(angle) * width * 0.55, up * height, Math.sin(angle) * depth * 0.55).add(middle);
+        };
+        shocks.add(place(0), place(1), SHOCK_ARC);
+      }
+    }
+    shocks.end();
   }
 }

@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import type { EnemiesTuning } from '../enemies/Enemies';
 import type { FireColors } from '../enemies/FireBlob';
 import type { HitShape, PhysicsWorld } from '../physics/PhysicsWorld';
 import { toVector, type TargetPlacement, type Triple } from '../world/roomData';
@@ -13,6 +14,8 @@ interface AnyTargetTuning {
 
 export interface MachineTargetTuning extends AnyTargetTuning {
   model: string;
+  /** The enemy that it imitates. Some stand in a pose. */
+  looksLike?: keyof EnemiesTuning;
   /** The origin of the model is in its middle, instead of between its feet. */
   centered?: boolean;
   fire?: undefined;

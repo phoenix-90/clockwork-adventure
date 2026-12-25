@@ -1,26 +1,4 @@
-export type Action =
-  | 'forward'
-  | 'back'
-  | 'left'
-  | 'right'
-  | 'sprint'
-  | 'crouch'
-  | 'jump'
-  | 'hookFire'
-  | 'hookReel'
-  | 'attack'
-  | 'secondary'
-  | 'reload'
-  | 'sword'
-  | 'rifle'
-  | 'switchWeapon'
-  | 'toggleView';
-
-/**
- * Which keys trigger which action. Mouse buttons are "Mouse0" to "Mouse2", and the
- * wheel is "WheelUp" and "WheelDown".
- */
-export type Bindings = Record<Action, string[]>;
+import type { Action, KeyBinds } from './KeyBinds';
 
 /** Turns keyboard and mouse events into game actions. */
 export class Input {
@@ -31,7 +9,7 @@ export class Input {
 
   constructor(
     private readonly surface: HTMLElement,
-    private readonly bindings: Bindings,
+    private readonly keyBinds: KeyBinds,
     onCaptureChange: (captured: boolean) => void,
     onKey: (key: string) => void,
   ) {
@@ -44,12 +22,19 @@ export class Input {
     });
     window.addEventListener('keyup', (event) => this.heldKeys.delete(event.code));
     window.addEventListener('mousedown', (event) => {
-      if (this.captured) this.press(`Mouse${event.button}`);
+      if (!this.captured) return;
+      // Otherwise the middle button scrolls.
+      event.preventDefault();
+      this.press(`Mouse${event.button}`);
     });
-    window.addEventListener('mouseup', (event) => this.heldKeys.delete(`Mouse${event.button}`));
+    window.addEventListener('mouseup', (event) => {
+      // Otherwise the buttons at the side of the mouse leave the page.
+      if (this.captured) event.preventDefault();
+      this.heldKeys.delete(`Mouse${event.button}`);
+    });
     window.addEventListener('wheel', (event) => {
       // The wheel has no "held" state, so it only counts as a press.
-      if (this.captured) this.pressedKeys.add(event.deltaY < 0 ? 'WheelUp' : 'WheelDown');
+      if (this.captured && event.deltaY !== 0) this.pressedKeys.add(event.deltaY < 0 ? 'WheelUp' : 'WheelDown');
     });
     window.addEventListener('contextmenu', (event) => event.preventDefault());
     window.addEventListener('blur', () => this.releaseAll());
@@ -83,17 +68,22 @@ export class Input {
 
   /** All keys of the keyboard that do something in the game. */
   get keyboardKeys(): string[] {
-    const keys = Object.values(this.bindings).flat();
+    const keys = Object.values(this.keyBinds.values).flat();
     return keys.filter((key) => !/^(Mouse|Wheel)/.test(key));
   }
 
+  /** True while a key is down that turns others into shortcuts of the browser, such as Ctrl + W. */
+  get shortcutHeld(): boolean {
+    return this.heldKeys.has('ControlLeft') || this.heldKeys.has('ControlRight');
+  }
+
   isHeld(action: Action): boolean {
-    return this.bindings[action].some((key) => this.heldKeys.has(key));
+    return this.keyBinds.values[action].some((key) => this.heldKeys.has(key));
   }
 
   /** True only in the step right after the key went down. */
   wasPressed(action: Action): boolean {
-    return this.bindings[action].some((key) => this.pressedKeys.has(key));
+    return this.keyBinds.values[action].some((key) => this.pressedKeys.has(key));
   }
 
   /** Call after each game step, so one press counts once. */

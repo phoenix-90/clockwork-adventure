@@ -1,0 +1,248 @@
+{
+  "name": "The Foundry",
+  "spawn": { "at": [0, 0, 73], "facing": 0 },
+  "killHeight": -6.4,
+  "sky": { "color": "#6b4a34", "light": "#ffeedd", "ground": "#6a4c40", "brightness": 3 },
+  "sun": { "from": [16, 34, 12], "color": "#ffcf94", "brightness": 6 },
+  "exit": { "at": [0, 0, -93], "size": [3.6, 4, 0.6] },
+
+  "boxes": [
+    { "note": "molten metal under everything", "at": [0, -8, 5], "size": [30, 1, 118], "material": "molten" },
+    { "note": "loading dock: floor, walls, roof", "at": [0, -6, 69], "size": [18, 6, 15], "material": "planks" },
+    { "at": [-8.5, 0, 69], "size": [1, 8, 15], "material": "brick" },
+    { "at": [8.5, 0, 69], "size": [1, 8, 15], "material": "brick" },
+    { "at": [0, -6, 77], "size": [18, 14, 1], "material": "brick" },
+    { "at": [0, 8, 69], "size": [18, 1, 17], "material": "planks" },
+    { "note": "crates", "at": [-6.4, 0, 74.5], "size": [2.4, 2.4, 2.4], "material": "planks" },
+    { "at": [-6.8, 0, 71.8], "size": [1.6, 1.6, 1.6], "material": "planks" },
+    { "at": [6.6, 0, 74.8], "size": [2, 2, 2], "material": "planks" },
+    { "at": [6.9, 0, 66.5], "size": [1.8, 1.8, 1.8], "material": "copper" },
+    { "note": "wall between loading dock and press hall", "at": [-9, -8, 61.5], "size": [12, 22, 1], "material": "brick" },
+    { "at": [9, -8, 61.5], "size": [12, 22, 1], "material": "brick" },
+    { "at": [0, -8, 61.5], "size": [6, 8, 1], "material": "iron" },
+    { "at": [0, 5, 61.5], "size": [6, 9, 1], "material": "brick" },
+    { "note": "press hall: walls and ceiling", "at": [-14.5, -8, 37], "size": [1, 22, 48], "material": "brick" },
+    { "at": [-11, 14, 37], "size": [6, 1, 48], "material": "planks" },
+    { "at": [14.5, -8, 37], "size": [1, 22, 48], "material": "brick" },
+    { "at": [11, 14, 37], "size": [6, 1, 48], "material": "planks" },
+    { "at": [0, 14, 60], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, 14], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, 37], "size": [18, 0.3, 47], "material": "skylight" },
+    { "at": [0, 13.1, 54], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, 40.5], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, 28.5], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, 18], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "press hall: floors before and behind the lava", "at": [0, -6, 55], "size": [28, 6, 12], "material": "grate" },
+    { "at": [0, -6, 18], "size": [28, 6, 10], "material": "grate" },
+    { "at": [-9, 0, 57], "size": [2.4, 2.4, 2.4], "material": "planks" },
+    { "at": [-11.5, 0, 55.5], "size": [1.8, 1.8, 1.8], "material": "copper" },
+    { "at": [10, 0, 56], "size": [2.2, 1.4, 2.2], "material": "brass" },
+    { "note": "bridge under the steam hammers", "at": [0, -0.6, 36], "size": [5, 0.6, 26], "material": "iron" },
+    { "note": "frames of the hammers", "at": [-3.4, -7, 44.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [3.4, -7, 44.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [0, 11, 44.5], "size": [7.6, 1.2, 1.4], "material": "brass" },
+    { "at": [-3.4, -7, 38.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [3.4, -7, 38.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [0, 11, 38.5], "size": [7.6, 1.2, 1.4], "material": "brass" },
+    { "at": [-3.4, -7, 32.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [3.4, -7, 32.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [0, 11, 32.5], "size": [7.6, 1.2, 1.4], "material": "brass" },
+    { "at": [-3.4, -7, 26.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [3.4, -7, 26.5], "size": [0.8, 18, 1.2], "material": "brass" },
+    { "at": [0, 11, 26.5], "size": [7.6, 1.2, 1.4], "material": "brass" },
+    { "note": "narrow way past the steam jets", "at": [-10, -0.5, 36], "size": [1.1, 0.5, 26], "material": "copper" },
+    { "note": "wall between press hall and belt hall", "at": [-8.5, -8, 12.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [8.5, -8, 12.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [0, -8, 12.5], "size": [4, 8, 1], "material": "iron" },
+    { "at": [0, 4, 12.5], "size": [4, 10, 1], "material": "brick" },
+    { "note": "belt hall: walls and ceiling", "at": [-14.5, -8, -17], "size": [1, 22, 58], "material": "brick" },
+    { "at": [-11, 14, -17], "size": [6, 1, 58], "material": "planks" },
+    { "at": [14.5, -8, -17], "size": [1, 22, 58], "material": "brick" },
+    { "at": [11, 14, -17], "size": [6, 1, 58], "material": "planks" },
+    { "at": [0, 14, 11], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -45], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -17], "size": [18, 0.3, 57], "material": "skylight" },
+    { "at": [0, 13.1, 4], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -8], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -20], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -33], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "belt hall: floors at both ends", "at": [0, -6, 9], "size": [28, 6, 6], "material": "grate" },
+    { "at": [0, -6, -43], "size": [28, 6, 6], "material": "grate" },
+    { "note": "islands between the belts", "at": [0, -6, -11], "size": [6, 6, 6], "material": "brass" },
+    { "at": [-8, -6, -22], "size": [5, 6, 4], "material": "brass" },
+    { "note": "posts at the corners of the belts", "at": [-2.6, -7, 5.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [2.6, -7, 5.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-2.6, -7, -7.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [2.6, -7, -7.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-10.6, -7, -29.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-5.4, -7, -29.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-4, -7, 2], "size": [1, 9.4, 1.2], "material": "copper" },
+    { "at": [4, -7, -4.5], "size": [1, 9.4, 1.2], "material": "copper" },
+    { "at": [-3.4, 11, -17], "size": [1.4, 1.2, 10], "material": "brass" },
+    { "at": [-3.4, -7, -12.4], "size": [0.8, 18, 0.8], "material": "brass" },
+    { "at": [-3.4, -7, -21.6], "size": [0.8, 18, 0.8], "material": "brass" },
+    { "note": "air duct, 1 m high: everything above it, next to it and below it", "at": [0, 1, -49.5], "size": [30, 13, 7], "material": "copper" },
+    { "at": [-7.9, 0, -49.5], "size": [13.8, 1, 7], "material": "copper" },
+    { "at": [7.9, 0, -49.5], "size": [13.8, 1, 7], "material": "copper" },
+    { "at": [0, -8, -49.5], "size": [30, 8, 7], "material": "iron" },
+    { "at": [0, 14, -49.5], "size": [30, 1, 7], "material": "planks" },
+    { "note": "boiler hall: walls and ceiling", "at": [-14.5, -8, -70.5], "size": [1, 22, 35], "material": "brick" },
+    { "at": [-11, 14, -70.5], "size": [6, 1, 35], "material": "planks" },
+    { "at": [14.5, -8, -70.5], "size": [1, 22, 35], "material": "brick" },
+    { "at": [11, 14, -70.5], "size": [6, 1, 35], "material": "planks" },
+    { "at": [0, 14, -54], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -87], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -70.5], "size": [18, 0.3, 34], "material": "skylight" },
+    { "at": [0, 13.1, -60], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -80], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "boiler hall: floor", "at": [0, -8, -70.5], "size": [28, 8, 35], "material": "planks" },
+    { "note": "steps up to the boiler", "at": [9.5, 0, -60], "size": [2.8, 1.4, 2.8], "material": "brass" },
+    { "at": [11.6, 0, -64.4], "size": [2.8, 2.8, 2.8], "material": "brass" },
+    { "at": [11.6, 0, -69.4], "size": [2.8, 4.2, 2.8], "material": "brass" },
+    { "at": [10, 0, -74.4], "size": [2.8, 5.6, 2.8], "material": "brass" },
+    { "note": "walls and crates to hide behind", "at": [-8, 0, -62], "size": [6, 2.4, 0.8], "material": "brick" },
+    { "at": [-10, 0, -76], "size": [0.8, 2.4, 6], "material": "brick" },
+    { "at": [7, 0, -82], "size": [5, 2.4, 0.8], "material": "brick" },
+    { "at": [-11.6, 0, -57], "size": [2.2, 2.2, 2.2], "material": "planks" },
+    { "at": [-11.9, 0, -59.6], "size": [1.6, 1.6, 1.6], "material": "copper" },
+    { "note": "wall between boiler hall and the way out", "at": [-8.5, -8, -88.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [8.5, -8, -88.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [0, -8, -88.5], "size": [4, 8, 1], "material": "iron" },
+    { "at": [0, 4, -88.5], "size": [4, 10, 1], "material": "brick" },
+    { "note": "the way out: floor, walls, roof", "at": [0, -8, -92.5], "size": [10, 8, 7], "material": "grate" },
+    { "at": [-4.5, 0, -92.5], "size": [1, 8, 7], "material": "brick" },
+    { "at": [4.5, 0, -92.5], "size": [1, 8, 7], "material": "brick" },
+    { "at": [0, 0, -95.5], "size": [8, 8, 1], "material": "brick" },
+    { "at": [0, 8, -92.5], "size": [10, 1, 7], "material": "planks" }
+  ],
+
+  "safeZones": [
+    { "note": "loading dock, the start", "at": [0, -0.5, 69.2], "size": [17, 8, 14.6] }
+  ],
+
+  "shops": [
+    { "at": [-7.3, 0, 66.5], "turn": -90 }
+  ],
+
+  "workbenches": [
+    { "at": [-7.35, 0, 69.4], "turn": -90 }
+  ],
+
+  "cogs": [
+    { "at": [0, 5.4, 76.3], "radius": 1.8, "teeth": 12, "thickness": 0.216, "turn": [0, 0, 0], "spin": 14, "material": "brass" },
+    { "at": [2.75, 4.5, 76.3], "radius": 1.05, "teeth": 7, "thickness": 0.2, "turn": [0, 0, 0], "spin": -24, "material": "copper" },
+    { "at": [-13.7, 9.8, 48], "radius": 2.4, "teeth": 12, "thickness": 0.288, "turn": [0, 90, 0], "spin": 16, "material": "brass" },
+    { "at": [13.7, 5, 38], "radius": 3, "teeth": 14, "thickness": 0.36, "turn": [0, 90, 0], "spin": -14, "material": "brass" },
+    { "at": [13.7, 6.6, 33.5], "radius": 1.6, "teeth": 8, "thickness": 0.2, "turn": [0, 90, 0], "spin": 24, "material": "copper" },
+    { "at": [-13.7, 4, -6], "radius": 2.8, "teeth": 14, "thickness": 0.336, "turn": [0, 90, 0], "spin": 14, "material": "copper" },
+    { "at": [13.7, 5, -30], "radius": 3.4, "teeth": 16, "thickness": 0.408, "turn": [0, 90, 0], "spin": 12, "material": "brass" },
+    { "at": [-6, 6.5, -45.7], "radius": 3.2, "teeth": 14, "thickness": 0.384, "turn": [0, 0, 0], "spin": 14, "material": "brass" },
+    { "at": [-0.75, 8.3, -45.7], "radius": 2.2, "teeth": 10, "thickness": 0.264, "turn": [0, 0, 0], "spin": -20, "material": "copper" },
+    { "at": [-13.7, 8.4, -70], "radius": 3.2, "teeth": 14, "thickness": 0.384, "turn": [0, 90, 0], "spin": 14, "material": "brass" },
+    { "at": [5.6, 9, -87.7], "radius": 3, "teeth": 14, "thickness": 0.36, "turn": [0, 0, 0], "spin": 14, "material": "brass" },
+    { "at": [9.9, 7.2, -87.7], "radius": 1.9, "teeth": 9, "thickness": 0.228, "turn": [0, 0, 0], "spin": -21.8, "material": "copper" }
+  ],
+
+  "lamps": [
+    { "at": [0, 6.6, 69], "color": "#9dffd0", "brightness": 1, "range": 18 },
+    { "at": [0, -5.5, 36], "color": "#ff6a1e", "brightness": 3, "range": 24 },
+    { "at": [0, 10, 55], "color": "#ffb45e", "brightness": 2.4, "range": 24 },
+    { "at": [0, 10, 18], "color": "#ffb45e", "brightness": 2, "range": 22 },
+    { "at": [0, -5.5, -14], "color": "#ff6a1e", "brightness": 3, "range": 26 },
+    { "at": [-4, -5.5, -34], "color": "#ff6a1e", "brightness": 2, "range": 22 },
+    { "at": [0, 10, 6], "color": "#6fd8ff", "brightness": 1.4, "range": 20 },
+    { "at": [0, 10, -42], "color": "#ffb45e", "brightness": 2, "range": 22 },
+    { "at": [0, 11, -60], "color": "#ffb45e", "brightness": 2.6, "range": 26 },
+    { "at": [0, 10, -82], "color": "#ffb45e", "brightness": 2.2, "range": 24 },
+    { "at": [9, 3.4, -78], "color": "#ff8a4a", "brightness": 1, "range": 14 }
+  ],
+
+  "cylinders": [
+    { "at": [-13.4, -16.4, 37], "radius": 0.4, "height": 48, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -17.5, 37], "radius": 0.25, "height": 48, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -14.5, 37], "radius": 0.4, "height": 48, "turn": [90, 0, 0], "material": "copper" },
+    { "note": "boilers next to the lava", "at": [11.5, 0, 52], "radius": 1.6, "height": 5, "material": "copper" },
+    { "at": [11.5, 5, 52], "radius": 0.5, "height": 9.4, "material": "iron" },
+    { "at": [-11.5, 0, 16.5], "radius": 1.9, "height": 6, "material": "copper" },
+    { "at": [-11.5, 6, 16.5], "radius": 0.5, "height": 8.4, "material": "iron" },
+    { "at": [-13.6, 0.7, 43], "radius": 0.6, "height": 0.8, "turn": [0, 0, 90], "material": "brass" },
+    { "at": [-13.6, 0.7, 36], "radius": 0.6, "height": 0.8, "turn": [0, 0, 90], "material": "brass" },
+    { "at": [-13.6, 0.7, 29], "radius": 0.6, "height": 0.8, "turn": [0, 0, 90], "material": "brass" },
+    { "at": [-13.4, -21.4, -17], "radius": 0.4, "height": 58, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -22.5, -17], "radius": 0.25, "height": 58, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -19.5, -17], "radius": 0.4, "height": 58, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.4, -9.9, -70.5], "radius": 0.4, "height": 35, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -11, -70.5], "radius": 0.25, "height": 35, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -8, -70.5], "radius": 0.4, "height": 35, "turn": [90, 0, 0], "material": "copper" },
+    { "note": "the great boiler, with the key on top", "at": [0, 0, -70], "radius": 4.5, "height": 7, "material": "copper" },
+    { "at": [0, 1.2, -70], "radius": 4.65, "height": 0.3, "material": "brass" },
+    { "at": [0, 5.6, -70], "radius": 4.65, "height": 0.3, "material": "brass" },
+    { "at": [-2.6, 7, -70], "radius": 0.6, "height": 7.4, "material": "iron" },
+    { "at": [-11.4, 0, -84.6], "radius": 1.8, "height": 5.5, "material": "copper" },
+    { "at": [-11.4, 5.5, -84.6], "radius": 0.5, "height": 8.9, "material": "iron" }
+  ],
+
+  "hammers": [
+    { "note": "steam hammers", "at": [0, 0, 44.5], "size": [4.6, 2.6, 2.8], "material": "iron", "rise": 5.4, "every": 2.8, "delay": 0, "damage": 30 },
+    { "at": [0, 0, 38.5], "size": [4.6, 2.6, 2.8], "material": "iron", "rise": 5.4, "every": 2.8, "delay": 0.7, "damage": 30 },
+    { "at": [0, 0, 32.5], "size": [4.6, 2.6, 2.8], "material": "iron", "rise": 5.4, "every": 2.8, "delay": 1.4, "damage": 30 },
+    { "at": [0, 0, 26.5], "size": [4.6, 2.6, 2.8], "material": "iron", "rise": 5.4, "every": 2.8, "delay": 2.1, "damage": 30 },
+    { "note": "over the second belt", "at": [-3.4, 0, -17], "size": [2.8, 2.6, 5.4], "material": "iron", "rise": 5.4, "every": 3, "damage": 30 }
+  ],
+
+  "jets": [
+    { "note": "steam across the narrow way", "kind": "steam", "at": [-11, 0, 43], "size": [6, 2.2, 1.4], "push": [7, 1.5, 0], "damage": 12, "on": 1.5, "off": 1.9, "delay": 0 },
+    { "kind": "steam", "at": [-11, 0, 36], "size": [6, 2.2, 1.4], "push": [7, 1.5, 0], "damage": 12, "on": 1.5, "off": 1.9, "delay": 1.1 },
+    { "kind": "steam", "at": [-11, 0, 29], "size": [6, 2.2, 1.4], "push": [7, 1.5, 0], "damage": 12, "on": 1.5, "off": 1.9, "delay": 2.2 },
+    { "note": "steam across the first belt", "kind": "steam", "at": [0, 0, 2], "size": [7, 2.2, 1.3], "push": [6, 1.5, 0], "damage": 12, "on": 1.3, "off": 1.9, "delay": 0 },
+    { "kind": "steam", "at": [0, 0, -4.5], "size": [7, 2.2, 1.3], "push": [-6, 1.5, 0], "damage": 12, "on": 1.3, "off": 1.9, "delay": 1.5 },
+    { "note": "steam in the middle of the duct", "kind": "steam", "at": [0, 0, -49.5], "size": [2, 1, 1.2], "push": [0, 1, 3], "damage": 10, "on": 1, "off": 2.6 },
+    { "note": "steam between the steps", "kind": "steam", "at": [11.6, 0, -66.9], "size": [2.6, 5.4, 1], "push": [0, 5, 0], "damage": 10, "on": 1.2, "off": 2.2 }
+  ],
+
+  "lava": [
+    { "note": "press hall", "at": [0, -7, 36], "size": [26, 24], "blobs": 6 },
+    { "note": "belt hall", "at": [0, -7, -17], "size": [26, 40], "blobs": 8 }
+  ],
+
+  "switches": [
+    { "note": "press hall: opens the belt hall", "name": "press button", "kind": "button", "at": [8, 6, 13], "turn": 0 },
+    { "note": "boiler hall: one of two things for the exit", "name": "main valve", "kind": "button", "at": [-14, 1.6, -79], "turn": 90 }
+  ],
+
+  "doors": [
+    { "note": "press hall to belt hall", "at": [0, 0, 12.5], "size": [4, 4, 0.5], "material": "iron", "switches": ["press button"] },
+    { "note": "boiler hall to the exit", "at": [0, 0, -88.5], "size": [4, 4, 0.5], "material": "brass", "key": "foundry key", "switches": ["main valve"] }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, 58], "radius": 6 },
+    { "at": [0, 0, 19], "radius": 6 },
+    { "at": [0, 0, 9], "radius": 4 },
+    { "at": [0, 0, -11], "radius": 3 },
+    { "at": [-8, 0, -22], "radius": 2.5 },
+    { "at": [0, 0, -43], "radius": 6 },
+    { "at": [0, 0, -56], "radius": 5 },
+    { "at": [0, 0, -84], "radius": 5 }
+  ],
+
+  "enemies": [
+    { "note": "press hall", "kind": "drone", "at": [7, 5, 34] },
+    { "kind": "spider", "at": [13.6, 5, 18] },
+    { "note": "belt hall", "kind": "drone", "at": [9, 5, -10] },
+    { "kind": "drone", "at": [4, 6, -36] },
+    { "note": "boiler hall", "kind": "spider", "at": [-13.6, 5, -66] },
+    { "kind": "spider", "at": [13.6, 6, -84] },
+    { "kind": "drone", "at": [-6, 7, -80] }
+  ],
+
+  "belts": [
+    { "note": "against you", "at": [0, -0.6, -1], "size": [4.4, 0.6, 14], "speed": [0, 6], "material": "rubber" },
+    { "note": "to the side, away from the next island", "at": [0, -0.6, -17], "size": [22, 0.6, 6], "speed": [6, 0], "material": "rubber" },
+    { "note": "with you, for a long jump", "at": [-8, -0.6, -27], "size": [4.4, 0.6, 6], "speed": [0, -8], "material": "rubber" }
+  ],
+
+  "keys": [
+    { "note": "on the great boiler", "name": "foundry key", "at": [1, 8.2, -70], "color": "#ffc24a" }
+  ]
+}

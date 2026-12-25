@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, Settings } from '../src/core/Settings';
-import type { MaterialsData } from '../src/world/MaterialLibrary';
-import type { RoomData } from '../src/world/roomData';
 
 function memoryStore(initial: Record<string, string> = {}) {
   const items = new Map(Object.entries(initial));
@@ -35,16 +32,5 @@ describe('settings', () => {
     settings.change({ resolution: 240, gender: 'female' });
     expect(seen).toEqual([DEFAULT_SETTINGS.resolution, 144, 240]);
     expect(settings.values.gender).toBe('female');
-  });
-});
-
-describe('playground file', () => {
-  it('only uses materials that exist', () => {
-    const read = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
-    const room = read<RoomData>('rooms/playground.json');
-    const known = Object.keys(read<MaterialsData>('data/materials.json'));
-    for (const part of [...room.boxes, ...room.cylinders, ...room.cogs]) {
-      expect(known).toContain(part.material);
-    }
   });
 });

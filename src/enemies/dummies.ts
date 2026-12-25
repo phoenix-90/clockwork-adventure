@@ -20,7 +20,7 @@ export function resolveTargets(
 ): TargetsTuning {
   const resolved = Object.entries(data).map(([kind, target]) => [
     kind,
-    'looksLike' in target ? imitate(target, enemies, playerWidth) : target,
+    'size' in target ? target : imitate(target, enemies, playerWidth),
   ]);
   return Object.fromEntries(resolved);
 }
@@ -32,9 +32,14 @@ function imitate(
 ): TargetTuning {
   switch (looksLike) {
     case 'spider':
-    case 'drone': {
+    case 'drone':
+    case 'balloonMine':
+    case 'harpooner':
+    case 'samurai':
+    case 'ninja': {
       const { model, hitBox, health } = enemies[looksLike];
-      return { model, size: hitBox, health, respawnTime, centered: looksLike === 'drone' };
+      const centered = looksLike === 'drone' || looksLike === 'balloonMine';
+      return { model, looksLike, size: hitBox, health, respawnTime, centered };
     }
     case 'fireBlob': {
       const { size, colors } = enemies.fireBlob;

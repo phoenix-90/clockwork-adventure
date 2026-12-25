@@ -17,7 +17,13 @@ export interface CrosshairStatus {
   scoped: boolean;
 }
 
-const SHAPES: Record<WeaponId, CrosshairShape> = { rifle: 'lines', sword: 'arcs' };
+const SHAPES: Record<WeaponId, CrosshairShape> = {
+  rifle: 'lines',
+  sword: 'arcs',
+  gauntlet: 'circle',
+  hammer: 'wedge',
+  cannon: 'ring',
+};
 
 /** An arc around the middle, between two angles in degrees. 0 is up, and it goes clockwise. */
 function arc(radius: number, from: number, to: number): string {
@@ -31,6 +37,8 @@ function arc(radius: number, from: number, to: number): string {
 const repeat = (turns: number[], draw: (turn: number) => string) => turns.map(draw).join('');
 const SIDES = [0, 90, 180, 270];
 const CORNERS = [45, 135, 225, 315];
+/** One for each pellet of a barrel. */
+const PELLETS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 /** The style sheet decides which of these are visible, and moves and colours them. */
 const DRAWING = `
@@ -45,6 +53,8 @@ const DRAWING = `
   <g class="aim aim-lines">${repeat(SIDES, (turn) => `<path style="--turn: ${turn}deg" d="M 0 0 V -7" />`)}</g>
   <g class="aim aim-arcs"><path d="${arc(13, 50, 130)}" /><path d="${arc(13, 230, 310)}" /></g>
   <g class="aim aim-circle"><circle class="circle" r="11" /></g>
+  <g class="aim aim-wedge"><path d="M -14 3 L -8 11 H 8 L 14 3" /><path d="M 0 11 V 16" /></g>
+  <g class="aim aim-ring">${repeat(PELLETS, (turn) => `<path d="${arc(15, turn - 7, turn + 7)}" />`)}</g>
   <circle class="dot" r="1.8" />
   <g class="hit">${repeat(CORNERS, (turn) => `<path style="--turn: ${turn}deg" d="M 0 0 V -8" />`)}</g>
 </svg>`;
@@ -82,7 +92,7 @@ export class Crosshair {
     dataset.shape = this.shape === 'weapon' ? SHAPES[weaponId] : this.shape;
     dataset.enemy = String(onEnemy);
     dataset.scoped = String(scoped);
-    dataset.usable = String(hint !== 'empty' && hint !== 'reloading');
+    dataset.usable = String(hint !== 'empty' && hint !== 'reloading' && hint !== 'drained');
     dataset.powering = String(spending > 0);
     style.setProperty('--power', color);
     style.setProperty('--spending', String(spending));
@@ -98,7 +108,7 @@ export class Crosshair {
     replay(this.hit);
   }
 
-  /** The marks jump apart when the rifle fires. */
+  /** The marks jump apart when a gun fires. */
   showShot(): void {
     this.aims.forEach(replay);
   }

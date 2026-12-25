@@ -10,8 +10,10 @@ import { NO_BUTTONS, type WeaponButtons } from '../src/combat/Weapon';
 import { STEP_SECONDS } from '../src/core/GameLoop';
 import { resolveTargets, type TargetsData } from '../src/enemies/dummies';
 import { PhysicsWorld, type CharacterBody } from '../src/physics/PhysicsWorld';
-import type { RoomData, TargetPlacement } from '../src/world/roomData';
-import { enemiesTuning, PLAYER_WIDTH } from './Arena';
+import type { TargetPlacement } from '../src/world/roomData';
+import { enemiesTuning, PLAYER_WIDTH, StandingMover } from './Arena';
+
+import { readRoom, SANDBOX } from './rooms';
 
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
 const tuning = readAsset<ArsenalTuning>('data/weapons.json');
@@ -43,7 +45,7 @@ function fight(seconds: number, held: Partial<WeaponButtons>, target: Vector3): 
   const aim = { origin: eyes.clone(), direction: target.clone().sub(eyes).normalize() };
   const buttons = { ...NO_BUTTONS, ...held };
   for (let i = 0; i < Math.round(seconds / STEP_SECONDS); i++) {
-    combat.step(STEP_SECONDS, buttons, { body, eyes: eyes.clone(), aim }, body.position);
+    combat.step(STEP_SECONDS, buttons, { body, eyes: eyes.clone(), aim, mover: new StandingMover() }, body.position);
   }
 }
 
@@ -97,7 +99,7 @@ describe('the crosshair', () => {
     const eyes = new Vector3(0, EYE_HEIGHT, 0);
     const aim = { origin: eyes, direction: target.clone().sub(eyes).normalize() };
     const { sword, rifle } = combat.arsenal;
-    return [sword, rifle].map((weapon) => weapon.canHit({ body, eyes, aim }));
+    return [sword, rifle].map((weapon) => weapon.canHit({ body, eyes, aim, mover: new StandingMover() }));
   };
 
   it('knows whether an attack would hit someone', () => {
@@ -538,7 +540,7 @@ describe('model files', () => {
   }
 
   it('exist for everything that is used', () => {
-    const room = readAsset<RoomData>('rooms/playground.json');
+    const room = readRoom(SANDBOX);
     for (const { kind } of room.targets) {
       const { model } = targets[kind];
       if (model) expect(partNames(model)).not.toHaveLength(0);

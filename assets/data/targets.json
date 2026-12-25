@@ -15,5 +15,9 @@
 
   "spider-dummy": { "looksLike": "spider", "respawnTime": 3 },
   "drone-dummy": { "looksLike": "drone", "respawnTime": 3 },
-  "fire-blob-dummy": { "looksLike": "fireBlob", "respawnTime": 3 }
+  "fire-blob-dummy": { "looksLike": "fireBlob", "respawnTime": 3 },
+  "balloon-mine-dummy": { "looksLike": "balloonMine", "respawnTime": 3 },
+  "harpooner-dummy": { "looksLike": "harpooner", "respawnTime": 3 },
+  "samurai-dummy": { "looksLike": "samurai", "respawnTime": 3 },
+  "ninja-dummy": { "looksLike": "ninja", "respawnTime": 3 }
 }

@@ -2,7 +2,8 @@ import type { Vector3 } from 'three';
 import type { SoundPlayer } from '../core/SoundPlayer';
 import type { CombatEvent, ImpactEvent } from './events';
 import type { LaserSword } from './LaserSword';
-import type { SteamRifle } from './SteamRifle';
+import type { SteamHammer } from './SteamHammer';
+import { POWER_SHOT_STRENGTH, type SteamRifle } from './SteamRifle';
 
 /** Every sound needs an entry in assets/data/sounds.json. */
 export const COMBAT_SOUNDS = [
@@ -20,7 +21,23 @@ export const COMBAT_SOUNDS = [
   'reloaded',
   'powerUp',
   'weaponDrawn',
+  'zap',
+  'shock',
+  'hammerSwings',
+  'hammerHits',
+  'steamBuilds',
+  'rocketStarts',
+  'rocketLands',
+  'cannonShot',
+  'cannonBoth',
+  'cannonOpens',
+  'cannonCloses',
+  'pelletHits',
+  'bought',
   'playerHurt',
+  'groundSlam',
+  'doubleJumps',
+  'dashes',
   'spiderSteps',
   'spiderRears',
   'spiderBites',
@@ -30,6 +47,20 @@ export const COMBAT_SOUNDS = [
   'droneHum',
   'droneAims',
   'droneShoots',
+  'mineTicks',
+  'mineExplodes',
+  'harpoonerAims',
+  'harpoonerThrows',
+  'harpoonCatches',
+  'harpoonerStrikes',
+  'samuraiRaises',
+  'samuraiSlashes',
+  'samuraiBlocks',
+  'samuraiStunned',
+  'ninjaDraws',
+  'ninjaThrows',
+  'ninjaLeaps',
+  'ninjaVanishes',
   'blobJumps',
   'blobLands',
   'blobBursts',
@@ -38,11 +69,20 @@ export const COMBAT_SOUNDS = [
   'keyTaken',
   'doorOpens',
   'doorCloses',
+  'hammerSlams',
+  'steamBlows',
+  'laserFires',
+  'floorCracks',
+  'floorBreaks',
+  'levelDone',
+  'cogTaken',
+  'expTaken',
+  'levelUp',
+  'drinks',
+  'healed',
 ] as const;
 export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 
-/** Shots stronger than this use the heavy sound. */
-const POWER_SHOT_STRENGTH = 0.35;
 /** At this distance in metres, a sound is half as loud. */
 const HALF_VOLUME_DISTANCE = 18;
 const HUM_RANGE = 26;
@@ -60,6 +100,7 @@ export class CombatSounds {
     private readonly player: SoundPlayer<CombatSound>,
     private readonly rifle: SteamRifle,
     private readonly sword: LaserSword,
+    private readonly hammer: SteamHammer,
   ) {}
 
   /**
@@ -73,16 +114,23 @@ export class CombatSounds {
   ): void {
     for (const event of events) this.playEvent(event, listener);
 
-    const { rifle, sword, player } = this;
+    const { rifle, sword, hammer, player } = this;
     player.loop('blocking', active && sword.blocking ? {} : null);
     const powering = active && rifle.poweringUp;
     player.loop('powerUp', powering ? { volume: 0.4 + 0.6 * rifle.strength, pitch: 0.8 + 2 * rifle.strength } : null);
     const reloading = active && rifle.reloading;
     player.loop('reloading', reloading ? { pitch: 0.8 + 0.6 * rifle.charge } : null);
+    const steam = active ? hammer.steam : null;
+    player.loop('steamBuilds', steam === null ? null : { volume: 0.3 + 0.7 * steam, pitch: 0.7 + 0.9 * steam });
     // Only the nearest drone is heard, and only when it is near.
     const nearest = Math.min(...humming.map((point) => point.distanceTo(listener)));
     const audible = active && nearest < HUM_RANGE;
     player.loop('droneHum', audible ? { volume: (1 - nearest / HUM_RANGE) ** 2 } : null);
+  }
+
+  /** Stops everything that goes on until it is told to stop. */
+  silence(): void {
+    for (const id of ['blocking', 'powerUp', 'reloading', 'steamBuilds', 'droneHum'] as const) this.player.loop(id, null);
   }
 
   private playEvent(event: CombatEvent, listener: Vector3): void {
@@ -95,6 +143,18 @@ export class CombatSounds {
         this.player.play(strong ? 'powerShot' : 'shot', { pitch: 1.1 - 0.2 * event.strength });
         break;
       }
+      case 'lightning':
+        this.player.play(event.shock ? 'shock' : 'zap');
+        break;
+      case 'blast':
+        this.player.play(event.barrels > 1 ? 'cannonBoth' : 'cannonShot');
+        break;
+      case 'hammerSlams':
+      case 'steamBlows':
+      case 'laserFires':
+        // They never stop either.
+        this.player.play(event.type, { volume: loudness(event, listener) ** 3 });
+        break;
       case 'spiderSteps':
         this.player.play('spiderSteps', { volume: loudness(event, listener) ** 2 });
         break;
@@ -114,9 +174,12 @@ export class CombatSounds {
   }
 
   private playImpact(event: ImpactEvent, listener: Vector3): void {
-    const { hurt, shotStrength } = event;
+    const { hurt, shotStrength, kind } = event;
     const volume = loudness(event, listener);
-    if (!hurt) this.player.play('laserOnWall', { volume });
+    // Pellets sound the same everywhere, but duller on a wall.
+    if (kind === 'pellet') this.player.play('pelletHits', { volume: hurt ? volume : volume * 0.35, pitch: hurt ? 1 : 0.8 });
+    else if (kind === 'hammer') this.player.play('hammerHits', { volume });
+    else if (!hurt) this.player.play('laserOnWall', { volume });
     else if (shotStrength === undefined) this.player.play('swordHit', { volume });
     else this.player.play('rifleHit', { volume, pitch: 1.25 - 0.45 * shotStrength });
   }

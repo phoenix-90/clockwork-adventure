@@ -1,5 +1,6 @@
 import { MathUtils, Vector3 } from 'three';
 import { flight, LEG, legPose, legReach, runShare, stepLength, type LegPose } from './gait';
+import { Idle } from './Idle';
 import { SIDES, type PlayerRig, type Side } from './PlayerRig';
 
 const { damp, degToRad, lerp, smoothstep } = MathUtils;
@@ -15,6 +16,8 @@ export interface Movement {
   /** From 0 (upright) to 1 (as low as possible). */
   crouch: number;
   sliding: boolean;
+  /** True while you fight or do anything else that needs your attention. */
+  busy: boolean;
   /** Seconds since the last picture. 0 while paused. */
   seconds: number;
 }
@@ -23,6 +26,16 @@ const STANDING: LegPose = { hip: 0.05, knee: 0.1, foot: 0 };
 /** How far each foot stands to the side, and points outwards. */
 const STANCE = 0.06;
 const TOES_OUT = 0.22;
+/** Standing still, the feet stay in their places while the hips move above them. In metres. */
+const FEET = { apart: 0.04, ahead: 0.05, ankleHeight: 0.1 };
+const KNEES_OUT = 0.25;
+/** Lower than with straight legs, so that the hips can go to each side. */
+const HIP_DROP = -0.028;
+const WEIGHT_SHIFT = 0.03;
+const WEIGHT_TILT = 0.05;
+/** How much of that is left while you are ready to fight. */
+const READY_SHIFT = 0.35;
+const BREATH_LEAN = 0.02;
 /** One knee up and the other leg behind, as in a long jump. */
 const JUMP: Record<Side, LegPose> = {
   left: { hip: 1.05, knee: 1.35, foot: -0.5 },
@@ -47,7 +60,6 @@ const SPRINT_SPEED = 15;
 const MAX_HIP_TURN = degToRad(60);
 /** How quickly poses change. Higher is quicker. */
 const QUICK = 12;
-const BREATHS_PER_SECOND = 0.27;
 
 /** Moves the legs, the hips, the body and free arms while you stand, walk, run, jump and slide. */
 export class BodyMotion {
@@ -55,14 +67,15 @@ export class BodyMotion {
   lean = 0;
   /** From -1 to 1, in time with the steps. For arms that hold something. */
   sway = 0;
+  readonly idle = new Idle();
   private stride = 0;
-  private time = 0;
   /** Shares from 0 to 1. */
   private moving = 0;
   private flying = 0;
   private falling = 0;
   private slide = 0;
   private hipTurn = 0;
+  private low = 0;
 
   constructor(private readonly rig: PlayerRig) {}
 
@@ -71,11 +84,13 @@ export class BodyMotion {
     const { right, forward, climbing, grounded, crouch, sliding, seconds } = movement;
     const speed = Math.hypot(right, forward);
     const run = runShare(speed) * (1 - crouch);
-    this.time += seconds;
+    this.idle.update(seconds, movement.busy || speed > 0.1 || !grounded || crouch > 0.05);
     this.moving = damp(this.moving, smoothstep(speed, 0.1, 1.5), QUICK, seconds);
     this.flying = damp(this.flying, grounded ? 0 : 1, QUICK, seconds);
     this.falling = damp(this.falling, climbing < -2 ? 1 : 0, 6, seconds);
     this.slide = damp(this.slide, Number(sliding), QUICK, seconds);
+
+    this.low = Math.max(crouch, this.slide);
 
     // Walking backwards is the same stride the other way round.
     const backwards = forward < -0.35 * Math.abs(right);
@@ -102,9 +117,8 @@ export class BodyMotion {
   }
 
   private placeHips(poses: Record<Side, LegPose>, run: number, crouch: number, speed: number, ahead: number, steady: number): void {
-    const { rig, moving, stride, flying } = this;
-    const still = (1 - moving) * (1 - flying) * (1 - crouch);
-    const breath = Math.sin(this.time * BREATHS_PER_SECOND * 2 * Math.PI);
+    const { rig, moving, stride, flying, still } = this;
+    const { breath, ease, look, check } = this.idle;
     for (const side of SIDES) {
       const { upper, lower, end } = rig.legs[side];
       const { hip, knee, foot } = poses[side];
@@ -116,22 +130,62 @@ export class BodyMotion {
     }
     // The foot that reaches the lowest stands on the ground and carries the body.
     const standing = LEG.hipHeight - Math.max(legReach(poses.left), legReach(poses.right));
-    const upright = 1 - Math.max(crouch, this.slide);
+    const upright = 1 - this.low;
     const bounce = flight(stride, run) * moving;
-    rig.lift(upright * (1 - flying) * (bounce - standing) + 0.004 * breath * still);
+    rig.lift(lerp(upright * (1 - flying) * (bounce - standing), HIP_DROP + 0.003 * breath, still));
+
+    rig.shiftAhead(0);
 
     const beat = Math.sin(stride * 2 * Math.PI + Math.PI / 2);
     this.sway = beat * moving * (1 - flying) * upright;
     // The hip on the side of the leg in front goes ahead, and the shoulders turn against it.
     rig.hips.rotation.set(0, this.hipTurn * upright - 0.13 * this.sway, 0.045 * Math.sin(stride * 2 * Math.PI) * moving * upright);
+    // The hip above the leg you stand on is higher, and the shoulders make up for it.
+    const weight = this.idle.weight * lerp(READY_SHIFT, 1, ease) * still;
+    rig.hips.position.x = rig.body.position.x = WEIGHT_SHIFT * weight;
+    rig.hips.rotation.z += WEIGHT_TILT * weight;
+    this.plantFeet(still);
     const pace = Math.min(1, speed / SPRINT_SPEED) * ahead * moving;
     this.lean = -RUN_LEAN * pace * upright * (1 - 0.5 * steady);
-    rig.body.rotation.set(this.lean, lerp(0.16, 0.26, run) * this.sway * (1 - steady), 0);
+    rig.body.rotation.set(
+      this.lean + BREATH_LEAN * breath * still,
+      lerp(0.16, 0.26, run) * this.sway * (1 - steady) + 0.22 * look,
+      -0.6 * WEIGHT_TILT * weight,
+    );
+    rig.head.rotation.set(-0.4 * check, 0.6 * look - 0.3 * check, 0);
+  }
+
+  /**
+   * Puts your weight into a blow: the knees bend and the hips go ahead, in metres. Only while you
+   * stand, because the feet stay where they are. Call after `update`.
+   */
+  brace(drop: number, ahead: number): void {
+    const { rig, still } = this;
+    rig.hips.position.y -= drop * still;
+    rig.body.position.y -= drop * still;
+    rig.shiftAhead(ahead * still);
+    this.plantFeet(still);
+  }
+
+  /** Keeps the feet on their spots, by as much as you stand still. */
+  private plantFeet(still: number): void {
+    if (still < 0.001) return;
+    const { rig } = this;
+    for (const side of SIDES) {
+      const leg = rig.legs[side];
+      const parts = [leg.upper, leg.lower, leg.end];
+      const moved = parts.map(({ quaternion }) => quaternion.clone());
+      const outwards = side === 'left' ? -1 : 1;
+      const foot = new Vector3(leg.upper.position.x + outwards * FEET.apart, FEET.ankleHeight, outwards * FEET.ahead);
+      rig.step(side, foot, new Vector3(outwards * KNEES_OUT, 0, -1));
+      parts.forEach(({ quaternion }, i) => quaternion.copy(moved[i].slerp(quaternion, still)));
+    }
   }
 
   /** Each arm swings together with the leg on the other side. */
   private swingArms(run: number, crouch: number): void {
-    const { rig, moving, flying, stride } = this;
+    const { rig, moving, flying, stride, still } = this;
+    const { breath, check } = this.idle;
     for (const side of SIDES) {
       const outwards = side === 'left' ? -1 : 1;
       const swing = Math.cos((stride + (side === 'left' ? 0.5 : 0)) * 2 * Math.PI) * moving;
@@ -146,7 +200,16 @@ export class BodyMotion {
       upper.rotation.set(lerp(arm, 0.35, flying * (1 - crouch)) - this.lean, 0, outwards * spread);
       lower.rotation.set(elbow, 0, 0);
       rig.arms[side].end.rotation.set(0, 0, 0);
+      upper.rotation.x -= 0.04 * breath * still;
     }
+    // With nothing in it, you look at your hand.
+    rig.arms.right.upper.rotation.x += 0.35 * check;
+    rig.arms.right.lower.rotation.x += 1.2 * check;
+  }
+
+  /** From 0 (doing anything else) to 1 (standing still). */
+  private get still(): number {
+    return (1 - this.moving) * (1 - this.flying) * (1 - this.low);
   }
 }
 

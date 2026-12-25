@@ -1,0 +1,141 @@
+{
+  "choices": 3,
+
+  "upgrades": [
+    {
+      "name": "Sharper blade", "for": "Sword", "most": 4,
+      "text": "The sword does 25% more damage",
+      "changes": [{ "number": "weapons.sword.swing.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Quick wrist", "for": "Sword", "most": 3,
+      "text": "Each swing takes 15% less time",
+      "changes": [{ "number": "weapons.sword.swing.time", "times": 0.85 }]
+    },
+    {
+      "name": "Long reach", "for": "Sword", "most": 2,
+      "text": "The sword hits 20% further away",
+      "changes": [{ "number": "weapons.sword.swing.reach", "times": 1.2 }]
+    },
+    {
+      "name": "Steady guard", "for": "Sword", "most": 3,
+      "text": "You can block again 25% sooner",
+      "changes": [{ "number": "weapons.sword.block.cooldown", "times": 0.75 }]
+    },
+
+    {
+      "name": "Stronger coils", "for": "Rifle", "most": 4,
+      "text": "The rifle does 20% more damage",
+      "changes": [{ "number": "weapons.rifle.damage", "times": 1.2 }]
+    },
+    {
+      "name": "Smooth bolt", "for": "Rifle", "most": 3,
+      "text": "Reloading takes 25% less time",
+      "changes": [{ "number": "weapons.rifle.reloadTime", "times": 0.75 }]
+    },
+    {
+      "name": "High pressure", "for": "Rifle", "most": 3,
+      "text": "The rifle reaches full power 25% sooner",
+      "changes": [{ "number": "weapons.rifle.fullPowerTime", "times": 0.75 }]
+    },
+
+    {
+      "name": "Longer arcs", "for": "Gauntlet", "most": 2,
+      "text": "Lightning jumps to 2 more enemies",
+      "changes": [{ "number": "weapons.gauntlet.jumps.count", "plus": 2 }]
+    },
+    {
+      "name": "Hotter coil", "for": "Gauntlet", "most": 4,
+      "text": "Lightning does 25% more damage",
+      "changes": [{ "number": "weapons.gauntlet.zap.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Quick shock", "for": "Gauntlet", "most": 3,
+      "text": "You can shock again 25% sooner",
+      "changes": [{ "number": "weapons.gauntlet.shock.cooldown", "times": 0.75 }]
+    },
+
+    {
+      "name": "Heavier head", "for": "Hammer", "most": 4,
+      "text": "A smash of the hammer does 25% more damage",
+      "changes": [{ "number": "weapons.hammer.swing.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Bigger boiler", "for": "Hammer", "most": 3,
+      "text": "The rocket is ready again 25% sooner",
+      "changes": [{ "number": "weapons.hammer.rocket.cooldown", "times": 0.75 }]
+    },
+    {
+      "name": "Earthquake", "for": "Hammer", "most": 3,
+      "text": "The rocket hits 20% further around you, with 20% more damage",
+      "changes": [
+        { "number": "weapons.hammer.rocket.radius", "times": 1.2 },
+        { "number": "weapons.hammer.rocket.damage", "times": 1.2 }
+      ]
+    },
+
+    {
+      "name": "More lead", "for": "Cannon", "most": 3,
+      "text": "Each barrel shoots 2 more pellets",
+      "changes": [{ "number": "weapons.cannon.pellets", "plus": 2 }]
+    },
+    {
+      "name": "Quick fingers", "for": "Cannon", "most": 3,
+      "text": "Reloading the cannon takes 25% less time",
+      "changes": [{ "number": "weapons.cannon.reloadTime", "times": 0.75 }]
+    },
+    {
+      "name": "Narrow barrels", "for": "Cannon", "most": 2,
+      "text": "The pellets fly 25% closer together, so more of them hit",
+      "changes": [{ "number": "weapons.cannon.spreadDegrees", "times": 0.75 }]
+    },
+
+    {
+      "name": "Iron heart", "for": "Body", "most": 4,
+      "text": "25 more health, at once and for the rest of the round",
+      "changes": [{ "number": "player.maxHealth", "plus": 25 }]
+    },
+    {
+      "name": "Spare parts", "for": "Body", "most": 3,
+      "text": "Every destroyed enemy gives you back 5 health",
+      "changes": [{ "number": "player.healPerKill", "plus": 5 }]
+    },
+    {
+      "name": "Light boots", "for": "Body", "most": 2,
+      "text": "You walk, sprint and slide 10% faster",
+      "changes": [
+        { "number": "player.walkSpeed", "times": 1.1 },
+        { "number": "player.sprintSpeed", "times": 1.1 },
+        { "number": "player.slideSpeed", "times": 1.1 },
+        { "number": "player.enemyPushSpeed", "times": 1.1 }
+      ]
+    },
+    {
+      "name": "Spring heels", "for": "Body", "most": 2,
+      "text": "You jump about 20% higher, also off walls",
+      "changes": [{ "number": "player.jumpSpeed", "times": 1.1 }]
+    },
+
+    {
+      "name": "Long rope", "for": "Hook", "most": 2,
+      "text": "The hook reaches 25% further and flies faster",
+      "changes": [
+        { "number": "grapple.range", "times": 1.25 },
+        { "number": "grapple.launchSpeed", "times": 1.25 }
+      ]
+    },
+    {
+      "name": "Strong winch", "for": "Hook", "most": 2,
+      "text": "The hook reels you in 20% faster",
+      "changes": [
+        { "number": "grapple.reelSpeed", "times": 1.2 },
+        { "number": "grapple.reelAcceleration", "times": 1.2 }
+      ]
+    },
+    {
+      "name": "Magnet", "for": "Body", "most": 2,
+      "text": "Cogs and EXP fly to you from twice as far away",
+      "changes": [{ "number": "rewards.drops.pullRange", "times": 2 }]
+    }
+  ]
+}

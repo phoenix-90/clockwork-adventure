@@ -70,7 +70,7 @@ function play(seconds: number, doing: Doing = {}, watch?: () => boolean | void):
       ...walk,
     });
     puzzles.step(STEP_SECONDS, player.position);
-    const wielder = { body: player.collisionBody, eyes: player.eyes, aim };
+    const wielder = { body: player.collisionBody, eyes: player.eyes, aim, mover: player };
     combat.step(STEP_SECONDS, { ...NO_BUTTONS, ...fight }, wielder, player.position);
     events.push(...combat.events.take().map(({ type }) => type));
     if (watch?.()) return;

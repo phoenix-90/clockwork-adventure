@@ -41,6 +41,8 @@ export interface MoveResult {
 
 /** Gap kept between a character and walls, so it never gets stuck in them. */
 const SKIN = 0.02;
+/** How far a character backs off from a surface that it is stuck on. Less than the gap, so it is always free. */
+const BACK_OFF = SKIN / 4;
 const GROUND_SNAP = 0.3;
 /** How far a character sinks into a soft box from above until it pushes with full strength. */
 const SOFT_DEPTH = 0.5;
@@ -71,11 +73,19 @@ export class PhysicsWorld {
   private readonly movingBoxes = new Map<number, MovingBox>();
   private readonly softBoxes: HitBox[] = [];
 
-  private constructor() {}
+  /** Must be finished before the first world is made. */
+  static async prepare(): Promise<void> {
+    await RAPIER.init();
+  }
 
   static async create(): Promise<PhysicsWorld> {
-    await RAPIER.init();
+    await PhysicsWorld.prepare();
     return new PhysicsWorld();
+  }
+
+  /** Gives its memory back. Nothing in it can be used afterwards. */
+  dispose(): void {
+    this.world.free();
   }
 
   addBox(center: Vector3, size: Vector3, rotation: Quaternion): void {
@@ -86,15 +96,25 @@ export class PhysicsWorld {
     this.addSolid(RAPIER.ColliderDesc.cylinder(height / 2, radius), center, rotation);
   }
 
-  /** Adds a box that is as solid as the walls, but can move. */
-  addMovingBox(center: Vector3, size: Vector3): MovingBox {
+  /** Adds the smallest shape without dents that has all of these points in it. */
+  addHull(points: readonly Vector3[], center: Vector3, rotation: Quaternion): void {
+    const shape = RAPIER.ColliderDesc.convexHull(new Float32Array(points.flatMap((point) => point.toArray())));
+    if (!shape) throw new Error('These points do not make a solid shape');
+    this.addSolid(shape, center, rotation);
+  }
+
+  /**
+   * Adds a box that is as solid as the walls, but can move. The grappling hook goes along with it
+   * if `carriesHook` is set, and lets go otherwise.
+   */
+  addMovingBox(center: Vector3, size: Vector3, carriesHook = false): MovingBox {
     const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
     const shape = RAPIER.ColliderDesc.cuboid(size.x / 2, size.y / 2, size.z / 2);
     const collider = this.world.createCollider(
       shape.setCollisionGroups(collisionGroups(LEVEL)),
       body,
     );
-    const box = new MovingBox(body);
+    const box = new MovingBox(body, collider, size.clone(), carriesHook);
     box.moveTo(center);
     this.movingBoxes.set(collider.handle, box);
     return box;
@@ -223,15 +243,24 @@ export class PhysicsWorld {
   }
 }
 
-/** An upright part of the level that can move, such as a door. */
+/** An upright part of the level that can move, such as a door or a lift. */
 export class MovingBox {
   readonly center = new Vector3();
 
-  constructor(private readonly body: RAPIER.RigidBody) {}
+  constructor(
+    private readonly body: RAPIER.RigidBody,
+    private readonly collider: RAPIER.Collider,
+    readonly size: Vector3,
+    readonly carriesHook: boolean,
+  ) {}
 
   moveTo(center: Vector3): void {
     this.center.copy(center);
     this.body.setTranslation(center, true);
+  }
+
+  setSolid(solid: boolean): void {
+    this.collider.setEnabled(solid);
   }
 }
 
@@ -318,16 +347,19 @@ export class CharacterBody {
   readonly position = new Vector3();
   private currentHeight: number;
   readonly radius: number;
+  /** How much the steepest floor points up, from 0 (a wall) to 1 (level). */
+  private readonly steepest: number;
 
   constructor(
     private readonly world: RAPIER.World,
     private readonly body: RAPIER.RigidBody,
     readonly collider: RAPIER.Collider,
     private readonly mover: RAPIER.KinematicCharacterController,
-    { height, radius }: CharacterShape,
+    { height, radius, maxSlopeDegrees }: CharacterShape,
   ) {
     this.currentHeight = height;
     this.radius = radius;
+    this.steepest = Math.cos((maxSlopeDegrees * Math.PI) / 180);
   }
 
   get height(): number {
@@ -368,12 +400,48 @@ export class CharacterBody {
     if (stickToGround) this.mover.enableSnapToGround(GROUND_SNAP);
     else this.mover.disableSnapToGround();
 
-    this.mover.computeColliderMovement(this.collider, displacement, undefined, MOVE_GROUPS);
-    const movement = this.mover.computedMovement();
-    const moved = new Vector3(movement.x, movement.y, movement.z);
+    const result = this.tryMove(displacement);
+    const { moved, grounded } = this.freeFromSurface(displacement, result) ?? result;
     this.position.add(moved);
     this.syncBody();
-    return { moved, grounded: this.mover.computedGrounded() };
+    return { moved, grounded };
+  }
+
+  /** Finds out how far it would get, without going there. */
+  private tryMove(displacement: Vector3): MoveResult {
+    this.mover.computeColliderMovement(this.collider, displacement, undefined, MOVE_GROUPS);
+    const { x, y, z } = this.mover.computedMovement();
+    return { moved: new Vector3(x, y, z), grounded: this.mover.computedGrounded() };
+  }
+
+  /**
+   * If the gap to a surface is a hair too small, as after a ride on a lift, Rapier runs into that
+   * surface again and again instead of sliding along it, and the character does not move at all.
+   * On the edge of a floor it even turns down into it. Then this tries once more, along the surface and
+   * from slightly further away. Returns null if that was not the problem.
+   */
+  private freeFromSurface(displacement: Vector3, { moved }: MoveResult): MoveResult | null {
+    const surface = this.mover.numComputedCollisions() > 0 && this.mover.computedCollision(0)?.normal1;
+    if (!surface) return null;
+    const away = new Vector3(surface.x, surface.y, surface.z);
+    const along = displacement.clone().projectOnPlane(away);
+    // What is too steep to climb is like a wall, or this would lead you up there.
+    if (along.y > 0 && away.y > 0 && away.y < this.steepest) {
+      along.copy(displacement).projectOnPlane(away.setY(0).normalize());
+    }
+    const enough = along.length() / 2;
+    const progress = (way: Vector3) => way.dot(along) / along.length();
+    if (enough < 0.001 || progress(moved) >= enough) return null;
+
+    const start = this.position.clone();
+    const backOff = away.multiplyScalar(BACK_OFF);
+    this.position.add(backOff);
+    this.syncBody();
+    const retry = this.tryMove(along);
+    this.position.copy(start);
+    this.syncBody();
+    retry.moved.add(backOff);
+    return progress(retry.moved) >= enough ? retry : null;
   }
 
   private syncBody(): void {
