@@ -372,18 +372,19 @@ describe('steam spider: against the sword', () => {
     expect(-2 - spider.position.z).toBeGreaterThan(0.1);
   });
 
-  it('cannot bite, leap at or steam a player who blocks and faces it', () => {
+  it('can hardly hurt a player who blocks and faces it', () => {
     addSpider([0, 0, -9], { circleTime: [0, 0], wallPreference: 0 });
     let hurt = 0;
+    let blocked = 0;
     arena.wait(20, new Vector3(), () => {
       const { spiders } = arena.enemies;
       // It can land behind the player, where a block does not help.
       if (spiders[0].middle.z > 0) return true;
       hurt = arena.damageTaken;
+      blocked += arena.combat.events.take().filter(({ type }) => type === 'blocked').length;
     }, BLOCK);
-    const blocked = arena.combat.events.take().filter(({ type }) => type === 'blocked');
-    expect(blocked.length).toBeGreaterThan(0);
-    expect(hurt).toBe(0);
+    expect(blocked).toBeGreaterThan(0);
+    expect(hurt).toBe(2 * blocked);
   });
 
   it('keeps fighting back when you never stop swinging', () => {

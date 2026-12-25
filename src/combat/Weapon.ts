@@ -30,6 +30,14 @@ export const NO_BUTTONS: Readonly<WeaponButtons> = {
   reload: false,
 };
 
+export interface BlockStatus {
+  active: boolean;
+  /** Seconds until you can block again. */
+  wait: number;
+  /** From 0 (just used) to 1 (ready). */
+  ready: number;
+}
+
 /** What is shown on screen about a weapon. */
 export interface WeaponStatus {
   /** From 0 (empty or just used) to 1 (full or ready). */
@@ -39,7 +47,9 @@ export interface WeaponStatus {
   color: string;
   /** Number of batteries that `level` is divided into. 0 if the weapon needs none. */
   cells: number;
-  hint: 'none' | 'empty' | 'reloading';
+  /** Null if the weapon cannot block. */
+  block: BlockStatus | null;
+  hint: 'none' | 'empty' | 'reloading' | 'cannot-block';
 }
 
 export interface Weapon {

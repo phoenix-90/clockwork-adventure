@@ -233,3 +233,6 @@ Where this differs from the text above, this newer version counts.
 - The indicator of the rifle's charge is better.
 - The block animation is better than spinning.
 - The crosshair is better.
+- While blocking you still take 2 damage from enemies.
+- Between blocks there is a cooldown of 10 seconds, which the screen shows.
+- The crosshair is configurable in the settings.

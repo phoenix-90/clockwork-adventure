@@ -150,6 +150,7 @@ export class Game {
       models.applySettings(values);
       this.roomView.applySettings(values);
       this.screen.applySettings(values);
+      this.hud.applySettings(values);
       this.sounds.setVolume(values.volume);
     });
     this.restart();

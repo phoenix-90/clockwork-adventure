@@ -1,4 +1,4 @@
-import { MathUtils, type Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { HitShape, PhysicsWorld } from '../physics/PhysicsWorld';
 import type { SafeZones } from '../world/SafeZones';
 import type { CombatEvents } from './events';
@@ -27,6 +27,8 @@ export interface PlayerVictim extends Victim {
 
 /** Something that the player holds up against attacks. */
 export interface Guard {
+  /** The most that an attack it stops still hurts. */
+  readonly damageTaken: number;
   /** Stops an attack that comes from a point, and returns where. Null if it lets it through. */
   catches(from: Vector3): Vector3 | null;
 }
@@ -155,12 +157,13 @@ export class Battlefield {
 
   /**
    * Everything that attacks the player goes through here. Does nothing in a safe zone. An attack
-   * hurts at `point` and comes `from` the attacker. A block stops both its damage and its push.
+   * hurts at `point` and comes `from` the attacker. A block stops its push and most of its damage.
    */
   hurtPlayer(damage: number, push: Vector3, point: Vector3, from: Vector3): void {
     if (this.playerIsSafe) return;
     const caughtAt = this.guard?.catches(from);
-    if (caughtAt) {
+    if (this.guard && caughtAt) {
+      this.player?.takeHit(Math.min(damage, this.guard.damageTaken), new Vector3());
       this.events.emit({ type: 'blocked', point: caughtAt });
       return;
     }

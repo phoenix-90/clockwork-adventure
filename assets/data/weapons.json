@@ -6,7 +6,7 @@
     "model": "laser-sword",
     "color": "#5af0ff",
     "swing": { "damage": 25, "knockback": 3, "time": 0.32, "hitMoment": 0.35, "reach": 2.8, "arcDegrees": 110 },
-    "block": { "arcDegrees": 180 }
+    "block": { "arcDegrees": 180, "damageTaken": 2, "cooldown": 10 }
   },
 
   "rifle": {

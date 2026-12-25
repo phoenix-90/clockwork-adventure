@@ -110,6 +110,7 @@ export class SteamRifle implements Weapon {
       spending: this.power ?? 0,
       color: this.color,
       cells: BATTERIES,
+      block: null,
       hint: this.reloading ? 'reloading' : empty ? 'empty' : 'none',
     };
   }

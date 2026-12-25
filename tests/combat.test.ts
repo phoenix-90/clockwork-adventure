@@ -120,13 +120,17 @@ describe('blocking with the sword', () => {
   const ahead = new Vector3(0, EYE_HEIGHT, -5);
   const BLOCK = { secondary: true };
   const { swing } = tuning.sword;
+  const { cooldown, damageTaken } = tuning.sword.block;
   const takeHit = vi.fn();
-  /** Whether an attack from a point gets through. */
-  const isHurtFrom = (x: number, y: number, z: number) => {
+  /** Damage and push of an attack from a point. */
+  const attackFrom = (x: number, y: number, z: number, damage = 10): [number, number] => {
     takeHit.mockClear();
-    combat.battlefield.hurtPlayer(10, new Vector3(0, 0, 5), new Vector3(0, 1, 0), new Vector3(x, y, z));
-    return takeHit.mock.calls.length > 0;
+    combat.battlefield.hurtPlayer(damage, new Vector3(0, 0, 5), new Vector3(0, 1, 0), new Vector3(x, y, z));
+    const [taken, push] = takeHit.mock.calls[0] as [number, Vector3];
+    return [taken, push.length()];
   };
+  /** Whether an attack from a point gets through. */
+  const isHurtFrom = (x: number, y: number, z: number) => attackFrom(x, y, z)[0] === 10;
 
   beforeEach(() => {
     setUp(dummyAt(0, -2));
@@ -143,6 +147,34 @@ describe('blocking with the sword', () => {
     expect(combat.events.take().filter(({ type }) => type === 'blocked')).toHaveLength(3);
   });
 
+  it('lets 2 damage through, but no push', () => {
+    fight(0.1, BLOCK, ahead);
+    expect(attackFrom(0, 1, -3)).toEqual([2, 0]);
+    expect(attackFrom(0, 1, -3, 1)).toEqual([1, 0]);
+    expect(damageTaken).toBe(2);
+  });
+
+  it('needs 10 seconds before the next block, also with the rifle in hand', () => {
+    const { arsenal } = combat;
+    expect(cooldown).toBe(10);
+    fight(3, BLOCK, ahead);
+    expect(arsenal.sword.blocking).toBe(true);
+    fight(STEP_SECONDS, NOTHING, ahead);
+    expect(arsenal.sword.status.block).toEqual({ active: false, wait: 10, ready: 0 });
+    fight(1, BLOCK, ahead);
+    expect(arsenal.sword.blocking).toBe(false);
+    expect(arsenal.sword.status.hint).toBe('cannot-block');
+    arsenal.select('rifle');
+    fight(8, NOTHING, ahead);
+    arsenal.select('sword');
+    fight(0.9, BLOCK, ahead);
+    expect(arsenal.sword.blocking).toBe(false);
+    fight(0.2, BLOCK, ahead);
+    expect(arsenal.sword.blocking).toBe(true);
+    combat.reset();
+    expect(arsenal.sword.status.block?.wait).toBe(0);
+  });
+
   it('ends when you let go, take the rifle or pause', () => {
     const stops = [
       () => fight(STEP_SECONDS, NOTHING, ahead),
@@ -150,6 +182,7 @@ describe('blocking with the sword', () => {
       () => combat.arsenal.interrupt(),
     ];
     for (const stop of stops) {
+      combat.reset();
       combat.arsenal.select('sword');
       fight(tuning.switchTime + 0.1, BLOCK, ahead);
       expect(isHurtFrom(0, 1, -3)).toBe(false);
@@ -161,6 +194,7 @@ describe('blocking with the sword', () => {
   it('does no damage, and waits for a swing to finish', () => {
     fight(1, { ...BLOCK, ...ATTACK }, ahead);
     expect(damageTo(0)).toBe(0);
+    combat.reset();
     fight(STEP_SECONDS, ATTACK, ahead);
     fight(swing.time / 2, BLOCK, ahead);
     expect(combat.arsenal.sword.blocking).toBe(false);

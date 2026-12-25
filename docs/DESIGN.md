@@ -95,9 +95,13 @@ assets/       everything meant to be edited without touching code
   at lower speeds, and slides are scaled along. Steering in the air is not stronger, because that would
   make wall jumps climb higher. A walking jump goes 7.5 m far, a sprinting jump 11 m.
 - **Holding the right mouse button blocks with the sword** (`LaserSword.catches`). You hold it
-  across, and it makes a shield of light in the shape of a cog. That stops all damage and pushes from the front half, also from above. Attacks from behind
-  still hit: `block.arcDegrees` in `weapons.json` sets how much is covered, 360 is all around. A swing
-  that has begun is finished first. Falling into a pit still hurts.
+  across, and it makes a shield of light in the shape of a cog. It stops the push and all but 2 damage of
+  each attack from the front half, also from above. Attacks from behind still hit in full. A swing that
+  has begun is finished first. Falling into a pit still hurts. `block` in `weapons.json` has the
+  numbers: `damageTaken`, `cooldown`, and `arcDegrees` for how much is covered (360 is all around).
+- **After a block you wait 10 seconds for the next one.** A block lasts as long as you hold the button,
+  and the wait begins when it ends, also by changing the weapon or pausing. It goes on while the sword
+  is put away. The weapon panel shows it, and trying too early says how long it still takes.
 - **Blocking slows you down** by a share that the player chooses in the settings, 50% at first. With any
   slowdown you cannot slide while blocking.
 - **Enemies and practice targets are soft** (`PhysicsWorld.findSoftPush`). Inside one you are pushed away
@@ -151,6 +155,7 @@ assets/       everything meant to be edited without touching code
   arcs for the sword. They turn red with a white edge and close in when an attack now would really hit
   someone (`Weapon.canHit`), so for the sword only within reach. Brass corners mean that the hook can
   reach, blue ones that it holds. The ring of a powered-up shot has four parts, one for each battery.
+  Its look can be changed in the settings, where a preview uses the same `Crosshair` class as the game.
 - **The weapon panel shows a silhouette of the weapon** (`src/ui/silhouette.ts`). It is drawn from the
   model when the game starts, so a changed or new model needs no extra picture.
 - **The rifle's charge is shown as four batteries,** the same four that you put into it. Each is enough

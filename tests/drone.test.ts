@@ -60,12 +60,13 @@ describe('laser drone', () => {
     expect(distance() - 1.5).toBeGreaterThan(0.2);
   });
 
-  it('cannot hurt a player who blocks and faces it', () => {
+  it('can hardly hurt a player who blocks and faces it', () => {
     arena.setUp([{ kind: 'drone', at: [0, 3, -10] }], { drone: { ...drone, strafeSpeed: 0 } });
     arena.wait(8, new Vector3(), undefined, { ...NO_BUTTONS, secondary: true });
     const events = arena.combat.events.take();
-    expect(events.filter(({ type }) => type === 'blocked').length).toBeGreaterThan(1);
-    expect(arena.damageTaken).toBe(0);
+    const blocked = events.filter(({ type }) => type === 'blocked').length;
+    expect(blocked).toBeGreaterThan(1);
+    expect(arena.damageTaken).toBe(2 * blocked);
   });
 
   it('keeps shooting at a player who follows it and never stops swinging', () => {

@@ -2,7 +2,8 @@ import type { Action, Bindings } from '../core/Input';
 import type { Settings } from '../core/Settings';
 import { element } from './dom';
 import { keyName } from './keyName';
-import { createSettingControls } from './settingControls';
+import { createCrosshairPreview } from './crosshairPreview';
+import { createSettingControls, CROSSHAIR_CONTROLS, GENERAL_CONTROLS } from './settingControls';
 
 export interface MenuHandlers {
   onPlay(): void;
@@ -53,8 +54,21 @@ export class Menu {
           'div',
           'columns',
           '',
-          element('section', '', '', element('h2', '', 'Controls'), createControlsList(bindings)),
-          element('section', '', '', element('h2', '', 'Settings'), createSettingControls(settings)),
+          element(
+            'div',
+            'stack',
+            '',
+            element('section', '', '', element('h2', '', 'Controls'), createControlsList(bindings)),
+            element(
+              'section',
+              '',
+              '',
+              element('h2', '', 'Crosshair'),
+              createCrosshairPreview(settings),
+              createSettingControls(settings, CROSSHAIR_CONTROLS),
+            ),
+          ),
+          element('section', '', '', element('h2', '', 'Settings'), createSettingControls(settings, GENERAL_CONTROLS)),
         ),
       ),
     );

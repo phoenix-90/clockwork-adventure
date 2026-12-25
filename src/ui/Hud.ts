@@ -1,4 +1,5 @@
 import type { WeaponStatus } from '../combat/Weapon';
+import type { SettingsData } from '../core/Settings';
 import { Crosshair, type CrosshairStatus } from './Crosshair';
 import { element } from './dom';
 import { replay } from './replay';
@@ -57,6 +58,10 @@ export class Hud {
     parent.append(this.root);
   }
 
+  applySettings(settings: Readonly<SettingsData>): void {
+    this.crosshair.applySettings(settings);
+  }
+
   set visible(visible: boolean) {
     this.root.hidden = !visible;
   }
@@ -105,8 +110,14 @@ export class Hud {
     this.keys.replaceChildren(...icons);
   }
 
-  private updateHint({ hint }: WeaponStatus): void {
-    const texts = { none: '', reloading: 'Reloading', empty: `Empty: press ${this.reloadKey}` };
+  private updateHint({ hint, block }: WeaponStatus): void {
+    const wait = Math.ceil(block?.wait ?? 0);
+    const texts = {
+      none: '',
+      reloading: 'Reloading',
+      empty: `Empty: press ${this.reloadKey}`,
+      'cannot-block': `You can block again in ${wait} s`,
+    };
     this.hint.textContent = texts[hint];
   }
 }

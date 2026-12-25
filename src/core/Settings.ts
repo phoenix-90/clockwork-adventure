@@ -1,5 +1,7 @@
 export type ShapeDetail = 'low' | 'medium' | 'high';
 
+export type CrosshairShape = 'lines' | 'arcs' | 'circle' | 'dot';
+
 export interface SettingsData {
   /** Playing fills the screen. In a window, browsers keep Ctrl + W for closing the tab. */
   fullScreen: boolean;
@@ -22,6 +24,17 @@ export interface SettingsData {
   impactFrames: boolean;
   /** Sound volume in percent. */
   volume: number;
+  /** 'weapon' is a different shape for each weapon. */
+  crosshairShape: 'weapon' | CrosshairShape;
+  /** These three in percent. */
+  crosshairSize: number;
+  crosshairThickness: number;
+  crosshairOpacity: number;
+  /** Colours like #ffffff. The second one is for when an attack would hit someone. */
+  crosshairColor: string;
+  crosshairHitColor: string;
+  /** Corners that show what the hook can do. */
+  crosshairHook: boolean;
 }
 
 export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
@@ -40,6 +53,13 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   viewDistance: 120,
   impactFrames: true,
   volume: 70,
+  crosshairShape: 'weapon',
+  crosshairSize: 100,
+  crosshairThickness: 100,
+  crosshairOpacity: 100,
+  crosshairColor: '#ffffff',
+  crosshairHitColor: '#e8130c',
+  crosshairHook: true,
 };
 
 type Listener = (settings: Readonly<SettingsData>) => void;

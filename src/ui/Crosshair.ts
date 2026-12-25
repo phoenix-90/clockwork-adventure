@@ -1,5 +1,6 @@
 import type { WeaponId } from '../combat/Arsenal';
 import type { WeaponStatus } from '../combat/Weapon';
+import type { CrosshairShape, SettingsData } from '../core/Settings';
 import { element } from './dom';
 import { replay } from './replay';
 
@@ -15,6 +16,8 @@ export interface CrosshairStatus {
   /** True while looking through the scope. */
   scoped: boolean;
 }
+
+const SHAPES: Record<WeaponId, CrosshairShape> = { rifle: 'lines', sword: 'arcs' };
 
 /** An arc around the middle, between two angles in degrees. 0 is up, and it goes clockwise. */
 function arc(radius: number, from: number, to: number): string {
@@ -39,8 +42,9 @@ const DRAWING = `
   <g class="hook">
     ${repeat(CORNERS, (turn) => `<path style="--turn: ${turn}deg" d="M -3.5 3.5 L 0 0 L 3.5 3.5" />`)}
   </g>
-  <g class="aim aim-rifle">${repeat(SIDES, (turn) => `<path style="--turn: ${turn}deg" d="M 0 0 V -7" />`)}</g>
-  <g class="aim aim-sword"><path d="${arc(13, 50, 130)}" /><path d="${arc(13, 230, 310)}" /></g>
+  <g class="aim aim-lines">${repeat(SIDES, (turn) => `<path style="--turn: ${turn}deg" d="M 0 0 V -7" />`)}</g>
+  <g class="aim aim-arcs"><path d="${arc(13, 50, 130)}" /><path d="${arc(13, 230, 310)}" /></g>
+  <g class="aim aim-circle"><circle class="circle" r="11" /></g>
   <circle class="dot" r="1.8" />
   <g class="hit">${repeat(CORNERS, (turn) => `<path style="--turn: ${turn}deg" d="M 0 0 V -8" />`)}</g>
 </svg>`;
@@ -48,25 +52,37 @@ const DRAWING = `
 /** Shows where you aim, what the hook and the weapon can do there, and the power of a shot. */
 export class Crosshair {
   readonly root = element('div', 'crosshair');
-  private readonly rifle: Element;
+  private readonly aims: Element[];
   private readonly hit: Element;
   private readonly powerParts: SVGPathElement[];
+  private shape: SettingsData['crosshairShape'] = 'weapon';
 
   constructor() {
     this.root.innerHTML = DRAWING;
-    this.rifle = this.root.querySelector('.aim-rifle')!;
+    this.aims = [...this.root.querySelectorAll('.aim')];
     this.hit = this.root.querySelector('.hit')!;
     this.powerParts = [...this.root.querySelectorAll<SVGPathElement>('.power-fill')];
+  }
+
+  applySettings(settings: Readonly<SettingsData>): void {
+    this.shape = settings.crosshairShape;
+    this.root.dataset.corners = String(settings.crosshairHook);
+    const { style } = this.root;
+    style.setProperty('--size', String(settings.crosshairSize / 100));
+    style.setProperty('--thickness', String(settings.crosshairThickness / 100));
+    style.setProperty('--opacity', String(settings.crosshairOpacity / 100));
+    style.setProperty('--color', settings.crosshairColor);
+    style.setProperty('--hit-color', settings.crosshairHitColor);
   }
 
   update({ hook, weaponId, weapon, onEnemy, scoped }: CrosshairStatus): void {
     const { spending, color, hint } = weapon;
     const { dataset, style } = this.root;
     dataset.hook = hook;
-    dataset.weapon = weaponId;
+    dataset.shape = this.shape === 'weapon' ? SHAPES[weaponId] : this.shape;
     dataset.enemy = String(onEnemy);
     dataset.scoped = String(scoped);
-    dataset.usable = String(hint === 'none');
+    dataset.usable = String(hint !== 'empty' && hint !== 'reloading');
     dataset.powering = String(spending > 0);
     style.setProperty('--power', color);
     style.setProperty('--spending', String(spending));
@@ -84,6 +100,6 @@ export class Crosshair {
 
   /** The marks jump apart when the rifle fires. */
   showShot(): void {
-    replay(this.rifle);
+    this.aims.forEach(replay);
   }
 }

@@ -52,6 +52,7 @@ export class Arsenal {
 
   update(dt: number, buttons: WeaponButtons, wielder: Wielder): void {
     this.drawn = Math.min(1, this.drawn + dt / this.tuning.switchTime);
+    this.sword.coolDown(dt);
     this.current.update(dt, this.drawn >= 1 ? buttons : NO_BUTTONS, wielder);
   }
 

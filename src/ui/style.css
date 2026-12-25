@@ -50,7 +50,7 @@ body {
 
 /* The drawing is in Crosshair.ts. Lengths in it are pixels. */
 .crosshair {
-  --mark: #fff;
+  --mark: var(--color);
   --edge: #000;
   position: absolute;
   left: 50%;
@@ -58,6 +58,8 @@ body {
   width: 80px;
   height: 80px;
   translate: -50% -50%;
+  scale: var(--size);
+  opacity: var(--opacity);
 }
 
 .crosshair svg {
@@ -71,10 +73,11 @@ body {
   filter: drop-shadow(0 0 1px var(--edge)) drop-shadow(0 0 1px var(--edge));
 }
 
-.crosshair path {
+/* `where` lets the rules for single parts below win. */
+.crosshair :where(path, .circle) {
   fill: none;
   stroke: var(--mark);
-  stroke-width: 2;
+  stroke-width: calc(2px * var(--thickness));
   stroke-linecap: round;
 }
 
@@ -84,29 +87,30 @@ body {
 
 /* An attack would hit. The marks also close in, for people who cannot tell the colours apart. */
 .crosshair[data-enemy='true'] {
-  --mark: #e8130c;
+  --mark: var(--hit-color);
 }
 
-/* Red with a dark edge would get lost on the red walls. */
+/* A dark edge would let red get lost on the red walls. */
 .crosshair[data-enemy='true'] :is(.aim, .dot) {
   --edge: #fff;
 }
 
-.crosshair[data-enemy='true'] .aim path {
-  stroke-width: 2.5;
+.crosshair[data-enemy='true'] .aim :is(path, .circle) {
+  stroke-width: calc(2.5px * var(--thickness));
 }
 
 .crosshair .aim {
   opacity: 0;
-  transition: opacity 0.12s;
+  transition: opacity 0.12s, transform 0.08s;
 }
 
-.crosshair[data-weapon='rifle'] .aim-rifle,
-.crosshair[data-weapon='sword'] .aim-sword {
+.crosshair[data-shape='lines'] .aim-lines,
+.crosshair[data-shape='arcs'] .aim-arcs,
+.crosshair[data-shape='circle'] .aim-circle {
   opacity: 1;
 }
 
-.crosshair[data-usable='false'] .aim-rifle {
+.crosshair[data-usable='false'] :is(.aim, .dot) {
   opacity: 0.35;
 }
 
@@ -116,17 +120,17 @@ body {
 }
 
 /* The marks close in while the shot gets stronger. */
-.aim-rifle path {
+.aim-lines path {
   --gap: calc(10px - 4px * var(--spending));
   transform: rotate(var(--turn)) translateY(calc(-1 * var(--gap)));
   transition: transform 0.08s;
 }
 
-[data-enemy='true'] .aim-rifle path {
+[data-enemy='true'] .aim-lines path {
   --gap: calc(7px - 2px * var(--spending));
 }
 
-.aim-rifle.active {
+.aim.active {
   animation: marks-jump 0.3s ease-out;
 }
 
@@ -136,11 +140,7 @@ body {
   }
 }
 
-.aim-sword {
-  transition: transform 0.08s;
-}
-
-[data-enemy='true'] .aim-sword {
+[data-enemy='true'] :is(.aim-arcs, .aim-circle) {
   transform: scale(0.8);
 }
 
@@ -151,6 +151,10 @@ body {
   stroke: var(--brass);
   transform: rotate(var(--turn)) translateY(calc(-1 * var(--distance)));
   transition: transform 0.12s, opacity 0.12s;
+}
+
+[data-corners='false'] .hook {
+  display: none;
 }
 
 [data-hook='ready'] .hook path {
@@ -383,6 +387,48 @@ body {
   animation: warn 0.7s ease-in-out infinite alternate;
 }
 
+/* When the sword can block again. */
+.block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.block-icon {
+  width: 20px;
+  height: 22px;
+  background: var(--power);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0 19 3v8c0 5-4 9-9 11C5 20 1 16 1 11V3Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.block-bar {
+  flex: 1;
+  height: 12px;
+  background: linear-gradient(var(--power), var(--power)) left / calc(var(--ready) * 100%) 100% no-repeat #0d0806;
+  border: 2px solid var(--brass);
+  border-radius: 3px;
+}
+
+.block[data-state='cooling'] {
+  --power: #9a8468;
+}
+
+.block[data-state='ready'] {
+  animation: ready 0.5s ease-out;
+}
+
+.block[data-state='active'] .block-bar {
+  box-shadow: 0 0 10px var(--power);
+}
+
+@keyframes ready {
+  from {
+    filter: brightness(2.5);
+  }
+}
+
 @keyframes warn {
   to {
     opacity: 0.4;
@@ -550,6 +596,44 @@ button.primary {
   justify-content: space-between;
   gap: 12px;
   min-height: 36px;
+}
+
+.setting input[type='color'] {
+  width: 52px;
+  height: 28px;
+  padding: 2px;
+  background: #3a281b;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+
+/* The crosshair as it looks in the game, on the colours of the walls. */
+.crosshair-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 8px;
+  font-size: 14px;
+  text-align: center;
+  background: linear-gradient(100deg, #6d2f1c, #a04a2a 45%, #c98a4b);
+  border: 1px solid var(--line);
+}
+
+.crosshair-example {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+}
+
+.crosshair-example span {
+  position: absolute;
+  inset: auto 0 4px;
+  text-shadow: 0 1px 3px #000;
 }
 
 .setting select {
