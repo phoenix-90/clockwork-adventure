@@ -128,6 +128,10 @@ assets/       everything meant to be edited without touching code
 - **The rifle's laser is a fast bolt** that has to travel, not an instant beam.
 - **You can fight while grappling.** The left hand holds the rope, the right the weapon.
 - **The hook ignores targets** and only sticks to the level itself.
+- **The sword unfolds when you draw it** (`src/combat/SwordParts.ts`): the blade slides out in two parts,
+  the feathers of the guard spring open, and the lights come on. This takes 0.7 seconds, but is only for
+  show: you can attack after `switchTime` as before, and then the rest of it goes faster.
+- **The cutting edge points away from you,** and goes first in swings and while the blade whirls.
 - **The sword's light is cyan,** like in the picture it was made after. It is close to the blue of a weak
   rifle shot, but enemies shoot red, so you can still tell your own light from theirs. `color` in
   `weapons.json` sets the sparks when you block. The light on the model itself has its own colour in
@@ -243,6 +247,8 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - On enemies and weapons, everything that does not glow is shiny metal, except boxes whose
   name starts with `matte`, like wood and leather. The colour comes from the texture.
 - Weapons have their grip at the centre of the grid.
+- `laser-sword` needs the groups `blade`, in it `blade_front`, and `feather_1` to `feather_3`. The blade
+  grows from its pivot point, and the feathers fold around theirs. The cutting edge is on the right (+x).
 - `steam-rifle` needs the groups `bolt`, `needle` and `battery_1` to `battery_4` (back to front). Each
   battery needs one `glow` box, the liquid, which shrinks towards its pivot point. All `glow` boxes take
   the colour of the charge: blue, violet, pink, then gold. If you move the end of the barrel, change

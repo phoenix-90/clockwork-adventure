@@ -214,3 +214,7 @@ Where this differs from the text above, this newer version counts.
 - The sword looks like a picture of a steampunk sword: copper plates with a golden cutting edge, an open
   back with cogs and glowing cyan cables, small glowing vials, a geared guard with golden feathers, a
   handle wrapped in gold bands, and big cogs at its end.
+- The sword has a deploying animation when you equip it.
+- The cutting edge faces away from you when you hold the sword.
+- The sword is a little less complicated than the first version after the picture.
+- The lever of the rifle is bronze.

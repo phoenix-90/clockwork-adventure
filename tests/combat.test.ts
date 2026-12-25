@@ -491,5 +491,11 @@ describe('model files', () => {
     expect(partNames('player')).toEqual(
       expect.arrayContaining(['left_leg', 'right_leg', 'left_arm', 'right_arm']),
     );
+    expect(partNames(tuning.sword.model)).toEqual(
+      expect.arrayContaining(['blade', 'blade_front', 'feather_1', 'feather_2', 'feather_3']),
+    );
+    expect(partNames(tuning.rifle.model)).toEqual(
+      expect.arrayContaining(['bolt', 'needle', 'battery_1', 'battery_2', 'battery_3', 'battery_4']),
+    );
   });
 });

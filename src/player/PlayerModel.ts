@@ -4,6 +4,7 @@ import { WHIRL_SPEED } from '../combat/LaserSword';
 import { recoilAt } from '../combat/recoil';
 import { RifleParts } from '../combat/RifleParts';
 import { isFullPower } from '../combat/SteamRifle';
+import { SwordParts } from '../combat/SwordParts';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
 
 const MODEL = 'player';
@@ -49,6 +50,7 @@ export class PlayerModel {
   private readonly leftArm: Object3D;
   private readonly rightArm: Object3D;
   private readonly weapons: Record<WeaponId, Object3D>;
+  private readonly swordParts: SwordParts;
   private readonly rifleParts: RifleParts;
   private stride = 0;
   private lowLean = CRAWL_LEAN;
@@ -71,6 +73,7 @@ export class PlayerModel {
       sword: library.create(arsenal.sword.tuning.model),
       rifle: library.create(arsenal.rifle.tuning.model),
     };
+    this.swordParts = new SwordParts(this.weapons.sword, arsenal);
     this.rifleParts = new RifleParts(this.weapons.rifle, arsenal.rifle);
     for (const id of WEAPON_IDS) {
       this.weapons[id].position.copy(HAND);
@@ -101,6 +104,7 @@ export class PlayerModel {
     this.leftArm.rotation.set(-step, 0, 0);
 
     for (const id of WEAPON_IDS) this.weapons[id].visible = id === this.arsenal.currentId;
+    this.swordParts.update(pose.seconds);
     if (this.arsenal.currentId === 'sword') this.holdSword(pose.crouch);
     else this.holdRifle(pose.pitch, pose.seconds);
     // The head and the weapon keep looking ahead.
@@ -129,24 +133,25 @@ export class PlayerModel {
     return lean;
   }
 
+  /** The cutting edge points away from the body, and goes first in every move. */
   private holdSword(crouch: number): void {
     const { progress, swingCount, blockAge } = this.arsenal.sword;
     const { sword } = this.weapons;
     if (blockAge !== null) {
       // The arm points ahead, and the blade whirls around it like a wheel.
       this.rightArm.rotation.set(1.5, 0.5, 0);
-      sword.rotation.set(0, blockAge * WHIRL_SPEED, 0);
+      sword.rotation.set(0, blockAge * WHIRL_SPEED, Math.PI);
       return;
     }
     if (progress === null) {
       // Higher when you are low, to keep the hand off the floor. The blade does not turn with it.
       const raised = 0.5 * crouch;
       this.rightArm.rotation.set(0.7 + raised, 0, 0);
-      sword.rotation.set(ALONG_ARM + 1.3 - raised, 0, 0);
+      sword.rotation.set(ALONG_ARM + 1.3 - raised, 0, -Math.PI / 2);
       return;
     }
-    sword.rotation.set(ALONG_ARM, 0, 0);
     const side = swingCount % 2 === 1 ? 1 : -1;
+    sword.rotation.set(ALONG_ARM, 0, side === 1 ? Math.PI : 0);
     const across = 1 - 2 * MathUtils.smoothstep(progress, 0, 0.7);
     this.rightArm.rotation.set(1.45, -1.3 * side * across, 0);
   }

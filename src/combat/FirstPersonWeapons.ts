@@ -1,5 +1,6 @@
 import {
   DirectionalLight,
+  Euler,
   HemisphereLight,
   MathUtils,
   PerspectiveCamera,
@@ -16,12 +17,18 @@ import { WHIRL_SPEED, type LaserSword } from './LaserSword';
 import { recoilAt } from './recoil';
 import { RifleParts } from './RifleParts';
 import { isFullPower, type SteamRifle } from './SteamRifle';
+import { SwordParts } from './SwordParts';
 
 /** Fixed, so a wide field of view does not stretch the weapon. */
 const FIELD_OF_VIEW = 60;
 const RECOIL_SECONDS = 0.22;
 /** Where the weapons are held, relative to the eyes. */
 const SWORD_REST = new Vector3(0.46, -0.46, -0.85);
+/** Its turns around x, y and z. The cutting edge points away from you. */
+const SWORD_REST_TURN = new Vector3(0.95, 0.35, 0.35 - Math.PI / 2);
+/** Turned to show its side while it unfolds. */
+const SWORD_UNFOLD = new Vector3(0.36, -0.52, -1);
+const SWORD_UNFOLD_TURN = new Vector3(0.95, 0.35, 0.9 - Math.PI / 2);
 /** Below the crosshair, so that you can see what you are blocking. */
 const SWORD_BLOCK = new Vector3(0, -0.3, -1.5);
 const RAISE_SECONDS = 0.12;
@@ -40,6 +47,7 @@ export class FirstPersonWeapons {
   readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.05, 10);
   private readonly models: Record<WeaponId, Object3D>;
   private readonly metal: MeshStandardMaterial[];
+  private readonly swordParts: SwordParts;
   private readonly rifleParts: RifleParts;
 
   constructor(
@@ -51,6 +59,7 @@ export class FirstPersonWeapons {
       rifle: library.create(arsenal.rifle.tuning.model),
     };
     this.metal = WEAPON_IDS.flatMap((id) => findMetal(this.models[id]));
+    this.swordParts = new SwordParts(this.models.sword, arsenal);
     this.rifleParts = new RifleParts(this.models.rifle, arsenal.rifle);
     const light = new DirectionalLight('#ffdcae', 3.5);
     light.position.set(1, 3, 2);
@@ -60,9 +69,10 @@ export class FirstPersonWeapons {
   /** `view` is where the player looks in the world. */
   update(seconds: number, view: Quaternion): void {
     const { arsenal, models } = this;
+    this.swordParts.update(seconds);
     this.rifleParts.update(seconds);
     for (const id of WEAPON_IDS) models[id].visible = id === arsenal.currentId;
-    poseSword(models.sword, arsenal.sword);
+    poseSword(models.sword, arsenal.sword, this.swordParts);
     poseRifle(models.rifle, arsenal.rifle, this.rifleParts);
     models[arsenal.currentId].position.y -= (1 - arsenal.drawn) * 0.6;
     turnReflections(this.metal, view);
@@ -81,38 +91,46 @@ export class FirstPersonWeapons {
   }
 }
 
-function poseSword(model: Object3D, sword: LaserSword): void {
+function poseSword(model: Object3D, sword: LaserSword, { unfolded, snap }: SwordParts): void {
   model.rotation.order = 'YXZ';
   if (sword.progress !== null) {
     poseSwing(model, sword.progress, sword.swingCount % 2 === 1 ? 1 : -1);
     return;
   }
-  model.position.copy(SWORD_REST);
-  model.rotation.set(0.95, 0.35, 0);
+  const ready = MathUtils.smoothstep(unfolded, 0.7, 1);
+  const turn = SWORD_UNFOLD_TURN.clone().lerp(SWORD_REST_TURN, ready);
+  model.position.lerpVectors(SWORD_UNFOLD, SWORD_REST, ready);
+  // The blade jerks when it locks.
+  model.position.y += snap * 0.03;
+  model.rotation.set(turn.x - snap * 0.08, turn.y, turn.z);
   if (sword.blockAge !== null) poseBlock(model, sword.blockAge);
 }
 
-/** From one side to the other and back. `side` is 1 for right to left, -1 for left to right. */
+/**
+ * From one side to the other and back, with the cutting edge first. `side` is 1 for right to
+ * left, -1 for left to right.
+ */
 function poseSwing(model: Object3D, progress: number, side: number): void {
   const sweep = MathUtils.smoothstep(progress, 0, 0.7);
   const settle = MathUtils.smoothstep(progress, 0.7, 1);
   const across = side * (1 - 2 * sweep);
+  const roll = side === 1 ? 0.5 - Math.PI : -0.5;
   model.position.set(
     MathUtils.lerp(0.36 * across, SWORD_REST.x, settle),
     MathUtils.lerp(-0.32, SWORD_REST.y, settle),
     SWORD_REST.z,
   );
   model.rotation.set(
-    MathUtils.lerp(0.45 - 0.35 * sweep, 0.95, settle),
-    MathUtils.lerp(-1.25 * across, 0.35, settle),
-    MathUtils.lerp(0.5 * side, 0, settle),
+    MathUtils.lerp(0.45 - 0.35 * sweep, SWORD_REST_TURN.x, settle),
+    MathUtils.lerp(-1.25 * across, SWORD_REST_TURN.y, settle),
+    MathUtils.lerp(roll, SWORD_REST_TURN.z, settle),
   );
 }
 
-/** From the resting pose into a wheel in front of you. */
+/** From the resting pose into a wheel in front of you, with the cutting edge first. */
 function poseBlock(model: Object3D, age: number): void {
   const raised = MathUtils.smoothstep(age / RAISE_SECONDS, 0, 1);
-  const upright = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2);
+  const upright = new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, Math.PI));
   const whirl = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), age * WHIRL_SPEED);
   model.position.lerp(SWORD_BLOCK, raised);
   model.quaternion.slerp(whirl.multiply(upright), raised);
