@@ -36,6 +36,8 @@ export interface Movement {
 const EYE_SPEED = 10;
 /** Space that the eyes keep to whatever is above them. */
 const EYE_GAP = 0.2;
+/** You slide when you are this many times faster than walking. More than 1, because of rounding. */
+const FASTER_THAN_WALKING = 1.05;
 const UP = new Vector3(0, 1, 0);
 
 /** Whether the player stands, crouches or slides, and how tall that makes them. */
@@ -121,7 +123,7 @@ export class Stance {
   }
 
   private canSlide({ sprint, grounded, speed }: Movement): boolean {
-    return sprint && grounded && speed > this.tuning.walkSpeed;
+    return sprint && grounded && speed > this.tuning.walkSpeed * FASTER_THAN_WALKING;
   }
 
   private startSlide(velocity: Vector3): void {

@@ -42,22 +42,26 @@ export interface MoveResult {
 /** Gap kept between a character and walls, so it never gets stuck in them. */
 const SKIN = 0.02;
 const GROUND_SNAP = 0.3;
+/** How far a character sinks into a soft box from above until it pushes with full strength. */
+const SOFT_DEPTH = 0.5;
 
 /** Kinds of colliders, as bits. Rays choose which kinds they see. */
 const LEVEL = 1;
 const HIT_BOX = 2;
 const CHARACTER = 4;
 const HIT_BALL = 8;
+/** Hit boxes that push characters away gently instead of blocking them. */
+const SOFT_BOX = 16;
 const ALL_KINDS = 0xffff;
 const collisionGroups = (kind: number, sees = ALL_KINDS) => (kind << 16) | sees;
 const RAY_GROUPS: Record<RaySight, number> = {
   level: collisionGroups(ALL_KINDS, LEVEL),
-  enemies: collisionGroups(ALL_KINDS, LEVEL | HIT_BOX | HIT_BALL),
+  enemies: collisionGroups(ALL_KINDS, LEVEL | HIT_BOX | SOFT_BOX | HIT_BALL),
   player: collisionGroups(ALL_KINDS, LEVEL | CHARACTER | HIT_BALL),
 };
-/** Characters bump into everything except hit balls. */
+/** Characters bump into everything except hit balls and soft boxes. */
 const MOVE_GROUPS = collisionGroups(ALL_KINDS, LEVEL | HIT_BOX | CHARACTER);
-const TOUCH_GROUPS = collisionGroups(ALL_KINDS, HIT_BOX | CHARACTER);
+const TOUCH_GROUPS = collisionGroups(ALL_KINDS, HIT_BOX | SOFT_BOX | CHARACTER);
 const UPRIGHT = { x: 0, y: 0, z: 0, w: 1 };
 
 /** Solid shapes, ray checks and characters. The only file that uses Rapier. */
@@ -65,6 +69,7 @@ export class PhysicsWorld {
   private readonly world = new RAPIER.World({ x: 0, y: 0, z: 0 });
   private readonly hitBoxes = new Map<number, HitShape>();
   private readonly movingBoxes = new Map<number, MovingBox>();
+  private readonly softBoxes: HitBox[] = [];
 
   private constructor() {}
 
@@ -95,16 +100,17 @@ export class PhysicsWorld {
     return box;
   }
 
-  /** Adds a solid, movable box that can be hit by weapons. */
-  addHitBox(size: Vector3): HitBox {
+  /** Adds a movable box that can be hit by weapons. A soft one does not block characters. */
+  addHitBox(size: Vector3, soft = false): HitBox {
     const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
     const shape = RAPIER.ColliderDesc.cuboid(size.x / 2, size.y / 2, size.z / 2);
     const collider = this.world.createCollider(
-      shape.setCollisionGroups(collisionGroups(HIT_BOX)),
+      shape.setCollisionGroups(collisionGroups(soft ? SOFT_BOX : HIT_BOX)),
       body,
     );
     const hitBox = new HitBox(body, collider, size.clone());
     this.hitBoxes.set(collider.handle, hitBox);
+    if (soft) this.softBoxes.push(hitBox);
     return hitBox;
   }
 
@@ -134,10 +140,20 @@ export class PhysicsWorld {
     // Asks every collider, because a search only knows where they were in the last step.
     this.world.forEachCollider((collider) => {
       const kind = collider.collisionGroups() >>> 16;
-      if (occupied || !(kind & (HIT_BOX | CHARACTER)) || !collider.isEnabled()) return;
+      if (occupied || !(kind & (HIT_BOX | SOFT_BOX | CHARACTER)) || !collider.isEnabled()) return;
       occupied = collider.intersectsShape(box, center, UPRIGHT);
     });
     return occupied;
+  }
+
+  /**
+   * Which way soft boxes push a character: level and away from their middles. The length goes
+   * from 0 (only touching) to 1 (in the middle of one).
+   */
+  findSoftPush(character: CharacterBody): Vector3 {
+    const push = new Vector3();
+    for (const box of this.softBoxes) push.add(box.pushOn(character));
+    return push.clampLength(0, 1);
   }
 
   addCharacter(shape: CharacterShape): CharacterBody {
@@ -257,7 +273,7 @@ export class HitBall implements HitShape {
   }
 }
 
-/** A solid upright box around something that weapons can hit. */
+/** An upright box around something that weapons can hit. */
 export class HitBox implements HitShape {
   readonly center = new Vector3();
 
@@ -280,6 +296,20 @@ export class HitBox implements HitShape {
     const half = this.size.clone().multiplyScalar(0.5);
     return point.clone().clamp(this.center.clone().sub(half), this.center.clone().add(half));
   }
+
+  /** See `findSoftPush`. Treats the box as round, so that you glide around its corners. */
+  pushOn({ position, height, radius }: CharacterBody): Vector3 {
+    const away = position.clone().sub(this.center).setY(0);
+    const reach = Math.max(this.size.x, this.size.z) / 2 + radius;
+    const distance = away.length();
+    const top = Math.min(position.y + height, this.center.y + this.size.y / 2);
+    const bottom = Math.max(position.y, this.center.y - this.size.y / 2);
+    if (!this.collider.isEnabled() || distance >= reach || top <= bottom) return new Vector3();
+    if (distance < 0.001) away.set(0, 0, 1);
+    // Starts softly when you land on it, too.
+    const share = (1 - distance / reach) * Math.min(1, (top - bottom) / SOFT_DEPTH);
+    return away.setLength(share);
+  }
 }
 
 /** An upright capsule that slides along walls, climbs steps and stands on slopes. */
@@ -287,7 +317,7 @@ export class CharacterBody {
   /** Position of the feet. */
   readonly position = new Vector3();
   private currentHeight: number;
-  private readonly radius: number;
+  readonly radius: number;
 
   constructor(
     private readonly world: RAPIER.World,

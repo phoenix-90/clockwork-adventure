@@ -20,7 +20,7 @@ const ACTION_LABELS: Record<Action, string> = {
   hookFire: 'Grapple: hold to fire, release to let go',
   hookReel: 'Reel in while grappling (hold)',
   attack: 'Sword: swing. Rifle: shoot, hold to power up',
-  secondary: 'Sword: spin. Rifle: scope (hold)',
+  secondary: 'Sword: block. Rifle: scope (hold)',
   reload: 'Reload the rifle',
   sword: 'Laser sword',
   rifle: 'Steam rifle',

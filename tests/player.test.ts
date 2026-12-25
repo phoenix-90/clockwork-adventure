@@ -40,6 +40,7 @@ function play(seconds: number, intent: Partial<PlayerIntent> = {}, target?: Vect
       yaw: 0,
       sprint: false,
       crouch: false,
+      slowdown: 0,
       jump: false,
       hookFire: false,
       hookReel: false,
@@ -97,7 +98,7 @@ describe('jumping', () => {
   function jumpOverPit(sprint: boolean): void {
     standAt(3, 0, 20);
     while (player.position.z > 14.3) play(STEP_SECONDS, { forward: 1, sprint });
-    play(1.5, { forward: 1, sprint, jump: true });
+    play(0.9, { forward: 1, sprint, jump: true });
   }
 
   it('clears the brass jump steps but not the tower', () => {
@@ -112,15 +113,10 @@ describe('jumping', () => {
     expect(highest).toBeLessThan(2);
   });
 
-  it('crosses the first pit when sprinting', () => {
-    jumpOverPit(true);
+  it.each([['sprinting', true], ['walking', false]])('crosses the first pit when %s', (_, sprint) => {
+    jumpOverPit(sprint);
     expect(player.position.y).toBeCloseTo(0, 1);
     expect(player.position.z).toBeLessThan(9);
-  });
-
-  it('falls into the first pit when only walking', () => {
-    jumpOverPit(false);
-    expect(player.position.y).toBeLessThan(-2);
   });
 });
 
@@ -137,7 +133,8 @@ describe('wall jump', () => {
     play(STEP_SECONDS, { jump: true });
     expect(player.velocity.x).toBeCloseTo(tuning.wallKickSpeed, 0);
     expect(player.velocity.y).toBeGreaterThan(5);
-    play(0.7, { right: 1 });
+    play(0.3, { right: 1 });
+    play(0.4);
     expect(player.grounded).toBe(true);
     expect(player.position.y).toBeCloseTo(2.5, 1);
   });
@@ -192,11 +189,11 @@ describe('wall jump', () => {
 
   it('gives more height the faster you hit the wall', () => {
     const standing = kickAtSpeed(0);
+    const slow = kickAtSpeed(4);
     const walking = kickAtSpeed(tuning.walkSpeed);
-    const sprinting = kickAtSpeed(tuning.sprintSpeed);
     expect(standing).toBeGreaterThan(1);
-    expect(walking).toBeGreaterThan(standing + 2);
-    expect(sprinting).toBeGreaterThan(walking + 0.5);
+    expect(slow).toBeGreaterThan(standing + 2);
+    expect(walking).toBeGreaterThan(slow + 0.5);
   });
 
   it('cannot climb a single wall, because each kick has less to work with', () => {
@@ -319,7 +316,8 @@ describe('grappling hook', () => {
     standAt(14, 0, 8);
     const edge = new Vector3(14, 11.3, 5);
     playUntil(() => player.position.y > 7, REEL, edge);
-    play(1.6, { forward: 1 });
+    play(0.5, { forward: 1 });
+    play(1.1);
     expect(player.grounded).toBe(true);
     expect(player.position.y).toBeCloseTo(11.5, 1);
   });
@@ -354,26 +352,39 @@ describe('grappling hook', () => {
     playUntil(() => player.hook.attached, HOLD, startBeam);
     play(0.4, REEL, startBeam);
     const flying = speed();
-    expect(flying).toBeGreaterThan(tuning.sprintSpeed);
+    expect(flying).toBeGreaterThan(tuning.walkSpeed);
     play(0.2, { forward: 1 });
     expect(speed()).toBeCloseTo(flying, 0);
   });
 });
 
 describe('ways through the test level', () => {
-  /** Runs to a point, and jumps at the edges on the way there. Returns whether it arrived. */
-  function runTo(x: number, z: number, height = 0, sprint = true): boolean {
+  /**
+   * Runs to a point, and jumps at the edges on the way there. In the air it brakes when it would
+   * fly too far. Returns whether it arrived.
+   */
+  function runTo(x: number, z: number, height = 0, sprint = false): boolean {
     const goal = new Vector3(x, height, z);
     for (let i = 0; i < 5 / STEP_SECONDS; i++) {
       const way = goal.clone().sub(player.position).setY(0);
       if (way.length() < 0.5 && player.grounded) return Math.abs(player.position.y - height) < 0.2;
       const yaw = Math.atan2(-way.x, -way.z);
       const before = player.position.clone();
-      const stopping = way.length() < 0.4;
-      play(STEP_SECONDS, { forward: stopping ? 0 : 1, yaw, sprint, jump: needsJump(way, height) });
+      const ahead = way.clone().normalize();
+      const tooFar = !player.grounded && player.velocity.dot(ahead) * timeToLand(height) > way.length();
+      const stopping = way.length() < (player.grounded ? 0.4 : 0);
+      const forward = tooFar ? -1 : Number(!stopping);
+      play(STEP_SECONDS, { forward, yaw, sprint, jump: needsJump(way, height) });
       if (player.position.y < before.y - 5) return false;
     }
     return false;
+  }
+
+  /** Seconds until it falls to a height. */
+  function timeToLand(height: number): number {
+    const { y } = player.velocity;
+    const above = Math.max(0, player.position.y - height);
+    return (y + Math.sqrt(Math.max(0, y * y + 2 * tuning.gravity * above))) / tuning.gravity;
   }
 
   /** At an edge, or in front of something higher. */
@@ -399,7 +410,7 @@ describe('ways through the test level', () => {
   it('crosses the lava lake on the pillars', () => {
     standAt(0, 0, -39);
     for (const { at, height } of room.cylinders.filter(({ at, radius }) => at[1] === -7 && radius > 1)) {
-      expect(runTo(at[0], at[2], at[1] + height, false)).toBe(true);
+      expect(runTo(at[0], at[2], at[1] + height)).toBe(true);
     }
     expect(runTo(0, -65)).toBe(true);
   });

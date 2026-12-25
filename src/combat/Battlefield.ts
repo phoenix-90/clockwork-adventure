@@ -25,6 +25,12 @@ export interface PlayerVictim extends Victim {
   readonly position: Vector3;
 }
 
+/** Something that the player holds up against attacks. */
+export interface Guard {
+  /** Returns where it stops an attack that comes from a point, or null if it does not. */
+  catches(from: Vector3): Vector3 | null;
+}
+
 /** What an attack does to whatever it hits. */
 export interface Strike {
   damage: number;
@@ -41,6 +47,7 @@ export interface Strike {
 export class Battlefield {
   /** Who the enemies fight. */
   player: PlayerVictim | null = null;
+  guard: Guard | null = null;
   private readonly hittables = new Map<HitShape, Hittable>();
 
   constructor(
@@ -81,7 +88,8 @@ export class Battlefield {
     for (let hit = findNext(); hit; hit = findNext()) {
       const victim = hit.hitBox && this.hittables.get(hit.hitBox);
       if (hit.player) {
-        this.hurtPlayer(strike.damage, direction.clone().multiplyScalar(strike.knockback), hit.point);
+        const push = direction.clone().multiplyScalar(strike.knockback);
+        this.hurtPlayer(strike.damage, push, hit.point, hit.point.clone().sub(direction));
       } else {
         this.land(strike, hit.point, direction, victim, byPlayer, struck.size > 0);
       }
@@ -120,9 +128,17 @@ export class Battlefield {
     }
   }
 
-  /** Everything that attacks the player goes through here. Does nothing in a safe zone. */
-  hurtPlayer(damage: number, push: Vector3, point: Vector3): void {
+  /**
+   * Everything that attacks the player goes through here. Does nothing in a safe zone. An attack
+   * hurts at `point` and comes `from` the attacker. A block stops both its damage and its push.
+   */
+  hurtPlayer(damage: number, push: Vector3, point: Vector3, from: Vector3): void {
     if (this.playerIsSafe) return;
+    const caughtAt = this.guard?.catches(from);
+    if (caughtAt) {
+      this.events.emit({ type: 'blocked', point: caughtAt });
+      return;
+    }
     this.player?.takeHit(damage, push);
     this.events.emit({ type: 'playerHurt', point: point.clone() });
   }

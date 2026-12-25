@@ -2,12 +2,13 @@ import type { Vector3 } from 'three';
 
 /** Things that happen in a fight and that can be seen or heard. */
 export type CombatEvent =
-  | { type: 'swing' | 'spin' | 'empty' | 'reloaded' | 'weaponDrawn' }
+  | { type: 'swing' | 'empty' | 'reloaded' | 'weaponDrawn' }
   /** `strength` goes from 0 (quick shot) to 1 (full power). */
   | { type: 'shot'; strength: number }
   | {
       type:
         | 'playerHurt'
+        | 'blocked'
         | 'spiderSteps'
         | 'spiderRears'
         | 'spiderBites'

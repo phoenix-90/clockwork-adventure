@@ -1,5 +1,6 @@
 import { MathUtils, Vector3, type Object3D } from 'three';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from '../combat/Arsenal';
+import { WHIRL_SPEED } from '../combat/LaserSword';
 import { RifleGlow } from '../combat/RifleGlow';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
 
@@ -129,22 +130,23 @@ export class PlayerModel {
   }
 
   private holdSword(crouch: number): void {
-    const { progress, move, moveCount } = this.arsenal.sword;
+    const { progress, swingCount, blockAge } = this.arsenal.sword;
+    const { sword } = this.weapons;
+    if (blockAge !== null) {
+      // The arm points ahead, and the blade whirls around it like a wheel.
+      this.rightArm.rotation.set(1.5, 0.5, 0);
+      sword.rotation.set(0, blockAge * WHIRL_SPEED, 0);
+      return;
+    }
     if (progress === null) {
       // Higher when you are low, to keep the hand off the floor. The blade does not turn with it.
       const raised = 0.5 * crouch;
       this.rightArm.rotation.set(0.7 + raised, 0, 0);
-      this.weapons.sword.rotation.x = ALONG_ARM + 1.3 - raised;
+      sword.rotation.set(ALONG_ARM + 1.3 - raised, 0, 0);
       return;
     }
-    this.weapons.sword.rotation.x = ALONG_ARM;
-    if (move === 'spin') {
-      // The whole body turns around once, with the arm stretched out.
-      this.group.rotation.y += MathUtils.smoothstep(progress, 0, 0.85) * Math.PI * 2;
-      this.rightArm.rotation.set(1.5, -0.6, 0);
-      return;
-    }
-    const side = moveCount % 2 === 1 ? 1 : -1;
+    sword.rotation.set(ALONG_ARM, 0, 0);
+    const side = swingCount % 2 === 1 ? 1 : -1;
     const across = 1 - 2 * MathUtils.smoothstep(progress, 0, 0.7);
     this.rightArm.rotation.set(1.45, -1.3 * side * across, 0);
   }

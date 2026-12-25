@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { NO_BUTTONS, type WeaponButtons } from '../src/combat/Weapon';
+import { NO_BUTTONS } from '../src/combat/Weapon';
 import { Arena, arsenal, enemiesTuning } from './Arena';
 
 let arena: Arena;
@@ -18,7 +18,7 @@ describe('laser drone', () => {
   });
 
   it('has little health, but survives a normal hit from both weapons', () => {
-    const strongest = Math.max(arsenal.rifle.damage[0], arsenal.sword.swing.damage, arsenal.sword.spin.damage);
+    const strongest = Math.max(arsenal.rifle.damage[0], arsenal.sword.swing.damage);
     expect(drone.health).toBeGreaterThan(strongest);
     expect(drone.health).toBeLessThan(enemiesTuning.spider.health / 3);
   });
@@ -49,20 +49,23 @@ describe('laser drone', () => {
     expect(arena.enemies.drones[0].position.z).toBeLessThan(-4.5);
   });
 
-  it('is pushed away by the sword, further by a spin', () => {
-    const { swing, spin } = arsenal.sword;
+  it('is pushed away by the sword', () => {
+    const { swing } = arsenal.sword;
     /** Without a speed of its own, only the push moves it. */
     const hovering = { drone: { ...drone, speed: 0, strafeSpeed: 0 } };
-    const pushedBy = (move: Partial<WeaponButtons>, seconds: number) => {
-      arena.setUp([{ kind: 'drone', at: [0, 3.5, -1.5] }], hovering);
-      arena.wait(seconds, new Vector3(), undefined, { ...NO_BUTTONS, ...move });
-      arena.wait(0.5);
-      expect(arena.enemies.drones[0].position.y).toBeCloseTo(3.5);
-      return distance() - 1.5;
-    };
-    const swung = pushedBy({ attack: true }, swing.time);
-    expect(swung).toBeGreaterThan(0.2);
-    expect(pushedBy({ secondary: true }, spin.time)).toBeGreaterThan(swung + 0.5);
+    arena.setUp([{ kind: 'drone', at: [0, 3.5, -1.5] }], hovering);
+    arena.wait(swing.time, new Vector3(), undefined, { ...NO_BUTTONS, attack: true });
+    arena.wait(0.5);
+    expect(arena.enemies.drones[0].position.y).toBeCloseTo(3.5);
+    expect(distance() - 1.5).toBeGreaterThan(0.2);
+  });
+
+  it('cannot hurt a player who blocks and faces it', () => {
+    arena.setUp([{ kind: 'drone', at: [0, 3, -10] }], { drone: { ...drone, strafeSpeed: 0 } });
+    arena.wait(8, new Vector3(), undefined, { ...NO_BUTTONS, secondary: true });
+    const events = arena.combat.events.take();
+    expect(events.filter(({ type }) => type === 'blocked').length).toBeGreaterThan(1);
+    expect(arena.damageTaken).toBe(0);
   });
 
   it('keeps shooting at a player who follows it and never stops swinging', () => {

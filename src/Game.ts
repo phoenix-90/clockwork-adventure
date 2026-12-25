@@ -106,7 +106,7 @@ export class Game {
     this.puzzlesView = new PuzzlesView(this.puzzles, models, materials, this.scene);
     this.enemiesView = new EnemiesView(this.enemies, models, files.enemiesTuning.fireBlob.colors, this.scene);
     this.sounds = files.sounds;
-    this.combatSounds = new CombatSounds(this.sounds, this.combat.arsenal.rifle);
+    this.combatSounds = new CombatSounds(this.sounds, this.combat.arsenal.rifle, this.combat.arsenal.sword);
     this.impactEffects = new ImpactEffects(files.arsenalTuning.rifle.impact);
     this.playerModel = new PlayerModel(this.combat.arsenal, models);
     this.firstPersonWeapons = new FirstPersonWeapons(this.combat.arsenal, models);
@@ -343,6 +343,7 @@ export class Game {
       right: axis(input.isHeld('right'), input.isHeld('left')),
       yaw: cameraRig.yaw,
       sprint: input.isHeld('sprint'),
+      slowdown: this.combat.arsenal.sword.blocking ? this.settings.values.blockSlowdown / 100 : 0,
       crouch: input.isHeld('crouch'),
       jump: input.wasPressed('jump'),
       hookFire: input.isHeld('hookFire'),

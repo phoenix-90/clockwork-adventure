@@ -45,7 +45,7 @@ describe('safe zone', () => {
   it('stops every kind of damage, also in the middle of an attack', () => {
     setUp();
     const { battlefield } = arena.combat;
-    const hurt = () => battlefield.hurtPlayer(10, new Vector3(), new Vector3());
+    const hurt = () => battlefield.hurtPlayer(10, new Vector3(), new Vector3(), new Vector3());
     arena.wait(0.1, INSIDE);
     hurt();
     expect(arena.damageTaken).toBe(0);
@@ -88,7 +88,6 @@ describe('safe zone', () => {
     it.each([
       ['rifle shots', 'rifle', 'attack'],
       ['sword swings', 'sword', 'attack'],
-      ['sword spins', 'sword', 'secondary'],
     ] as const)('stops %s from inside, but not from outside', (_, weapon, button) => {
       arena.combat.arsenal.select(weapon);
       arena.wait(1, INSIDE);

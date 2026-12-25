@@ -12,7 +12,7 @@ const SIMPLE: Partial<SpiderTuning> = {
   steam: { ...tuning.steam, patience: Infinity },
 };
 const SWING = { ...NO_BUTTONS, attack: true };
-const SPIN = { ...NO_BUTTONS, secondary: true };
+const BLOCK = { ...NO_BUTTONS, secondary: true };
 const STRONG_HIT = new Vector3(0, 0, -tuning.knockOffPush);
 
 let arena: Arena;
@@ -362,35 +362,28 @@ describe('steam spider: losing its grip', () => {
 });
 
 describe('steam spider: against the sword', () => {
-  const { swing, spin } = arsenal.sword;
+  const { swing } = arsenal.sword;
   beforeEach(addFloor);
 
-  it('is pushed back, further by a spin', () => {
-    const pushedBy = (buttons: typeof SWING, seconds: number) => {
-      const spider = addSpider([0, 0, -2]);
-      arena.wait(seconds, new Vector3(), undefined, buttons);
-      expect(spider.position.y).toBeCloseTo(0);
-      return -2 - spider.position.z;
-    };
-    const swung = pushedBy(SWING, swing.time);
-    expect(swung).toBeGreaterThan(0.1);
-    expect(pushedBy(SPIN, spin.time)).toBeGreaterThan(swung + 0.4);
+  it('is pushed back a little', () => {
+    const spider = addSpider([0, 0, -2]);
+    arena.wait(swing.time, new Vector3(), undefined, SWING);
+    expect(spider.position.y).toBeCloseTo(0);
+    expect(-2 - spider.position.z).toBeGreaterThan(0.1);
   });
 
-  it('is thrown out of biting range by a spin', () => {
-    const spider = addSpider([0, 0, -6]);
-    waitFor(spider, 'rearing', 3);
-    arena.wait(spin.time + 0.1, new Vector3(), undefined, SPIN);
-    expect(spider.middle.distanceTo(CHEST)).toBeGreaterThan(tuning.bite.reach + 0.1);
-  });
-
-  it('is knocked out of a leap by a well-timed spin', () => {
-    const spider = addSpider([0, 0, -9], {});
-    waitFor(spider, 'leaping', 1);
-    arena.wait(1, new Vector3(), () => spider.middle.distanceTo(CHEST) < 5);
-    arena.wait(1, new Vector3(), () => spider.mood !== 'leaping', SPIN);
-    expect(spider.mood).toBe('falling');
-    expect(arena.damageTaken).toBe(0);
+  it('cannot bite, leap at or steam a player who blocks and faces it', () => {
+    addSpider([0, 0, -9], { circleTime: [0, 0], wallPreference: 0 });
+    let hurt = 0;
+    arena.wait(20, new Vector3(), () => {
+      const { spiders } = arena.enemies;
+      // It can land behind the player, where a block does not help.
+      if (spiders[0].middle.z > 0) return true;
+      hurt = arena.damageTaken;
+    }, BLOCK);
+    const blocked = arena.combat.events.take().filter(({ type }) => type === 'blocked');
+    expect(blocked.length).toBeGreaterThan(0);
+    expect(hurt).toBe(0);
   });
 
   it('keeps fighting back when you never stop swinging', () => {

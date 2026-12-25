@@ -8,6 +8,9 @@ const colors = {
   iron: [104, 106, 116],
   darkIron: [58, 58, 68],
   steel: [150, 154, 172],
+  legSteel: [58, 60, 70],
+  legBrass: [128, 92, 40],
+  legCopper: [112, 58, 38],
   leather: [96, 58, 36],
   wood: [122, 76, 44],
   coat: [104, 64, 42],
@@ -106,18 +109,18 @@ function spiderLeg(number, side, z, fan) {
   const elbow = at(12.6, 14.6);
   const ankle = at(15.6, 6.6);
   return group(`leg_${number}`, hip, [
-    rod('hip', 'steel', at(-0.6, 6.4), at(0.9, 8.4), 1.5),
-    rod('thigh_low', 'copper', at(0.6, 7.9), at(3.5, 12.4), 0.8),
-    rod('thigh_ring', 'steel', at(3.1, 11.8), at(3.6, 12.5), 1.4),
-    rod('thigh_high', 'brass', at(3.5, 12.4), at(6, 16.2), 1.1),
+    rod('hip', 'legSteel', at(-0.6, 6.4), at(0.9, 8.4), 1.5),
+    rod('thigh_low', 'legCopper', at(0.6, 7.9), at(3.5, 12.4), 0.8),
+    rod('thigh_ring', 'legSteel', at(3.1, 11.8), at(3.6, 12.5), 1.4),
+    rod('thigh_high', 'legBrass', at(3.5, 12.4), at(6, 16.2), 1.1),
     group(`shin_${number}`, knee, [
-      rod('knee', 'steel', at(6, 16.2), at(6.9, 17.6), 1.6),
-      rod('link', 'steel', knee, elbow, 0.6, 1.4),
-      rod('elbow', 'iron', at(12.2, 15.4), at(12.9, 13.8), 1.3),
-      rod('plate', 'steel', elbow, ankle, 0.8, 1.9),
+      rod('knee', 'legSteel', at(6, 16.2), at(6.9, 17.6), 1.6),
+      rod('link', 'legSteel', knee, elbow, 0.6, 1.4),
+      rod('elbow', 'darkIron', at(12.2, 15.4), at(12.9, 13.8), 1.3),
+      rod('plate', 'legSteel', elbow, ankle, 0.8, 1.9),
       rod('plate_slot', 'darkIron', at(13.3, 12.7), at(14.9, 8.5), 1, 0.7),
-      rod('ankle', 'copper', ankle, at(16.2, 5), 1),
-      rod('foot', 'steel', at(16.1, 5.2), at(17.6, 0), 0.6),
+      rod('ankle', 'legCopper', ankle, at(16.2, 5), 1),
+      rod('foot', 'legSteel', at(16.1, 5.2), at(17.6, 0), 0.6),
     ]),
   ]);
 }

@@ -12,6 +12,8 @@ export interface PlayerTuning extends CharacterShape, StanceTuning, WallJumpTuni
   /** Damage for falling into a pit. */
   pitDamage: number;
   sprintSpeed: number;
+  /** Speed at which an enemy pushes you out when you are in its middle. Less towards its edge. */
+  enemyPushSpeed: number;
   groundAcceleration: number;
   groundFriction: number;
   airAcceleration: number;
@@ -34,6 +36,8 @@ export interface PlayerIntent {
   sprint: boolean;
   /** Held to crouch, or to slide while sprinting. */
   crouch: boolean;
+  /** How much slower you walk, from 0 (not at all) to 1 (standing still). */
+  slowdown: number;
   /** True only in the step the jump key went down. */
   jump: boolean;
   /** Held to fire the hook and stay attached. */
@@ -50,7 +54,7 @@ export class PlayerController {
   readonly velocity = new Vector3();
   readonly hook: GrapplingHook;
   grounded = false;
-  /** Real horizontal speed in m/s. Zero when running against a wall. */
+  /** Real horizontal speed in m/s. Zero when running against a wall or an enemy. */
   speed = 0;
 
   private readonly body: CharacterBody;
@@ -140,10 +144,12 @@ export class PlayerController {
     const buttons = { fire: intent.hookFire, reel: intent.hookReel };
     this.hook.update(dt, buttons, intent.aim, this.hookOwner());
 
+    const slowed = intent.slowdown > 0;
+    if (slowed) this.stance.stopSliding();
     this.stance.update(dt, {
       // On the rope you hang upright.
       crouch: intent.crouch && !this.hook.attached,
-      sprint: intent.sprint,
+      sprint: intent.sprint && !slowed,
       grounded: this.grounded,
       speed: this.speed,
       velocity: this.velocity,
@@ -156,6 +162,7 @@ export class PlayerController {
     const displacement = new Vector3();
     if (this.hook.attached) displacement.copy(this.hook.constrain(this.velocity, this.chest, dt));
     displacement.addScaledVector(this.velocity, dt);
+    this.giveWayToEnemies(dt);
     this.move(displacement, dt);
     this.stance.moveEyes(dt);
   }
@@ -166,7 +173,7 @@ export class PlayerController {
     if (direction.length() > 1) direction.normalize();
     direction.applyAxisAngle(new Vector3(0, 1, 0), intent.yaw);
     const upright = intent.sprint ? tuning.sprintSpeed : tuning.walkSpeed;
-    const speed = this.crouched ? tuning.crouchSpeed : upright;
+    const speed = (this.crouched ? tuning.crouchSpeed : upright) * (1 - intent.slowdown);
 
     if (this.grounded && this.sliding) {
       moveInSlide(this.velocity, direction, tuning.slideSteering, tuning.slideDrag, dt);
@@ -217,6 +224,12 @@ export class PlayerController {
     return true;
   }
 
+  private giveWayToEnemies(dt: number): void {
+    const push = this.physics.findSoftPush(this.body);
+    if (push.lengthSq() === 0) return;
+    this.body.move(push.multiplyScalar(this.tuning.enemyPushSpeed * dt), this.grounded);
+  }
+
   private move(displacement: Vector3, dt: number): void {
     const walking = this.grounded && !this.hook.reeling;
     const result = this.body.move(displacement, walking);
@@ -225,7 +238,7 @@ export class PlayerController {
       loseBlockedVelocity(this.velocity, displacement, result.moved, dt);
       this.wallImpact.add(before.sub(this.velocity).setY(0));
     }
-    this.speed = Math.hypot(result.moved.x, result.moved.z) / dt;
+    this.speed = this.position.clone().sub(this.previousPosition).setY(0).length() / dt;
     this.grounded = result.grounded && this.velocity.y <= 0.01;
   }
 

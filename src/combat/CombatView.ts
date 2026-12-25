@@ -55,7 +55,10 @@ export class CombatView {
   update(picture: CombatPicture): void {
     const { events, blend, seconds, realSeconds, cameraRotation, showStars, muzzle } = picture;
     this.bolts.update(this.combat.bolts, blend, muzzle);
-    for (const event of events) if (event.type === 'impact') this.showImpact(event);
+    for (const event of events) {
+      if (event.type === 'impact') this.showImpact(event);
+      if (event.type === 'blocked') this.sparks.burst(event.point, this.combat.arsenal.sword.tuning.color, 10, 4);
+    }
     const { sparks, pieces } = this;
     for (const target of this.targets) target.update({ seconds, cameraRotation, sparks, pieces });
     this.stars.group.visible = showStars;

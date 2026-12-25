@@ -128,7 +128,7 @@ export class PracticeTarget implements Hittable {
 }
 
 function createHitShape({ fire, size }: TargetTuning, physics: PhysicsWorld): HitShape {
-  if (!fire) return physics.addHitBox(toVector(size));
+  if (!fire) return physics.addHitBox(toVector(size), true);
   const ball = physics.addHitBall();
   ball.setRadius(size[1] / 2);
   return ball;

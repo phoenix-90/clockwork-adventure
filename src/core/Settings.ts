@@ -3,6 +3,8 @@ export type ShapeDetail = 'low' | 'medium' | 'high';
 export interface SettingsData {
   /** Playing fills the screen. In a window, browsers keep Ctrl + W for closing the tab. */
   fullScreen: boolean;
+  /** How much slower you are while blocking with the sword, in percent. */
+  blockSlowdown: number;
   view: 'first' | 'third';
   cameraDistance: number;
   fieldOfView: number;
@@ -24,6 +26,7 @@ export interface SettingsData {
 
 export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   fullScreen: true,
+  blockSlowdown: 50,
   view: 'first',
   cameraDistance: 4,
   fieldOfView: 80,

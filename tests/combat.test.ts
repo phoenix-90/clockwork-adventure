@@ -52,7 +52,7 @@ const damageTo = (index: number) =>
 
 describe('laser sword', () => {
   const ahead = new Vector3(0, 1.2, -2);
-  const { swing, spin } = tuning.sword;
+  const { swing } = tuning.sword;
 
   it('hits every target in front with one swing, once', () => {
     setUp(dummyAt(-1.2, -1.8), dummyAt(0, -2), dummyAt(1.2, -1.8), dummyAt(0, 2));
@@ -62,25 +62,12 @@ describe('laser sword', () => {
     expect(damageTo(3)).toBe(0);
   });
 
-  it('spins to hit targets on all sides, once', () => {
-    setUp(dummyAt(0, -2), dummyAt(2, 0), dummyAt(-2, 0), dummyAt(0, 2));
-    fight(STEP_SECONDS, { secondary: true }, ahead);
-    fight(spin.time, NOTHING, ahead);
-    expect([0, 1, 2, 3].map(damageTo)).toEqual(Array(4).fill(spin.damage));
-  });
-
-  it('pushes targets away from you, further with a spin', () => {
-    /** How far each target is from its place after one move. */
-    const pushes = (move: Partial<WeaponButtons>) => {
-      setUp(dummyAt(0, -2), dummyAt(2, 0), dummyAt(-2, 0), dummyAt(0, 2));
-      fight(STEP_SECONDS, move, ahead);
-      fight(spin.hitMoment * spin.time + 0.1, NOTHING, ahead);
-      return combat.targets.map(({ position }) => position.length() - 2);
-    };
-    const [swung, ...missed] = pushes(ATTACK);
-    expect(swung).toBeGreaterThan(0.05);
-    expect(missed).toEqual([0, 0, 0]);
-    for (const spun of pushes({ secondary: true })) expect(spun).toBeGreaterThan(swung + 0.1);
+  it('pushes targets away from you, but less than the rifle', () => {
+    setUp(dummyAt(0, -2), dummyAt(0, 2));
+    fight(swing.time, ATTACK, ahead);
+    const [front, behind] = combat.targets.map(({ position }) => position.length() - 2);
+    expect(front).toBeGreaterThan(0.05);
+    expect(behind).toBe(0);
     expect(swing.knockback).toBeLessThan(tuning.rifle.knockback[0]);
   });
 
@@ -94,13 +81,66 @@ describe('laser sword', () => {
     physics.addBox(new Vector3(0, 2, -1), new Vector3(4, 4, 0.2), new Quaternion());
     setUp(dummyAt(0, -2));
     fight(1, ATTACK, ahead);
-    fight(1, { secondary: true }, ahead);
     expect(damageTo(0)).toBe(0);
   });
 
   it('is faster but weaker per hit than the rifle', () => {
     expect(swing.damage).toBeLessThan(tuning.rifle.damage[0]);
     expect(swing.time).toBeLessThan(tuning.rifle.shotInterval);
+  });
+});
+
+describe('blocking with the sword', () => {
+  const ahead = new Vector3(0, EYE_HEIGHT, -5);
+  const BLOCK = { secondary: true };
+  const { swing } = tuning.sword;
+  const takeHit = vi.fn();
+  /** Whether an attack from a point gets through. */
+  const isHurtFrom = (x: number, y: number, z: number) => {
+    takeHit.mockClear();
+    combat.battlefield.hurtPlayer(10, new Vector3(0, 0, 5), new Vector3(0, 1, 0), new Vector3(x, y, z));
+    return takeHit.mock.calls.length > 0;
+  };
+
+  beforeEach(() => {
+    setUp(dummyAt(0, -2));
+    combat.battlefield.player = { position: body.position, takeHit };
+  });
+
+  it('stops attacks from the front and from above, but not from behind', () => {
+    expect(isHurtFrom(0, 1, -3)).toBe(true);
+    fight(0.1, BLOCK, ahead);
+    expect(isHurtFrom(0, 1, -3)).toBe(false);
+    expect(isHurtFrom(2, 0, -1)).toBe(false);
+    expect(isHurtFrom(1, 6, -1)).toBe(false);
+    expect(isHurtFrom(0, 1, 3)).toBe(true);
+    expect(combat.events.take().filter(({ type }) => type === 'blocked')).toHaveLength(3);
+  });
+
+  it('ends when you let go, take the rifle or pause', () => {
+    const stops = [
+      () => fight(STEP_SECONDS, NOTHING, ahead),
+      () => combat.arsenal.select('rifle'),
+      () => combat.arsenal.interrupt(),
+    ];
+    for (const stop of stops) {
+      combat.arsenal.select('sword');
+      fight(tuning.switchTime + 0.1, BLOCK, ahead);
+      expect(isHurtFrom(0, 1, -3)).toBe(false);
+      stop();
+      expect(isHurtFrom(0, 1, -3)).toBe(true);
+    }
+  });
+
+  it('does no damage, and waits for a swing to finish', () => {
+    fight(1, { ...BLOCK, ...ATTACK }, ahead);
+    expect(damageTo(0)).toBe(0);
+    fight(STEP_SECONDS, ATTACK, ahead);
+    fight(swing.time / 2, BLOCK, ahead);
+    expect(combat.arsenal.sword.blocking).toBe(false);
+    fight(swing.time, BLOCK, ahead);
+    expect(combat.arsenal.sword.blocking).toBe(true);
+    expect(damageTo(0)).toBe(swing.damage);
   });
 });
 

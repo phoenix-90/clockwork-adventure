@@ -6,13 +6,13 @@ import {
   Scene,
   Vector3,
   type MeshStandardMaterial,
+  Quaternion,
   type Object3D,
-  type Quaternion,
 } from 'three';
 import { findMetal, turnReflections } from '../render/metal';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from './Arsenal';
-import type { LaserSword } from './LaserSword';
+import { WHIRL_SPEED, type LaserSword } from './LaserSword';
 import { RifleGlow } from './RifleGlow';
 import type { SteamRifle } from './SteamRifle';
 
@@ -23,6 +23,9 @@ const RECOIL_SECONDS = 0.22;
 const RELOAD_TILT_SPEED = 12;
 /** Where the weapons are held, relative to the eyes. */
 const SWORD_REST = new Vector3(0.46, -0.46, -0.85);
+/** Below the crosshair, so that you can see what you are blocking. */
+const SWORD_BLOCK = new Vector3(0, -0.3, -1.5);
+const RAISE_SECONDS = 0.12;
 const RIFLE_REST = new Vector3(0.34, -0.36, -0.72);
 /** Brings the scope of the rifle in front of the eye. */
 const RIFLE_SCOPED = new Vector3(0, -0.175, -0.4);
@@ -83,14 +86,13 @@ export class FirstPersonWeapons {
 
 function poseSword(model: Object3D, sword: LaserSword): void {
   model.rotation.order = 'YXZ';
-  if (sword.progress === null) {
-    model.position.copy(SWORD_REST);
-    model.rotation.set(0.95, 0.35, 0);
-  } else if (sword.move === 'spin') {
-    poseSpin(model, sword.progress);
-  } else {
-    poseSwing(model, sword.progress, sword.moveCount % 2 === 1 ? 1 : -1);
+  if (sword.progress !== null) {
+    poseSwing(model, sword.progress, sword.swingCount % 2 === 1 ? 1 : -1);
+    return;
   }
+  model.position.copy(SWORD_REST);
+  model.rotation.set(0.95, 0.35, 0);
+  if (sword.blockAge !== null) poseBlock(model, sword.blockAge);
 }
 
 /** From one side to the other and back. `side` is 1 for right to left, -1 for left to right. */
@@ -110,13 +112,13 @@ function poseSwing(model: Object3D, progress: number, side: number): void {
   );
 }
 
-/** Held out flat while it circles around you, passing in front twice. */
-function poseSpin(model: Object3D, progress: number): void {
-  const turn = MathUtils.smoothstep(progress, 0.05, 0.8) * Math.PI * 4;
-  const out = Math.min(1, progress / 0.1) * (1 - MathUtils.smoothstep(progress, 0.8, 1));
-  const circle = new Vector3(-Math.sin(turn) * 0.5, -0.34, -Math.cos(turn) * 0.7 - 0.1);
-  model.position.lerpVectors(SWORD_REST, circle, out);
-  model.rotation.set(MathUtils.lerp(0.95, 0.08, out), 0.35 * (1 - out) + turn, 0);
+/** From the resting pose into a wheel in front of you. */
+function poseBlock(model: Object3D, age: number): void {
+  const raised = MathUtils.smoothstep(age / RAISE_SECONDS, 0, 1);
+  const upright = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2);
+  const whirl = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), age * WHIRL_SPEED);
+  model.position.lerp(SWORD_BLOCK, raised);
+  model.quaternion.slerp(whirl.multiply(upright), raised);
 }
 
 function poseRifle(model: Object3D, rifle: SteamRifle, reloadTilt: number): void {

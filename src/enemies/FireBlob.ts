@@ -180,7 +180,8 @@ export class FireBlob implements Hittable {
     if (touched.hitBox) {
       battlefield.burn(touched.hitBox, MathUtils.lerp(...tuning.enemyDamage, largeness), push);
     } else {
-      battlefield.hurtPlayer(MathUtils.lerp(...tuning.playerDamage, largeness), push, position);
+      const damage = MathUtils.lerp(...tuning.playerDamage, largeness);
+      battlefield.hurtPlayer(damage, push, position, position);
     }
     this.burst();
     return true;

@@ -72,7 +72,7 @@ assets/       everything meant to be edited without touching code
     wall still works.
 - **What follows from that:** on a single wall the second kick adds almost no height, because
   the way back to the wall costs more speed than a kick gives. Between two facing walls you
-  can climb a shaft of up to about 2.5 m wide (3 m when sprinting with good timing). In a wider
+  can climb a shaft of up to about 3 m wide. In a wider
   one the kicks fade. Keep that in mind when building rooms.
 - **A power-up for wall jumps** can raise `wallGrip` or `wallKickSpeed`, instead of a number
   of jumps.
@@ -85,14 +85,25 @@ assets/       everything meant to be edited without touching code
 - **Crouching makes you 0.9 m tall** (`src/player/Stance.ts`), so you fit through gaps of 1 m. Without
   space above you, you stay low after letting go of the key, and cannot jump. On the rope you hang upright.
 - **A slide starts when you hold the crouch key while sprinting,** also when you land from a sprinting
-  jump. It speeds you up from 8.5 to 11 m/s, then loses 1 m/s each second. It ends when you let go,
+  jump. It speeds you up from 20 to 25 m/s, then loses 2.5 m/s each second. It ends when you let go,
   after 5 seconds, at a wall, or with a jump, which keeps the speed. One slide each time you hold the
   key. The extra speed needs 2 seconds of rest, or tapping the key would be better than sprinting.
 - **The game plays in full screen,** because browsers close the tab on Ctrl + W and only leave such keys
   to a page in full screen (`src/core/browserKeys.ts`). Chrome and Edge can do this, Firefox and Safari
   cannot. In a window the browser asks before it closes the tab while you crouch. C crouches too.
-- **The sword's second attack is a spin** that hits everything around you. It is slower
-  and stronger than a swing.
+- **You walk at 10 m/s and sprint at 20 m/s.** Starting and stopping are quick enough to take as long as
+  at lower speeds, and slides are scaled along. Steering in the air is not stronger, because that would
+  make wall jumps climb higher. A walking jump goes 7.5 m far, a sprinting jump 15 m.
+- **Holding the right mouse button blocks with the sword** (`LaserSword.catches`). The blade whirls in
+  front of you and stops all damage and pushes from the front half, also from above. Attacks from behind
+  still hit: `block.arcDegrees` in `weapons.json` sets how much is covered, 360 is all around. A swing
+  that has begun is finished first. Falling into a pit still hurts.
+- **Blocking slows you down** by a share that the player chooses in the settings, 50% at first. With any
+  slowdown you cannot slide while blocking.
+- **Enemies and practice targets are soft** (`PhysicsWorld.findSoftPush`). Inside one you are pushed away
+  from its middle, more strongly the deeper you are, and never through walls. So you sink in a little
+  and glide around it. `enemyPushSpeed` in `player.json` sets the strength. It is above sprinting speed,
+  or you could sprint right through. You cannot stand on enemies.
 - **The rifle holds one charge.** A quick shot uses a quarter of it. Holding the trigger
   uses more, up to everything after four seconds, and the shot leaves on release.
 - **R refills the charge** in 1.5 seconds, or less if some is left. You can stop early by
@@ -128,8 +139,7 @@ assets/       everything meant to be edited without touching code
   shortens the leap or knocks it down.
 - **Sword hits push too,** always level and away from you. A swing pushes a little, so enemies stay in
   reach and can still fight back: with the push of a quick shot, constant swinging would lock a
-  spider completely. A spin throws them back about a metre, out of biting range, and knocks a
-  spider out of a leap. It does not stop a bite that has already begun.
+  spider completely.
 - **Spiders wait in ambush** on the surface closest to their place in the room file, so put
   that place next to a wall or ceiling. They go back there when you get away.
 - **Both enemies warn you.** The spider rears up, ducks or shakes before it attacks, and
@@ -163,7 +173,7 @@ assets/       everything meant to be edited without touching code
 - **The hook lets go of a door** as soon as the door moves.
 - **The training yard and the puzzle rooms** are on the other side of the safe room. Each puzzle
   teaches one thing: hit a button, find a key, use two switches at once, be quick, crawl, and slide.
-  The slide has to reach a door within 4 seconds: sliding takes 2.3, crawling more than 6. The last
+  The slide has to reach a door within 4 seconds: sliding takes about 1, crawling more than 6. The last
   door leads back to the yard. Nothing is won there yet.
 - **The test level has two halls** behind the safe room. The second one can be crossed on pillars,
   on a narrow beam, by swinging, or on a high road from the balcony of the first hall.

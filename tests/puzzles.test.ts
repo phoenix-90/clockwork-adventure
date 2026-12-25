@@ -62,6 +62,7 @@ function play(seconds: number, doing: Doing = {}, watch?: () => boolean | void):
       yaw: 0,
       sprint: false,
       crouch: false,
+      slowdown: 0,
       jump: false,
       hookFire: false,
       hookReel: false,

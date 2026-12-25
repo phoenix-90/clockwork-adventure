@@ -35,6 +35,7 @@ function step(intent: Partial<PlayerIntent>): void {
     yaw: 0,
     sprint: false,
     crouch: false,
+      slowdown: 0,
     jump: false,
     hookFire: false,
     hookReel: false,
@@ -44,7 +45,7 @@ function step(intent: Partial<PlayerIntent>): void {
 }
 
 /** Plays for some seconds. Returns how long it took until `until` was true. */
-function play(seconds: number, intent: Partial<PlayerIntent> = {}, until?: () => boolean): number {
+function play(seconds: number, intent: Partial<PlayerIntent> = {}, until?: () => boolean | void): number {
   const steps = Math.round(seconds / STEP_SECONDS);
   for (let i = 0; i < steps; i++) {
     step({ ...intent, jump: intent.jump && i === 0 });
@@ -62,7 +63,7 @@ const fallSpeed = () => player.velocity.y;
 describe('on a long floor', () => {
   beforeEach(async () => {
     physics = await PhysicsWorld.create();
-    addBox([0, -1, -40], [40, 1, 120]);
+    addBox([0, -1, -90], [40, 1, 220]);
     // A low roof from z = -20 on. It leaves a gap of 1 m.
     addBox([10, 1, -40], [6, 3, 40]);
     physics.step();
@@ -120,6 +121,87 @@ describe('on a long floor', () => {
       expect(player.hook.attached).toBe(true);
       play(0.2, { hookFire: true, crouch: true, aim });
       expect(player.crouched).toBe(false);
+    });
+  });
+
+  describe('while something slows you down', () => {
+    it('walks, sprints and crawls slower by that share', () => {
+      for (const [intent, speed] of [
+        [{ forward: 1 }, tuning.walkSpeed],
+        [SPRINT, tuning.sprintSpeed],
+        [CRAWL, tuning.crouchSpeed],
+      ] as const) {
+        startAt(0, 0);
+        play(0.5, { ...intent, slowdown: 0.4 });
+        expect(player.speed).toBeCloseTo(speed * 0.6, 1);
+      }
+    });
+
+    it('cannot slide, and stops sliding', () => {
+      play(0.5, SPRINT);
+      play(0.1, { ...SLIDE, slowdown: 0.2 });
+      expect(player.sliding).toBe(false);
+      startAt(0, 0);
+      play(0.5, SPRINT);
+      play(0.1, SLIDE);
+      expect(player.sliding).toBe(true);
+      play(0.1, { ...SLIDE, slowdown: 0.2 });
+      expect(player.sliding).toBe(false);
+    });
+  });
+
+  describe('an enemy in your way', () => {
+    // As big as a spider.
+    const REACH = 0.75 + tuning.radius;
+    const enemyAt = (x: number, z: number) => {
+      const enemy = physics.addHitBox(new Vector3(1.5, 1.2, 1.5), true);
+      enemy.moveTo(new Vector3(x, 0.6, z));
+      physics.step();
+      return enemy;
+    };
+    const distanceTo = (x: number, z: number) => Math.hypot(player.position.x - x, player.position.z - z);
+
+    it('lets you in a little, holds you off, and pushes you out when you stop', () => {
+      enemyAt(0, -5);
+      let deepest = Infinity;
+      play(0.8, { forward: 1 }, () => void (deepest = Math.min(deepest, distanceTo(0, -5))));
+      expect(deepest).toBeLessThan(REACH - 0.2);
+      expect(deepest).toBeGreaterThan(REACH / 3);
+      expect(player.speed).toBeLessThan(0.5);
+      play(1);
+      expect(distanceTo(0, -5)).toBeGreaterThan(REACH - 0.05);
+    });
+
+    it('is easy to glide around', () => {
+      enemyAt(0.2, -5);
+      play(2, { forward: 1 });
+      expect(player.position.z).toBeLessThan(-8);
+    });
+
+    it('never moves you suddenly, not even when you land on it', () => {
+      enemyAt(0, 0);
+      for (const height of [0, 2, 6]) {
+        player.teleport(new Vector3(0.1, height, 0));
+        const last = player.position.clone();
+        play(2, {}, () => {
+          const moved = player.position.clone().sub(last).setY(0).length();
+          expect(moved).toBeLessThan(0.4);
+          last.copy(player.position);
+        });
+        expect(distanceTo(0, 0)).toBeGreaterThan(REACH - 0.05);
+        expect(player.position.y).toBeCloseTo(0, 1);
+      }
+    });
+
+    it('does not push you through walls, and not at all when it is broken', () => {
+      addBox([0, 0, 2.5], [10, 4, 1]);
+      const enemy = enemyAt(0, 1);
+      startAt(0, 1.6);
+      play(1);
+      expect(player.position.z).toBeLessThan(2 - tuning.radius + 0.01);
+      enemy.setSolid(false);
+      startAt(0, 1);
+      expect(distanceTo(0, 1)).toBeLessThan(0.01);
     });
   });
 
@@ -195,7 +277,7 @@ describe('on a long floor', () => {
 
     it('goes under a low roof, with the eyes below it', () => {
       startAt(10, -14);
-      play(0.65, SPRINT);
+      play(0.3, SPRINT);
       expect(player.position.z).toBeGreaterThan(-19.6);
       while (player.position.z > -21) {
         step(SLIDE);

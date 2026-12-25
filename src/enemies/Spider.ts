@@ -422,12 +422,12 @@ export class Spider extends Enemy {
     if (steamAge < this.steamTicks * steam.every) return;
     this.steamTicks++;
     if (this.middle.distanceTo(chest) > steam.radius || !this.canSee(chest)) return;
-    this.battlefield.hurtPlayer(steam.damage, new Vector3(), chest);
+    this.battlefield.hurtPlayer(steam.damage, new Vector3(), chest, this.middle);
   }
 
   private throwBack(chest: Vector3, { damage, push }: AttackTuning): void {
     const direction = chest.clone().sub(this.middle).setY(0).normalize().setY(0.35);
-    this.battlefield.hurtPlayer(damage, direction.multiplyScalar(push), chest);
+    this.battlefield.hurtPlayer(damage, direction.multiplyScalar(push), chest, this.middle);
   }
 
   private slideBack(dt: number): void {

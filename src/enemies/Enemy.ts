@@ -53,7 +53,7 @@ export abstract class Enemy implements Hittable {
     protected readonly battlefield: Battlefield,
   ) {
     this.health = new Health(tuning.health);
-    this.hitBox = battlefield.physics.addHitBox(new Vector3(...tuning.hitBox));
+    this.hitBox = battlefield.physics.addHitBox(new Vector3(...tuning.hitBox), true);
     battlefield.add(this);
   }
 

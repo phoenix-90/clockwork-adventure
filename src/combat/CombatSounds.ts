@@ -1,12 +1,14 @@
 import type { Vector3 } from 'three';
 import type { SoundPlayer } from '../core/SoundPlayer';
 import type { CombatEvent, ImpactEvent } from './events';
+import type { LaserSword } from './LaserSword';
 import type { SteamRifle } from './SteamRifle';
 
 /** Every sound needs an entry in assets/data/sounds.json. */
 export const COMBAT_SOUNDS = [
   'swing',
-  'spin',
+  'blocking',
+  'blocked',
   'swordHit',
   'shot',
   'powerShot',
@@ -57,6 +59,7 @@ export class CombatSounds {
   constructor(
     private readonly player: SoundPlayer<CombatSound>,
     private readonly rifle: SteamRifle,
+    private readonly sword: LaserSword,
   ) {}
 
   /**
@@ -70,7 +73,8 @@ export class CombatSounds {
   ): void {
     for (const event of events) this.playEvent(event, listener);
 
-    const { rifle, player } = this;
+    const { rifle, sword, player } = this;
+    player.loop('blocking', active && sword.blocking ? {} : null);
     const powering = active && rifle.poweringUp;
     player.loop('powerUp', powering ? { volume: 0.4 + 0.6 * rifle.strength, pitch: 0.8 + 2 * rifle.strength } : null);
     const reloading = active && rifle.reloading;

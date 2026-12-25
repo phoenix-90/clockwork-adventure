@@ -1,5 +1,6 @@
+import { MathUtils, Vector3 } from 'three';
 import { aimDirection } from '../physics/aim';
-import type { Battlefield } from './Battlefield';
+import type { Battlefield, Guard } from './Battlefield';
 import type { Weapon, WeaponButtons, WeaponStatus, WeaponTuning, Wielder } from './Weapon';
 
 export interface SwordAttack {
@@ -16,61 +17,88 @@ export interface SwordAttack {
 
 export interface SwordTuning extends WeaponTuning {
   color: string;
-  /** Main attack: hits what is in front of you. */
+  /** Hits what is in front of you. */
   swing: SwordAttack;
-  /** Second attack: slower and stronger, and hits all around you. */
-  spin: SwordAttack;
+  /** Stops attacks from within this arc in front of you. 360 is all around. */
+  block: { arcDegrees: number };
 }
 
-export type SwordMove = 'swing' | 'spin';
+/** How far in front of your eyes the blade catches attacks. */
+const GUARD_DISTANCE = 1.6;
 
-/** Quick swings, and a spin for when you are surrounded. */
-export class LaserSword implements Weapon {
-  move: SwordMove = 'swing';
-  /** How far the current move is, from 0 to 1, or null when not attacking. */
+/** How fast the blade whirls while you block, in radians per second. */
+export const WHIRL_SPEED = 16;
+
+/** Quick swings, and a block: the blade whirls in front of you and lets no attack through. */
+export class LaserSword implements Weapon, Guard {
+  /** How far the current swing is, from 0 to 1, or null when not swinging. */
   progress: number | null = null;
-  /** Number of moves so far. Swings alternate between left and right. */
-  moveCount = 0;
+  /** Number of swings so far. They alternate between left and right. */
+  swingCount = 0;
+  /** Seconds since you started to block, or null when not blocking. */
+  blockAge: number | null = null;
+  private readonly eyes = new Vector3();
+  private readonly facing = new Vector3();
 
   constructor(
     readonly tuning: SwordTuning,
     private readonly battlefield: Battlefield,
   ) {}
 
+  get blocking(): boolean {
+    return this.blockAge !== null;
+  }
+
   get status(): WeaponStatus {
     return { level: this.progress ?? 1, spending: 0, color: this.tuning.color, hint: 'none' };
   }
 
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void {
-    if (this.progress === null) {
-      if (buttons.secondary) this.begin('spin');
-      else if (buttons.attack) this.begin('swing');
-      else return;
+    // A swing that has begun is finished first. Else a block would be a way to swing faster.
+    if (this.progress === null && buttons.secondary) {
+      this.blockAge = (this.blockAge ?? 0) + dt;
+      this.eyes.copy(wielder.eyes);
+      this.facing.copy(wielder.aim.direction).setY(0);
+      return;
     }
-    const { time, hitMoment } = this.tuning[this.move];
+    this.blockAge = null;
+    if (this.progress === null) {
+      if (!buttons.attack) return;
+      this.begin();
+    }
+    const { time, hitMoment } = this.tuning.swing;
     const before = this.progress ?? 0;
     const after = before + dt / time;
     if (before < hitMoment && after >= hitMoment) this.hit(wielder);
     this.progress = after >= 1 ? null : after;
   }
 
+  /** Only the level direction counts, so you also block what comes from above. */
+  catches(from: Vector3): Vector3 | null {
+    if (!this.blocking) return null;
+    const toAttacker = from.clone().sub(this.eyes);
+    const angle = toAttacker.clone().setY(0).angleTo(this.facing);
+    if (angle > MathUtils.degToRad(this.tuning.block.arcDegrees) / 2) return null;
+    return toAttacker.setLength(GUARD_DISTANCE).add(this.eyes);
+  }
+
   interrupt(): void {
     this.progress = null;
+    this.blockAge = null;
   }
 
   reset(): void {
-    this.progress = null;
+    this.interrupt();
   }
 
-  private begin(move: SwordMove): void {
-    this.move = move;
+  private begin(): void {
     this.progress = 0;
-    this.moveCount += 1;
-    this.battlefield.events.emit({ type: move });
+    this.swingCount += 1;
+    this.battlefield.events.emit({ type: 'swing' });
   }
 
   private hit({ eyes, aim, body }: Wielder): void {
-    const { reach, arcDegrees, damage, knockback } = this.tuning[this.move];
+    const { reach, arcDegrees, damage, knockback } = this.tuning.swing;
     const direction = aimDirection(this.battlefield.physics, aim, eyes, reach, body);
     const strike = { damage, color: this.tuning.color, knockback };
     this.battlefield.hitArc(eyes, direction, reach, arcDegrees, strike);

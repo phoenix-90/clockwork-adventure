@@ -68,13 +68,23 @@ const sounds = {
       return (t) => (air(t) * 0.9 + hum(t) * 0.22) * swell(t, 0.28);
     },
   },
-  'sword-spin': {
-    seconds: 0.7,
+  'sword-whirl': {
+    seconds: 1,
+    loop: true,
     make: () => {
-      const wave = (t) => 0.45 + 0.55 * Math.sin((t / 0.6) * Math.PI * 4 - 1) ** 2;
-      const air = hiss(2, (t) => 500 + 2800 * wave(t));
-      const hum = tone((t) => 130 + 120 * wave(t), buzz);
-      return (t) => (air(t) * 0.9 + hum(t) * 0.25) * wave(t) * swell(t, 0.68);
+      const wave = (t) => 0.4 + 0.6 * Math.sin(t * Math.PI * 5) ** 2;
+      const air = hiss(2, (t) => 500 + 2400 * wave(t));
+      const hum = tone((t) => 130 + 60 * wave(t), buzz);
+      return (t) => (air(t) * 0.8 + hum(t) * 0.25) * wave(t);
+    },
+  },
+  'sword-block': {
+    seconds: 0.4,
+    make: () => {
+      const crackle = hiss(19, slide(8000, 2500, 0.2));
+      const ring = clang(880, 0.11);
+      const hum = tone(slide(420, 160, 0.25), buzz);
+      return (t) => crackle(t) * fade(t, 0.05) + ring(t) * 0.45 + hum(t) * fade(t, 0.09) * 0.4;
     },
   },
   'sword-hit': {

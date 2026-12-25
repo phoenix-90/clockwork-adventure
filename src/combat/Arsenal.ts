@@ -29,6 +29,7 @@ export class Arsenal {
     bolts: LaserBolts,
   ) {
     this.sword = new LaserSword(tuning.sword, battlefield);
+    battlefield.guard = this.sword;
     this.rifle = new SteamRifle(tuning.rifle, battlefield, bolts);
   }
 

@@ -186,3 +186,11 @@ Where this differs from the text above, this newer version counts.
 - Crouching while sprinting is a slide instead, with a small speed boost.
 - The slide ends when you let go of Ctrl, or after 5 seconds.
 - The puzzle rooms have an area where you use the crouch and the slide.
+
+## Feedback: block, speed and soft enemies (2026-12-24)
+
+- The metal of the spider's legs is darker.
+- Walking into an enemy gently pushes the player away. Enemies are not like walls.
+- The sword's spin becomes a block, which stops damage and makes the player slower. A slider in the
+  settings decides how much slower.
+- Walking is 10 m/s, sprinting is 20 m/s.

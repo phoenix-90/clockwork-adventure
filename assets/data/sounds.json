@@ -1,6 +1,7 @@
 {
   "swing": { "file": "sword-swing.wav", "volume": 0.45, "pitchSpread": 0.12 },
-  "spin": { "file": "sword-spin.wav", "volume": 0.6, "pitchSpread": 0.06 },
+  "blocking": { "file": "sword-whirl.wav", "volume": 0.35 },
+  "blocked": { "file": "sword-block.wav", "volume": 0.75, "pitchSpread": 0.1 },
   "swordHit": { "file": "sword-hit.wav", "volume": 0.6, "pitchSpread": 0.12 },
   "shot": { "file": "rifle-shot.wav", "volume": 0.55, "pitchSpread": 0.06 },
   "powerShot": { "file": "rifle-power-shot.wav", "volume": 0.95, "pitchSpread": 0.04 },
