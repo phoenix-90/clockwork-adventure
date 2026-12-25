@@ -11,6 +11,13 @@ const colors = {
   legSteel: [58, 60, 70],
   legBrass: [128, 92, 40],
   legCopper: [112, 58, 38],
+  agedBrass: [104, 72, 38],
+  agedCopper: [112, 54, 34],
+  gold: [176, 134, 56],
+  gunmetal: [62, 62, 70],
+  walnut: [118, 72, 42],
+  hose: [40, 36, 36],
+  glass: [30, 44, 60],
   leather: [96, 58, 36],
   wood: [122, 76, 44],
   coat: [104, 64, 42],
@@ -74,10 +81,10 @@ function rod(name, color, start, end, width, height = width) {
  * A round part made of `bars` crossed bars. It looks along Z, and `tilt` (in degrees) lifts
  * its back end. 4 bars make a smooth barrel. More and thinner bars make the teeth of a cog.
  */
-function round(name, color, centre, radius, length, { tilt = 0, bars = 4, barWidth = 0.414 } = {}) {
-  const half = [radius * barWidth, radius, length / 2];
+function round(name, color, centre, radius, length, { tilt = 0, bars = 4, barWidth = 0.414, stagger = 0 } = {}) {
   const lift = (-tilt * Math.PI) / 180;
   return Array.from({ length: bars }, (_, i) => {
+    const half = [radius * barWidth, radius, length / 2 - i * stagger];
     const turn = (i * Math.PI) / bars;
     // First turned around its own axis, then tilted. Written as turns around x, y and z.
     const rotation = [
@@ -89,6 +96,60 @@ function round(name, color, centre, radius, length, { tilt = 0, bars = 4, barWid
     const to = centre.map((value, axis) => value + half[axis]);
     return box(name, color, from, to, { origin: centre, rotation });
   });
+}
+
+/** Each bar of a round part is this much shorter, or their flat ends would flicker. */
+const STAGGER = 0.025;
+
+/** Like `round`, with ends that look clean from close by. */
+const tube = (name, color, centre, radius, length) =>
+  round(name, color, centre, radius, length, { stagger: STAGGER });
+
+/** Like `tube`, for parts that look along X or Y. */
+function wheel(name, color, axis, centre, radius, length) {
+  return [0, 45, 90, 135].map((angle, i) => {
+    const long = length / 2 - i * STAGGER;
+    const half = axis === 'x' ? [long, radius, radius * 0.414] : [radius * 0.414, long, radius];
+    const from = centre.map((value, side) => value - half[side]);
+    const to = centre.map((value, side) => value + half[side]);
+    const rotation = axis === 'x' ? [angle, 0, 0] : [0, angle, 0];
+    return box(name, color, from, to, { origin: centre, rotation });
+  });
+}
+
+/** A ball made of round slices. */
+function ball(name, color, centre, radius) {
+  return [15, 35, 55, 75].flatMap((angle) => {
+    const turn = (angle * Math.PI) / 180;
+    return tube(name, color, centre, radius * Math.cos(turn), 2 * radius * Math.sin(turn));
+  });
+}
+
+/** Straight bars from point to point. */
+function pipe(name, color, points, width) {
+  return points.slice(1).map((point, i) => rod(name, color, points[i], point, width));
+}
+
+/** Evenly spaced points on a circle, as [x, y]. */
+function around(count, radius) {
+  return Array.from({ length: count }, (_, i) => {
+    const angle = ((i + 0.5) / count) * Math.PI * 2;
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+  });
+}
+
+/**
+ * A curl of metal in the plane that you see from the side. It starts at `startDegrees` (0 is
+ * the back, 90 the top) and winds inwards. `direction` is 1 or -1.
+ */
+function scroll(name, color, [x, y, z], radius, startDegrees, direction) {
+  const steps = 9;
+  const points = Array.from({ length: steps + 1 }, (_, i) => {
+    const angle = ((startDegrees + direction * i * 50) * Math.PI) / 180;
+    const reach = radius * (1 - (0.75 * i) / steps);
+    return [x, y + Math.sin(angle) * reach, z + Math.cos(angle) * reach];
+  });
+  return pipe(name, color, points, 0.24);
 }
 
 const TEETH = { bars: 7, barWidth: 0.11 };
@@ -148,6 +209,9 @@ function square(name, color, inner, outer, bottom, top, length = outer) {
   ];
 }
 
+/** Turns the row of lamps on the rifle outwards, around the drum that they sit on. */
+const LAMP_TILT = { origin: [-1.4, 2, 0], rotation: [0, 0, 50] };
+
 export const models = {
   'laser-sword': [
     box('matte_grip', 'leather', [-0.6, -0.6, -2.2], [0.6, 0.6, 3]),
@@ -163,25 +227,99 @@ export const models = {
   ],
 
   'steam-rifle': [
-    box('matte_grip', 'wood', [-0.6, -2.8, 0], [0.6, 0.4, 1.6], { origin: [0, 0, 0.8], rotation: [-15, 0, 0] }),
-    box('matte_stock', 'wood', [-0.7, -1.4, 1.6], [0.7, 1.2, 8.6]),
-    box('butt', 'brass', [-0.8, -2, 8.6], [0.8, 1.4, 9.4]),
-    box('body', 'brass', [-1, -0.4, -6], [1, 1.8, 1.6]),
-    box('trigger', 'darkIron', [-0.2, -1.3, -1.2], [0.2, -0.4, -0.8]),
-    box('matte_foregrip', 'wood', [-0.8, -0.7, -12], [0.8, 0.4, -6]),
-    box('barrel', 'darkIron', [-0.6, 0.4, -20], [0.6, 1.6, -6]),
-    box('coil', 'copper', [-0.95, 0.05, -9.6], [0.95, 1.95, -8.8]),
-    box('coil', 'copper', [-0.95, 0.05, -12.8], [0.95, 1.95, -12]),
-    box('coil', 'copper', [-0.95, 0.05, -16], [0.95, 1.95, -15.2]),
-    box('muzzle', 'brass', [-1, 0, -21.4], [1, 2, -20]),
-    box('glow_muzzle', 'rifleLaser', [-0.5, 0.5, -21.5], [0.5, 1.5, -21.4]),
-    box('boiler', 'copper', [1, -0.1, -5.4], [2.4, 1.3, 0.4]),
-    box('boiler_band', 'brass', [0.9, -0.2, -3], [2.5, 1.4, -2.4]),
-    box('glow_gauge', 'rifleLaser', [-1.15, 0.3, -4.8], [-1, 1.2, -1.4]),
-    ...cog('iron', [-1.2, 0.7, 0.3], 0.9, 0.3, 'x'),
-    box('scope_foot', 'darkIron', [-0.2, 1.8, -3], [0.2, 2.4, -2]),
-    box('scope', 'iron', [-0.5, 2.3, -5], [0.5, 3.3, 0]),
-    box('glow_lens', 'rifleLaser', [-0.35, 2.45, -5.1], [0.35, 3.15, -5]),
+    // The stock is an open wooden frame.
+    rod('matte_wrist', 'walnut', [0, 0.9, 0.4], [0, -0.7, 3.2], 1.2, 2.2),
+    rod('matte_top_rail', 'walnut', [0, 0.8, 1.8], [0, 0.8, 9.2], 1.2, 1),
+    rod('matte_low_rail', 'walnut', [0, -1.1, 2.4], [0, -4.4, 9.2], 1.2, 1),
+    box('matte_butt', 'walnut', [-0.6, -5, 8.6], [0.6, 1.3, 9.8]),
+    box('butt_plate', 'agedBrass', [-0.7, -5.2, 9.8], [0.7, 1.5, 10.3]),
+    box('butt_corner', 'gold', [-0.68, 0.1, 8.3], [0.68, 1.4, 9.9]),
+    box('butt_corner', 'gold', [-0.68, -5.1, 8.7], [0.68, -3.7, 9.9]),
+
+    // The steam bottle in the stock, and its valve.
+    ...ball('bottle', 'gunmetal', [0, -1.2, 6.6], 1.5),
+    rod('bottle_neck', 'agedBrass', [0, -1.1, 5.4], [0, -0.5, 4], 0.7),
+    ...wheel('valve', 'agedBrass', 'y', [0, -0.5, 4.2], 0.45, 1.7),
+    ...wheel('valve', 'copper', 'x', [0, -0.5, 4.2], 0.38, 2),
+    ...[-0.85, 0.85].flatMap((x) =>
+      pipe('valve_pipe', 'agedCopper', [[x, -0.5, 4.2], [x, 0.4, 2.6], [x, 1, 0.8]], 0.3),
+    ),
+
+    // The lever and the trigger.
+    ...pipe('lever', 'agedBrass', [[0, -0.6, -2.2], [0, -1.6, -2.3], [0, -2, -1.5], [0, -2, -0.4], [0, -1.6, 0.5]], 0.4),
+    ...pipe('lever', 'agedBrass', [[0, -1.6, 0.5], [0, -2.4, 1.1], [0, -3, 2.1], [0, -3, 3.1], [0, -2.4, 3.8], [0, -1.8, 3.3]], 0.4),
+    box('trigger', 'darkIron', [-0.15, -1.5, -1], [0.15, -0.4, -0.6]),
+
+    // The boiler drum in the middle.
+    box('frame', 'agedBrass', [-0.8, -0.7, -4.8], [0.8, 0.8, 1]),
+    ...tube('drum', 'agedCopper', [0, 1.2, -2.45], 1.6, 3.9),
+    ...tube('drum_ring', 'gold', [0, 1.2, -4.4], 1.75, 0.4),
+    ...tube('drum_ring', 'gold', [0, 1.2, -0.5], 1.75, 0.4),
+    ...tube('drum_cap', 'agedBrass', [0, 1.2, -0.2], 1.25, 1.6),
+    ...tube('bolt', 'agedCopper', [0, 1.7, 1.8], 0.28, 2.8),
+    ...tube('bolt_knob', 'gunmetal', [0, 1.7, 3.3], 0.42, 0.5),
+
+    // Left side: a row of lamps that shows the charge.
+    box('lamp_rail', 'gunmetal', [-1.85, 1.65, -4.3], [-0.95, 2.35, -0.6], LAMP_TILT),
+    ...[-3.85, -2.95, -2.05, -1.15].map((z) =>
+      box('glow_lamp', 'rifleLaser', [-1.75, 1.8, z - 0.36], [-1.05, 2.5, z + 0.36], LAMP_TILT),
+    ),
+    // Higher than the lamps, so that you can tell them apart when you look along the rifle.
+    ...[-3.4, -2.5, -1.6, -0.7].map((z) =>
+      box('lamp_divider', 'gunmetal', [-1.85, 1.8, z - 0.09], [-0.95, 2.6, z + 0.09], LAMP_TILT),
+    ),
+    box('name_plate', 'gold', [-1.7, 0.6, -3.6], [-1.5, 1.3, -1.8]),
+
+    // Right side: a pressure gauge.
+    ...wheel('gauge', 'agedBrass', 'x', [1.6, 1.2, -2.7], 1.45, 0.9),
+    ...wheel('gauge_ring', 'gold', 'x', [2.05, 1.2, -2.7], 1.25, 0.3),
+    ...wheel('matte_dial', 'white', 'x', [2.12, 1.2, -2.7], 0.95, 0.3),
+    rod('matte_needle', 'darkIron', [2.3, 1.2, -2.7], [2.3, 1.9, -3.1], 0.14),
+    rod('crank', 'gunmetal', [1.7, 0.1, -1.6], [2.1, -1.5, -0.8], 0.4),
+
+    // The barrel, from back to front.
+    ...tube('barrel_drum', 'agedBrass', [0, 1.2, -5.4], 1.3, 1.6),
+    ...tube('barrel_core', 'darkIron', [0, 1.2, -8], 0.6, 4),
+    ...around(6, 1).map(([x, y]) => rod('cage', 'agedBrass', [x, 1.2 + y, -6], [x, 1.2 + y, -9.8], 0.26)),
+    ...tube('barrel_ring', 'gold', [0, 1.2, -9.9], 1.3, 0.5),
+    ...tube('barrel_jacket', 'agedCopper', [0, 1.2, -11.5], 1.15, 2.8),
+    ...tube('barrel_ring', 'gold', [0, 1.2, -13], 1.3, 0.5),
+    ...tube('barrel_neck', 'agedBrass', [0, 1.2, -13.9], 0.9, 1.4),
+    ...tube('barrel', 'agedBrass', [0, 1.2, -16.9], 0.58, 4.8),
+    ...tube('barrel_ring', 'agedCopper', [0, 1.2, -16.4], 0.74, 0.5),
+    ...tube('muzzle_ring', 'gold', [0, 1.2, -19.3], 0.82, 0.5),
+    ...around(6, 0.62).map(([x, y]) =>
+      rod('muzzle_bar', 'agedBrass', [x, 1.2 + y, -19.3], [x, 1.2 + y, -21.2], 0.36),
+    ),
+    ...tube('glow_muzzle', 'rifleLaser', [0, 1.2, -20.2], 0.4, 1.9),
+    ...tube('muzzle_ring', 'agedBrass', [0, 1.2, -21.3], 0.8, 0.3),
+
+    // Pipes and a pressure tube along the barrel.
+    ...pipe('matte_hose', 'hose', [[-0.5, 2.5, -4.2], [-0.5, 2.75, -5.6], [-0.5, 2.6, -8.4]], 0.5),
+    ...[-5, -5.8, -6.6, -7.4, -8.2].map((z) =>
+      box('hose_rib', 'gunmetal', [-0.82, 2.34, z - 0.14], [-0.18, 2.98, z + 0.14]),
+    ),
+    ...pipe('steam_pipe', 'agedCopper', [[-0.5, 2.6, -8.4], [-0.5, 2.6, -13.2], [-0.3, 1.9, -14.4]], 0.32),
+    ...tube('tube', 'steel', [0, -0.75, -7.6], 0.6, 4.6),
+    ...[-5.6, -6.4, -7.2].flatMap((z) => tube('tube_rib', 'gunmetal', [0, -0.75, z], 0.72, 0.35)),
+    ...pipe('tube_elbow', 'steel', [[0, -0.75, -9.8], [0, -0.75, -10.8], [0, 0.4, -11.6]], 0.7),
+
+    // The scope, carried by golden scrolls.
+    ...tube('scope', 'agedCopper', [0, 4.1, -2.6], 0.58, 6.8),
+    ...tube('scope_end', 'agedBrass', [0, 4.1, -6.1], 0.78, 1.2),
+    ...tube('scope_end', 'agedBrass', [0, 4.1, 0.9], 0.74, 1),
+    ...tube('scope_ring', 'gold', [0, 4.1, -4.2], 0.7, 0.4),
+    ...tube('scope_ring', 'gold', [0, 4.1, -1], 0.7, 0.4),
+    ...tube('matte_lens', 'glass', [0, 4.1, -6.6], 0.6, 0.5),
+    ...tube('matte_lens', 'glass', [0, 4.1, 1.3], 0.55, 0.5),
+    ...wheel('scope_knob', 'gold', 'y', [0, 4.9, -2.6], 0.4, 0.6),
+    ...[-0.72, 0.72].flatMap((x) => [
+      ...scroll('scroll', 'gold', [x, 3.6, -4.1], 1.15, -90, 1),
+      ...scroll('scroll', 'gold', [x, 3.6, -1.1], 1.15, -90, -1),
+      ...pipe('scroll_stem', 'gold', [[x, 2.4, -2.6], [x, 4.9, -2.6]], 0.26),
+      ...pipe('scroll_leaf', 'gold', [[x, 4.4, -3.3], [x, 5.3, -2.6], [x, 4.4, -1.9]], 0.22),
+      ...pipe('scroll_foot', 'gold', [[x, 3.1, -5.6], [x, 2.5, -4.1], [x, 2.6, -2.6], [x, 2.5, -1.1], [x, 3.1, 0.4]], 0.24),
+    ]),
   ],
 
   player: [

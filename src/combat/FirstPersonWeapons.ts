@@ -28,7 +28,7 @@ const SWORD_BLOCK = new Vector3(0, -0.3, -1.5);
 const RAISE_SECONDS = 0.12;
 const RIFLE_REST = new Vector3(0.34, -0.36, -0.72);
 /** Brings the scope of the rifle in front of the eye. */
-const RIFLE_SCOPED = new Vector3(0, -0.175, -0.4);
+const RIFLE_SCOPED = new Vector3(0, -0.256, -0.4);
 
 /**
  * The weapon in your hands in first person. It has its own scene, drawn on top of

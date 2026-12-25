@@ -194,3 +194,9 @@ Where this differs from the text above, this newer version counts.
 - The sword's spin becomes a block, which stops damage and makes the player slower. A slider in the
   settings decides how much slower.
 - Walking is 10 m/s, sprinting is 20 m/s.
+
+## Feedback: look of the rifle (2026-12-24)
+
+- The rifle looks like the reference picture: an open wooden stock with a steam bottle, a lever, a
+  boiler drum with a gauge, a caged brass barrel, copper pipes, and a scope on golden scrolls.
+- The green lamps of the picture have the charge colours of the first rifle model instead.

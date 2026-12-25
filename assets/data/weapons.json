@@ -12,7 +12,7 @@
   "rifle": {
     "name": "Steam rifle",
     "model": "steam-rifle",
-    "muzzle": [0, 0.06, -1.35],
+    "muzzle": [0, 0.075, -1.35],
 
     "reloadTime": 1.5,
     "shotInterval": 0.35,

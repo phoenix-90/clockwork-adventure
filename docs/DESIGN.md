@@ -234,6 +234,8 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - On enemies and weapons, everything that does not glow is shiny metal, except boxes whose
   name starts with `matte`, like wood and leather. The colour comes from the texture.
 - Weapons have their grip at the centre of the grid.
+- On `steam-rifle`, all `glow` boxes take the colour of the charge: blue, violet, pink, then gold, and
+  dark when empty. If you move the end of the barrel, change `muzzle` in `weapons.json` too.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.
 - Use as many boxes as you like. The game joins the boxes of each group when it loads a
