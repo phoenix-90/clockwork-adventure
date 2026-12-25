@@ -425,46 +425,54 @@ export const models = {
 
     // The barrel, from back to front.
     ...tube('barrel_drum', 'agedBrass', [0, 1.2, -5.4], 1.3, 1.6),
-    ...tube('barrel_core', 'darkIron', [0, 1.2, -8], 0.6, 4),
-    ...around(6, 1).map(([x, y]) => rod('cage', 'agedBrass', [x, 1.2 + y, -6], [x, 1.2 + y, -9.8], 0.26)),
-    ...tube('barrel_ring', 'gold', [0, 1.2, -9.9], 1.3, 0.5),
-    ...tube('barrel_jacket', 'agedCopper', [0, 1.2, -11.5], 1.15, 2.8),
-    ...tube('barrel_ring', 'gold', [0, 1.2, -13], 1.3, 0.5),
-    ...tube('barrel_neck', 'agedBrass', [0, 1.2, -13.9], 0.9, 1.4),
-    ...tube('barrel', 'agedBrass', [0, 1.2, -16.9], 0.58, 4.8),
-    ...tube('barrel_ring', 'agedCopper', [0, 1.2, -16.4], 0.74, 0.5),
-    ...tube('muzzle_ring', 'gold', [0, 1.2, -19.3], 0.82, 0.5),
-    ...around(6, 0.62).map(([x, y]) =>
-      rod('muzzle_bar', 'agedBrass', [x, 1.2 + y, -19.3], [x, 1.2 + y, -21.2], 0.36),
-    ),
-    ...tube('glow_muzzle', 'rifleLaser', [0, 1.2, -20.2], 0.4, 1.9),
-    ...tube('muzzle_ring', 'agedBrass', [0, 1.2, -21.3], 0.8, 0.3),
+    // It slides out of the drum, and its front part out of the back part.
+    group('barrel_back', [0, 1.2, -6], [
+      ...tube('barrel_core', 'darkIron', [0, 1.2, -8], 0.6, 4),
+      ...around(6, 1).map(([x, y]) => rod('cage', 'agedBrass', [x, 1.2 + y, -6], [x, 1.2 + y, -9.8], 0.26)),
+      ...tube('barrel_ring', 'gold', [0, 1.2, -9.9], 1.3, 0.5),
+      ...tube('barrel_jacket', 'agedCopper', [0, 1.2, -11.5], 1.15, 2.8),
+      ...tube('barrel_ring', 'gold', [0, 1.2, -13], 1.3, 0.5),
+      ...pipe('steam_pipe', 'agedCopper', [[-0.5, 2.6, -8.4], [-0.5, 2.6, -13.2], [-0.3, 1.9, -14.4]], 0.32),
+      ...pipe('tube_elbow', 'steel', [[0, -0.75, -9.8], [0, -0.75, -10.8], [0, 0.4, -11.6]], 0.7),
+      group('barrel_front', [0, 1.2, -13], [
+        ...tube('barrel_neck', 'agedBrass', [0, 1.2, -13.9], 0.9, 1.4),
+        ...tube('barrel', 'agedBrass', [0, 1.2, -16.9], 0.58, 4.8),
+        ...tube('barrel_ring', 'agedCopper', [0, 1.2, -16.4], 0.74, 0.5),
+        ...tube('muzzle_ring', 'gold', [0, 1.2, -19.3], 0.82, 0.5),
+        ...around(6, 0.62).map(([x, y]) =>
+          rod('muzzle_bar', 'agedBrass', [x, 1.2 + y, -19.3], [x, 1.2 + y, -21.2], 0.36),
+        ),
+        ...tube('glow_muzzle', 'rifleLaser', [0, 1.2, -20.2], 0.4, 1.9),
+        ...tube('muzzle_ring', 'agedBrass', [0, 1.2, -21.3], 0.8, 0.3),
+      ]),
+    ]),
 
     // Pipes and a pressure tube along the barrel.
     ...pipe('matte_hose', 'hose', [[-0.5, 2.5, -4.2], [-0.5, 2.75, -5.6], [-0.5, 2.6, -8.4]], 0.5),
     ...[-5, -5.8, -6.6, -7.4, -8.2].map((z) =>
       box('hose_rib', 'gunmetal', [-0.82, 2.34, z - 0.14], [-0.18, 2.98, z + 0.14]),
     ),
-    ...pipe('steam_pipe', 'agedCopper', [[-0.5, 2.6, -8.4], [-0.5, 2.6, -13.2], [-0.3, 1.9, -14.4]], 0.32),
     ...tube('tube', 'steel', [0, -0.75, -7.6], 0.6, 4.6),
     ...[-5.6, -6.4, -7.2].flatMap((z) => tube('tube_rib', 'gunmetal', [0, -0.75, z], 0.72, 0.35)),
-    ...pipe('tube_elbow', 'steel', [[0, -0.75, -9.8], [0, -0.75, -10.8], [0, 0.4, -11.6]], 0.7),
 
     // The scope, carried by golden scrolls.
-    ...tube('scope', 'agedCopper', [0, 4.1, -2.6], 0.58, 6.8),
-    ...tube('scope_end', 'agedBrass', [0, 4.1, -6.1], 0.78, 1.2),
-    ...tube('scope_end', 'agedBrass', [0, 4.1, 0.9], 0.74, 1),
-    ...tube('scope_ring', 'gold', [0, 4.1, -4.2], 0.7, 0.4),
-    ...tube('scope_ring', 'gold', [0, 4.1, -1], 0.7, 0.4),
-    ...tube('matte_lens', 'glass', [0, 4.1, -6.6], 0.6, 0.5),
-    ...tube('matte_lens', 'glass', [0, 4.1, 1.3], 0.55, 0.5),
-    ...wheel('scope_knob', 'gold', 'y', [0, 4.9, -2.6], 0.4, 0.6),
-    ...[-0.72, 0.72].flatMap((x) => [
-      ...scroll('scroll', 'gold', [x, 3.6, -4.1], 1.15, -90, 1),
-      ...scroll('scroll', 'gold', [x, 3.6, -1.1], 1.15, -90, -1),
-      ...pipe('scroll_stem', 'gold', [[x, 2.4, -2.6], [x, 4.9, -2.6]], 0.26),
-      ...pipe('scroll_leaf', 'gold', [[x, 4.4, -3.3], [x, 5.3, -2.6], [x, 4.4, -1.9]], 0.22),
-      ...pipe('scroll_foot', 'gold', [[x, 3.1, -5.6], [x, 2.5, -4.1], [x, 2.6, -2.6], [x, 2.5, -1.1], [x, 3.1, 0.4]], 0.24),
+    // They swing up from the right side.
+    group('sight', [0.9, 2.4, -2.6], [
+      ...tube('scope', 'agedCopper', [0, 4.1, -2.6], 0.58, 6.8),
+      ...tube('scope_end', 'agedBrass', [0, 4.1, -6.1], 0.78, 1.2),
+      ...tube('scope_end', 'agedBrass', [0, 4.1, 0.9], 0.74, 1),
+      ...tube('scope_ring', 'gold', [0, 4.1, -4.2], 0.7, 0.4),
+      ...tube('scope_ring', 'gold', [0, 4.1, -1], 0.7, 0.4),
+      ...tube('matte_lens', 'glass', [0, 4.1, -6.6], 0.6, 0.5),
+      ...tube('matte_lens', 'glass', [0, 4.1, 1.3], 0.55, 0.5),
+      ...wheel('scope_knob', 'gold', 'y', [0, 4.9, -2.6], 0.4, 0.6),
+      ...[-0.72, 0.72].flatMap((x) => [
+        ...scroll('scroll', 'gold', [x, 3.6, -4.1], 1.15, -90, 1),
+        ...scroll('scroll', 'gold', [x, 3.6, -1.1], 1.15, -90, -1),
+        ...pipe('scroll_stem', 'gold', [[x, 2.4, -2.6], [x, 4.9, -2.6]], 0.26),
+        ...pipe('scroll_leaf', 'gold', [[x, 4.4, -3.3], [x, 5.3, -2.6], [x, 4.4, -1.9]], 0.22),
+        ...pipe('scroll_foot', 'gold', [[x, 3.1, -5.6], [x, 2.5, -4.1], [x, 2.6, -2.6], [x, 2.5, -1.1], [x, 3.1, 0.4]], 0.24),
+      ]),
     ]),
   ],
 

@@ -17,6 +17,8 @@ const SITS = 0.85;
 const THROW_SPEED = 1.1;
 const GRAVITY = 5;
 const FALL_SECONDS = 0.6;
+/** The light of a folded rifle, as a share of its normal light. */
+const DIM = 0.12;
 
 interface Battery {
   part: Object3D;
@@ -66,7 +68,8 @@ export class RifleBatteries {
     return progress < ARRIVES ? 0 : Math.sin(((progress - ARRIVES) / (1 - ARRIVES)) * Math.PI);
   }
 
-  update(seconds: number): void {
+  /** While `awake` goes from 0 to 1, their light comes on, one after another. */
+  update(seconds: number, awake = 1): void {
     const { reloading, charge, color } = this.rifle;
     if (reloading && !this.wasReloading) {
       this.keptCharge = charge;
@@ -94,7 +97,8 @@ export class RifleBatteries {
       const level = coming ? 1 : MathUtils.clamp(filled - i, 0, 1);
       liquid.visible = level > 0;
       liquid.scale.x = Math.max(level, 0.001);
-      (liquid.material as MeshBasicMaterial).color.set(color);
+      const brightness = MathUtils.lerp(DIM, 1, MathUtils.clamp(awake * BATTERIES - i, 0, 1));
+      (liquid.material as MeshBasicMaterial).color.set(color).multiplyScalar(brightness);
     });
   }
 

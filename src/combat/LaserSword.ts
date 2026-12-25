@@ -35,6 +35,8 @@ export class LaserSword implements Weapon, Guard {
   progress: number | null = null;
   /** Number of swings so far. They alternate between left and right. */
   swingCount = 0;
+  /** Seconds since the latest swing began. */
+  swingAge = Infinity;
   /** Seconds since you started to block, or null when not blocking. */
   blockAge: number | null = null;
   private readonly eyes = new Vector3();
@@ -54,6 +56,7 @@ export class LaserSword implements Weapon, Guard {
   }
 
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void {
+    this.swingAge += dt;
     // A swing that has begun is finished first. Else a block would be a way to swing faster.
     if (this.progress === null && buttons.secondary) {
       this.blockAge = (this.blockAge ?? 0) + dt;
@@ -84,6 +87,7 @@ export class LaserSword implements Weapon, Guard {
 
   interrupt(): void {
     this.progress = null;
+    this.swingAge = Infinity;
     this.blockAge = null;
   }
 
@@ -93,6 +97,7 @@ export class LaserSword implements Weapon, Guard {
 
   private begin(): void {
     this.progress = 0;
+    this.swingAge = 0;
     this.swingCount += 1;
     this.battlefield.events.emit({ type: 'swing' });
   }

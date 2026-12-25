@@ -218,3 +218,5 @@ Where this differs from the text above, this newer version counts.
 - The cutting edge faces away from you when you hold the sword.
 - The sword is a little less complicated than the first version after the picture.
 - The lever of the rifle is bronze.
+- The rifle has a deploying animation too.
+- The animation for swinging the sword is better.

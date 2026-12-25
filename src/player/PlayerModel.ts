@@ -1,10 +1,12 @@
-import { MathUtils, Vector3, type Object3D } from 'three';
+import { Euler, MathUtils, Vector3, type Object3D } from 'three';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from '../combat/Arsenal';
 import { WHIRL_SPEED } from '../combat/LaserSword';
 import { recoilAt } from '../combat/recoil';
 import { RifleParts } from '../combat/RifleParts';
 import { isFullPower } from '../combat/SteamRifle';
+import { swingAt, swingSide } from '../combat/swing';
 import { SwordParts } from '../combat/SwordParts';
+import { SwordTrail } from '../combat/SwordTrail';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
 
 const MODEL = 'player';
@@ -27,6 +29,12 @@ const LYING_HEIGHT = 0.15;
 const HAND = new Vector3(0, -0.56, 0);
 /** Turns a weapon so that it points along the arm. */
 const ALONG_ARM = -Math.PI / 2;
+/** How far the body turns along with a swing of the sword, in radians. */
+const SWING_TWIST = 0.4;
+/** How far the arm turns to each side, and how much more to the right, to stay out of the body. */
+const ARM_TURN = 1.1;
+const ARM_OUTWARDS = 0.25;
+const UP = new Vector3(0, 1, 0);
 
 export interface PlayerPose {
   position: Vector3;
@@ -52,6 +60,11 @@ export class PlayerModel {
   private readonly weapons: Record<WeaponId, Object3D>;
   private readonly swordParts: SwordParts;
   private readonly rifleParts: RifleParts;
+  private readonly trail: SwordTrail;
+  private swings = 0;
+  /** The turns of the arm and of the sword when the latest swing began. */
+  private readonly startArm = new Vector3();
+  private readonly startTurn = new Vector3();
   private stride = 0;
   private lowLean = CRAWL_LEAN;
 
@@ -74,7 +87,9 @@ export class PlayerModel {
       rifle: library.create(arsenal.rifle.tuning.model),
     };
     this.swordParts = new SwordParts(this.weapons.sword, arsenal);
-    this.rifleParts = new RifleParts(this.weapons.rifle, arsenal.rifle);
+    this.rifleParts = new RifleParts(this.weapons.rifle, arsenal);
+    this.trail = new SwordTrail(arsenal.sword);
+    this.group.add(this.trail.mesh);
     for (const id of WEAPON_IDS) {
       this.weapons[id].position.copy(HAND);
       this.rightArm.add(this.weapons[id]);
@@ -105,12 +120,16 @@ export class PlayerModel {
 
     for (const id of WEAPON_IDS) this.weapons[id].visible = id === this.arsenal.currentId;
     this.swordParts.update(pose.seconds);
-    if (this.arsenal.currentId === 'sword') this.holdSword(pose.crouch);
+    this.trail.mesh.visible = false;
+    this.head.rotation.y = 0;
+    if (this.arsenal.currentId === 'sword') this.holdSword(pose.crouch, lean);
     else this.holdRifle(pose.pitch, pose.seconds);
     // The head and the weapon keep looking ahead.
     this.head.rotation.x = -lean * HEAD_LIFT;
-    this.rightArm.rotation.x -= lean;
-    if (this.arsenal.currentId === 'rifle') this.leftArm.rotation.x -= lean;
+    if (this.arsenal.currentId === 'rifle') {
+      this.rightArm.rotation.x -= lean;
+      this.leftArm.rotation.x -= lean;
+    }
     this.group.updateMatrixWorld();
   }
 
@@ -134,26 +153,64 @@ export class PlayerModel {
   }
 
   /** The cutting edge points away from the body, and goes first in every move. */
-  private holdSword(crouch: number): void {
-    const { progress, swingCount, blockAge } = this.arsenal.sword;
+  private holdSword(crouch: number, lean: number): void {
+    const { swingAge, swingCount, blockAge } = this.arsenal.sword;
     const { sword } = this.weapons;
     if (blockAge !== null) {
       // The arm points ahead, and the blade whirls around it like a wheel.
-      this.rightArm.rotation.set(1.5, 0.5, 0);
-      sword.rotation.set(0, blockAge * WHIRL_SPEED, Math.PI);
+      this.rightArm.rotation.set(1.5 - lean, 0.5, 0);
+      // Never more than one turn, or a swing that follows would unwind all of them.
+      sword.rotation.set(0, (blockAge * WHIRL_SPEED) % (2 * Math.PI), Math.PI);
       return;
     }
-    if (progress === null) {
-      // Higher when you are low, to keep the hand off the floor. The blade does not turn with it.
-      const raised = 0.5 * crouch;
-      this.rightArm.rotation.set(0.7 + raised, 0, 0);
-      sword.rotation.set(ALONG_ARM + 1.3 - raised, 0, -Math.PI / 2);
-      return;
+    if (swingCount !== this.swings) {
+      this.swings = swingCount;
+      this.startArm.setFromEuler(this.rightArm.rotation);
+      this.startTurn.setFromEuler(sword.rotation);
     }
-    const side = swingCount % 2 === 1 ? 1 : -1;
-    sword.rotation.set(ALONG_ARM, 0, side === 1 ? Math.PI : 0);
-    const across = 1 - 2 * MathUtils.smoothstep(progress, 0, 0.7);
-    this.rightArm.rotation.set(1.45, -1.3 * side * across, 0);
+    // The body turns along, but the head keeps looking ahead.
+    const twist = this.twist(swingAge);
+    this.group.rotation.y += twist;
+    this.head.rotation.y = -twist;
+    const [arm, turn] = this.swingPose(swingAge, crouch, lean);
+    this.trail.update((age, points) => {
+      const [armThen, turnThen] = this.swingPose(age, crouch, lean);
+      this.rightArm.rotation.copy(armThen);
+      sword.rotation.copy(turnThen);
+      sword.updateWorldMatrix(true, false);
+      for (const point of points) {
+        this.group.worldToLocal(sword.localToWorld(point));
+        // The body was turned less at that time.
+        point.applyAxisAngle(UP, this.twist(age) - this.twist(swingAge));
+      }
+    });
+    this.rightArm.rotation.copy(arm);
+    sword.rotation.copy(turn);
+  }
+
+  /** How far the body turns along with a swing. */
+  private twist(swingAge: number): number {
+    const { sword } = this.arsenal;
+    const { windUp, sweep, recovery } = swingAt(swingAge, sword.tuning.swing);
+    return SWING_TWIST * swingSide(sword) * (2 * sweep - 1) * windUp * (1 - recovery);
+  }
+
+  /** The turns of the arm and of the sword in the hand. */
+  private swingPose(swingAge: number, crouch: number, lean: number): [Euler, Euler] {
+    const { sword } = this.arsenal;
+    // Higher when you are low, to keep the hand off the floor. The blade does not turn with it.
+    const raised = 0.5 * crouch;
+    const restArm = new Vector3(0.7 + raised - lean, 0, 0);
+    const restTurn = new Vector3(ALONG_ARM + 1.3 - raised, 0, -Math.PI / 2);
+    const { windUp, sweep, recovery } = swingAt(swingAge, sword.tuning.swing);
+    const side = swingSide(sword);
+    const across = side * (2 * sweep - 1);
+    // From high on the right to low on the left, and the same way back.
+    const swingArm = new Vector3(1.45 - 0.45 * across - lean, ARM_TURN * across - ARM_OUTWARDS, 0);
+    const swingTurn = new Vector3(ALONG_ARM, 0, side === 1 ? -Math.PI : 0);
+    const arm = this.startArm.clone().lerp(swingArm, windUp).lerp(restArm, recovery);
+    const turn = this.startTurn.clone().lerp(swingTurn, windUp).lerp(restTurn, recovery);
+    return [new Euler(arm.x, arm.y, arm.z, 'YXZ'), new Euler(turn.x, turn.y, turn.z)];
   }
 
   private holdRifle(pitch: number, seconds: number): void {

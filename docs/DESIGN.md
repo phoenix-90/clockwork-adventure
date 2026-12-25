@@ -128,9 +128,16 @@ assets/       everything meant to be edited without touching code
 - **The rifle's laser is a fast bolt** that has to travel, not an instant beam.
 - **You can fight while grappling.** The left hand holds the rope, the right the weapon.
 - **The hook ignores targets** and only sticks to the level itself.
-- **The sword unfolds when you draw it** (`src/combat/SwordParts.ts`): the blade slides out in two parts,
-  the feathers of the guard spring open, and the lights come on. This takes 0.7 seconds, but is only for
-  show: you can attack after `switchTime` as before, and then the rest of it goes faster.
+- **Weapons unfold when you draw them** (`Unfolding`, used by `SwordParts` and `RifleParts`). The sword's
+  blade slides out in two parts, its feathers spring open, and its lights come on. The rifle's barrel
+  slides out in two parts, the scope swings up, the batteries light up, and the bolt closes. This takes
+  0.7 and 0.8 seconds, but is only for show: you can attack after `switchTime` as before, and then the
+  rest of it goes faster.
+- **A swing is one flowing movement** (`src/combat/swing.ts`). It winds up from wherever the sword is,
+  slashes on a slope, and goes on a bit. The next swing goes back the same way, so if you hold the
+  button, the sword does not return to rest in between. The blade passes the middle at `hitMoment`, so
+  what you see fits what is hit. The trail of light is worked out from the same movement and not
+  recorded, so it is smooth at any frame rate and stands still in the pause.
 - **The cutting edge points away from you,** and goes first in swings and while the blade whirls.
 - **The sword's light is cyan,** like in the picture it was made after. It is close to the blue of a weak
   rifle shot, but enemies shoot red, so you can still tell your own light from theirs. `color` in
@@ -249,10 +256,10 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - Weapons have their grip at the centre of the grid.
 - `laser-sword` needs the groups `blade`, in it `blade_front`, and `feather_1` to `feather_3`. The blade
   grows from its pivot point, and the feathers fold around theirs. The cutting edge is on the right (+x).
-- `steam-rifle` needs the groups `bolt`, `needle` and `battery_1` to `battery_4` (back to front). Each
-  battery needs one `glow` box, the liquid, which shrinks towards its pivot point. All `glow` boxes take
-  the colour of the charge: blue, violet, pink, then gold. If you move the end of the barrel, change
-  `muzzle` in `weapons.json` too.
+- `steam-rifle` needs the groups `barrel_back`, in it `barrel_front`, `sight`, `bolt`, `needle` and
+  `battery_1` to `battery_4` (back to front). Each battery needs one `glow` box, the liquid, which
+  shrinks towards its pivot point. All `glow` boxes take the colour of the charge: blue, violet, pink,
+  then gold. If you move the end of the barrel, change `muzzle` in `weapons.json` too.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.
 - Use as many boxes as you like. The game joins the boxes of each group when it loads a

@@ -42,10 +42,10 @@ describe('the parts of the sword', () => {
     const { arsenal, parts, play } = setUp();
     arsenal.currentId = 'sword';
     play(1);
-    expect(parts.unfolded).toBe(1);
+    expect(parts.unfolding.progress).toBe(1);
     arsenal.currentId = 'rifle';
     play(0.1);
-    expect(parts.unfolded).toBe(0);
+    expect(parts.unfolding.progress).toBe(0);
   });
 
   it('hurry when you already swing', () => {
@@ -54,6 +54,6 @@ describe('the parts of the sword', () => {
     play(0.2);
     sword.progress = 0.1;
     play(0.12);
-    expect(parts.unfolded).toBe(1);
+    expect(parts.unfolding.progress).toBe(1);
   });
 });
