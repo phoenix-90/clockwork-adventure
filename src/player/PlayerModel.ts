@@ -156,10 +156,10 @@ export class PlayerModel {
     const { strength, age } = rifle.lastShot;
     const kick = isFullPower(strength) ? 0.5 * recoilAt(age, rifle.tuning.recoil.time) : 0;
     this.rifleParts.update(seconds);
-    const { raised, stroke } = this.rifleParts;
+    const { raised, reach } = this.rifleParts;
     this.rightArm.rotation.set(Math.PI / 2 + pitch + kick - raised * 0.3, raised * 0.35, 0);
     this.weapons.rifle.rotation.set(ALONG_ARM, 0, -raised * 0.5);
-    // The left hand works the lever.
-    this.leftArm.rotation.set(1.3 + pitch + kick - raised * 0.3 - stroke * 0.45, -0.6, 0);
+    // The left hand goes down to the belt for each battery.
+    this.leftArm.rotation.set(1.3 + pitch + kick - raised * 0.3 - raised * (1 - reach) * 0.8, -0.6, 0);
   }
 }

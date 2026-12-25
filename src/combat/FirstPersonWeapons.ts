@@ -28,7 +28,7 @@ const RAISE_SECONDS = 0.12;
 const RIFLE_REST = new Vector3(0.34, -0.36, -0.72);
 /** Brings the scope of the rifle in front of the eye. */
 const RIFLE_SCOPED = new Vector3(0, -0.256, -0.4);
-/** Held sideways for reloading, to show the lamps and the lever. Below the crosshair. */
+/** Held sideways for reloading, to show the batteries and the bolt. Below the crosshair. */
 const RIFLE_RELOAD = { position: new Vector3(0.24, -0.46, -1.15), pitch: 0.24, yaw: 0.8, roll: -0.3 };
 
 /**
@@ -123,18 +123,18 @@ function poseRifle(model: Object3D, rifle: SteamRifle, parts: RifleParts): void 
   const recoil = Math.max(0, 1 - age / RECOIL_SECONDS) * (0.7 + strength);
   const kick = isFullPower(strength) ? recoilAt(age, rifle.tuning.recoil.time) : 0;
   const shiver = rifle.poweringUp ? 0.002 + 0.006 * rifle.strength : 0;
-  const { raised, stroke, snap } = parts;
+  const { raised, press, snap } = parts;
   const reload = RIFLE_RELOAD;
 
   model.position.lerpVectors(RIFLE_REST, RIFLE_SCOPED, MathUtils.smoothstep(rifle.scoped, 0, 1));
   model.position.lerp(reload.position, raised);
   model.position.x += (Math.random() - 0.5) * shiver;
-  model.position.y += (Math.random() - 0.5) * shiver - stroke * 0.035 + snap * 0.03 - kick * 0.03;
+  model.position.y += (Math.random() - 0.5) * shiver - press * 0.025 + snap * 0.03 - kick * 0.03;
   model.position.z += recoil * 0.14 + kick * 0.04;
-  // Every stroke of the lever rocks the rifle.
+  // Every battery that is pressed in rocks the rifle.
   model.rotation.set(
-    MathUtils.lerp(0, reload.pitch, raised) - stroke * 0.1 + snap * 0.14 + recoil * 0.16 + kick * 0.2,
+    MathUtils.lerp(0, reload.pitch, raised) - press * 0.03 + snap * 0.14 + recoil * 0.16 + kick * 0.2,
     MathUtils.lerp(0.04 * (1 - rifle.scoped), reload.yaw, raised),
-    MathUtils.lerp(0, reload.roll, raised) - stroke * 0.12 + kick * 0.06,
+    MathUtils.lerp(0, reload.roll, raised) + press * 0.1 + kick * 0.06,
   );
 }

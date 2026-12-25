@@ -206,3 +206,5 @@ Where this differs from the text above, this newer version counts.
 - Sprinting is 15 m/s instead of 20 m/s.
 - The rifle has recoil when it was fully charged.
 - The reload animation is better than just tilting the rifle.
+- Instead of pumping the rifle, reloading looks like putting batteries filled with blue liquid into the
+  gun, like reloading a sniper rifle.

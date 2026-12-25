@@ -1,24 +1,24 @@
-import { Color, IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, Vector3, type Object3D } from 'three';
+import { IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, Vector3, type Object3D } from 'three';
 import { makeGlow } from '../render/glow';
 import { findPart } from '../render/ModelLibrary';
 import { Sparks } from '../render/Sparks';
+import { RifleBatteries } from './RifleBatteries';
 import type { SteamRifle } from './SteamRifle';
 
-const EMPTY_COLOR = new Color('#2a2f38');
+const EMPTY_COLOR = '#2a2f38';
 const ORB_SIZE = 0.13;
-/** The lamps fill up one after another. Each needs one stroke of the lever. */
-const LAMPS = 4;
-/** How far the lever opens, in radians. */
-const LEVER_ANGLE = 0.95;
+/** To open the bolt, its handle is lifted (in radians) and pulled back (in metres). */
+const BOLT_LIFT = 1.2;
+const BOLT_PULL = 0.13;
 /** The needle of the gauge points this far to each side, in radians. */
 const NEEDLE_ANGLE = 2;
 /** How quickly things follow. Higher is quicker. */
 const RAISE_SPEED = 11;
-const LEVER_SPEED = 32;
 const NEEDLE_SPEED = 14;
+const BOLT_SECONDS = 0.18;
 const SNAP_SECONDS = 0.25;
-/** Where steam escapes while reloading, in metres from the grip. */
-const VENT = new Vector3(-0.07, 0.15, -0.01);
+/** Where steam escapes when the bolt closes, in metres from the grip. */
+const VENT = new Vector3(-0.07, 0.15, 0.02);
 const STEAM_COLOR = '#e6e0d4';
 const PUFF = { size: 0.035, lifetime: 0.45, gravity: -0.5 };
 
@@ -26,89 +26,92 @@ const PUFF = { size: 0.035, lifetime: 0.45, gravity: -0.5 };
 export class RifleParts {
   /** From 0 (held normally) to 1 (held up for reloading). */
   raised = 0;
-  /** From 0 (lever closed) to 1 (open). */
-  stroke = 0;
 
-  private readonly lamps: MeshBasicMaterial[][];
-  private readonly muzzle: MeshBasicMaterial[];
-  private readonly lever: Object3D;
+  private readonly batteries: RifleBatteries;
+  private readonly muzzle: MeshBasicMaterial[] = [];
+  private readonly bolt: Object3D;
+  private readonly boltPlace: number;
   private readonly needle: Object3D;
-  private readonly puffs = new Sparks(PUFF, 60);
+  private readonly puffs = new Sparks(PUFF, 40);
   private readonly orb = new Mesh(
     new IcosahedronGeometry(1, 0),
     new MeshBasicMaterial({ fog: false }),
   );
-  private wasReloading = false;
-  private strokesDone = 0;
-  private secondsSinceReload = Infinity;
+  /** From 0 (closed) to 1 (open). */
+  private boltOpen = 0;
+  private secondsSinceClosing = Infinity;
 
   constructor(
     model: Object3D,
     private readonly rifle: SteamRifle,
   ) {
-    const part = (name: string) => findPart(model, name, rifle.tuning.model);
-    this.lever = part('lever');
-    this.needle = part('needle');
-    this.lamps = Array.from({ length: LAMPS }, (_, i) => findLights(part(`lamp_${i + 1}`)));
-    const inLamps = new Set(this.lamps.flat());
-    this.muzzle = findLights(model).filter((light) => !inLamps.has(light));
+    this.bolt = findPart(model, 'bolt', rifle.tuning.model);
+    this.boltPlace = this.bolt.position.z;
+    this.needle = findPart(model, 'needle', rifle.tuning.model);
+    this.batteries = new RifleBatteries(model, rifle);
+    for (const child of model.children) {
+      if (!(child instanceof Mesh && child.material instanceof MeshBasicMaterial)) continue;
+      // Without its texture, it can take on any colour.
+      child.material.map = null;
+      this.muzzle.push(child.material);
+    }
     this.orb.position.set(...rifle.tuning.muzzle);
     model.add(makeGlow(this.orb), this.puffs.mesh);
   }
 
-  /** From 1 (just finished reloading) to 0. */
+  /** From 1 (the bolt was just closed) to 0. */
   get snap(): number {
-    return Math.max(0, 1 - this.secondsSinceReload / SNAP_SECONDS);
+    return Math.max(0, 1 - this.secondsSinceClosing / SNAP_SECONDS);
+  }
+
+  /** From 0 to 1 and back, while a battery is pressed in. */
+  get press(): number {
+    return this.batteries.press;
+  }
+
+  /** From 0 to 1 and back, while a hand brings a battery. */
+  get reach(): number {
+    return Math.sin((this.batteries.arrival ?? 0) * Math.PI);
   }
 
   update(seconds: number): void {
-    this.moveParts(seconds);
+    this.batteries.update(seconds);
+    this.moveBolt(seconds);
+    this.moveNeedle(seconds);
+    this.puffs.update(seconds);
     this.light(seconds);
   }
 
-  private moveParts(seconds: number): void {
-    const { reloading, charge } = this.rifle;
-    const strokes = charge * LAMPS;
-    const open = reloading ? Math.sin((strokes % 1) * Math.PI) ** 2 : 0;
-    this.raised = MathUtils.damp(this.raised, Number(reloading), RAISE_SPEED, seconds);
-    this.stroke = MathUtils.damp(this.stroke, open, LEVER_SPEED, seconds);
-    this.lever.rotation.x = LEVER_ANGLE * this.stroke;
-    const needle = MathUtils.lerp(NEEDLE_ANGLE, -NEEDLE_ANGLE, charge);
-    this.needle.rotation.x = MathUtils.damp(this.needle.rotation.x, needle, NEEDLE_SPEED, seconds);
-
-    this.secondsSinceReload += seconds;
-    if (this.wasReloading && Math.floor(strokes) > this.strokesDone) {
-      this.puffs.burst(VENT, STEAM_COLOR, charge >= 1 ? 22 : 7, charge >= 1 ? 0.9 : 0.5);
-      if (charge >= 1) this.secondsSinceReload = 0;
+  private moveBolt(seconds: number): void {
+    const { reloading, power } = this.rifle;
+    const before = this.boltOpen;
+    const step = seconds / BOLT_SECONDS;
+    this.boltOpen = MathUtils.clamp(before + (reloading ? step : -step), 0, 1);
+    this.secondsSinceClosing += seconds;
+    if (before > 0 && this.boltOpen === 0) {
+      this.secondsSinceClosing = 0;
+      this.puffs.burst(VENT, STEAM_COLOR, 18, 0.8);
     }
-    this.strokesDone = Math.floor(strokes);
-    this.wasReloading = reloading;
-    this.puffs.update(seconds);
+    this.bolt.rotation.z = -BOLT_LIFT * MathUtils.smoothstep(this.boltOpen, 0, 0.4);
+    this.bolt.position.z = this.boltPlace + BOLT_PULL * MathUtils.smoothstep(this.boltOpen, 0.3, 1);
+
+    // The rifle stays up until the bolt is closed, unless you are already shooting again.
+    const up = reloading || (this.boltOpen > 0 && power === null);
+    this.raised = MathUtils.damp(this.raised, Number(up), RAISE_SPEED, seconds);
+  }
+
+  private moveNeedle(seconds: number): void {
+    const angle = MathUtils.lerp(NEEDLE_ANGLE, -NEEDLE_ANGLE, this.rifle.charge);
+    this.needle.rotation.x = MathUtils.damp(this.needle.rotation.x, angle, NEEDLE_SPEED, seconds);
   }
 
   private light(seconds: number): void {
     const { rifle, orb } = this;
-    this.lamps.forEach((lights, i) => {
-      const filled = MathUtils.clamp(rifle.charge * LAMPS - i, 0, 1);
-      for (const light of lights) light.color.set(rifle.color).lerp(EMPTY_COLOR, 1 - filled);
-    });
-    const muzzle = rifle.power === null ? rifle.charge : 1;
-    for (const light of this.muzzle) light.color.set(rifle.color).lerp(EMPTY_COLOR, 1 - muzzle);
-
+    const brightness = rifle.power === null ? rifle.charge : 1;
+    for (const { color } of this.muzzle) color.set(EMPTY_COLOR).lerp(orb.material.color.set(rifle.color), brightness);
     orb.visible = rifle.poweringUp;
     orb.material.color.set(rifle.color);
     orb.scale.setScalar(ORB_SIZE * (0.25 + 0.75 * rifle.strength) * (0.9 + Math.random() * 0.2));
     orb.rotation.z += seconds * (4 + 14 * rifle.strength);
   }
-}
-
-/** The materials of everything that glows. Without a texture, they can take on any colour. */
-function findLights(part: Object3D): MeshBasicMaterial[] {
-  const lights: MeshBasicMaterial[] = [];
-  part.traverse((child) => {
-    if (!(child instanceof Mesh && child.material instanceof MeshBasicMaterial)) return;
-    child.material.map = null;
-    lights.push(child.material);
-  });
-  return lights;
 }

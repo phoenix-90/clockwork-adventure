@@ -209,8 +209,38 @@ function square(name, color, inner, outer, bottom, top, length = outer) {
   ];
 }
 
-/** Turns the row of lamps on the rifle outwards, around the drum that they sit on. */
-const LAMP_TILT = { origin: [-1.4, 2, 0], rotation: [0, 0, 50] };
+/** The battery rack of the rifle leans outwards, around the drum that it sits on. */
+const RACK_TILT = 50;
+const RACK_PIVOT = [-1.4, 2, 0];
+
+/** Where a point of the upright rack ends up when the rack leans. */
+function leanWithRack([x, y, z]) {
+  const angle = (RACK_TILT * Math.PI) / 180;
+  const [dx, dy] = [x - RACK_PIVOT[0], y - RACK_PIVOT[1]];
+  return [
+    RACK_PIVOT[0] + dx * Math.cos(angle) - dy * Math.sin(angle),
+    RACK_PIVOT[1] + dx * Math.sin(angle) + dy * Math.cos(angle),
+    z,
+  ];
+}
+
+/** A box on the rack, as if the rack was upright. `pivot` is the point that it can grow from. */
+function onRack(name, color, from, to, pivot = RACK_PIVOT) {
+  const origin = leanWithRack(pivot);
+  const move = (corner) => corner.map((value, i) => value + origin[i] - pivot[i]);
+  return box(name, color, move(from), move(to), { origin, rotation: [0, 0, RACK_TILT] });
+}
+
+/** A glass tube of liquid between two brass caps. */
+function battery(name, z) {
+  return group(name, leanWithRack([-1.4, 2.35, z]), [
+    onRack('battery_cap', 'gold', [-2.35, 2.03, z - 0.32], [-2, 2.67, z + 0.32]),
+    onRack('battery_cap', 'gold', [-0.8, 2.03, z - 0.32], [-0.45, 2.67, z + 0.32]),
+    onRack('battery_pin', 'steel', [-0.45, 2.23, z - 0.12], [-0.3, 2.47, z + 0.12]),
+    onRack('matte_glass', 'glass', [-2, 2.13, z - 0.22], [-0.8, 2.57, z + 0.22]),
+    onRack('glow_liquid', 'rifleLaser', [-2, 2.08, z - 0.27], [-0.8, 2.62, z + 0.27], [-2, 2.35, z]),
+  ]);
+}
 
 export const models = {
   'laser-sword': [
@@ -246,10 +276,8 @@ export const models = {
     ),
 
     // The lever and the trigger.
-    group('lever', [0, -0.6, -2.2], [
-      ...pipe('lever', 'agedBrass', [[0, -0.6, -2.2], [0, -1.6, -2.3], [0, -2, -1.5], [0, -2, -0.4], [0, -1.6, 0.5]], 0.4),
-      ...pipe('lever', 'agedBrass', [[0, -1.6, 0.5], [0, -2.4, 1.1], [0, -3, 2.1], [0, -3, 3.1], [0, -2.4, 3.8], [0, -1.8, 3.3]], 0.4),
-    ]),
+    ...pipe('lever', 'agedBrass', [[0, -0.6, -2.2], [0, -1.6, -2.3], [0, -2, -1.5], [0, -2, -0.4], [0, -1.6, 0.5]], 0.4),
+    ...pipe('lever', 'agedBrass', [[0, -1.6, 0.5], [0, -2.4, 1.1], [0, -3, 2.1], [0, -3, 3.1], [0, -2.4, 3.8], [0, -1.8, 3.3]], 0.4),
     box('trigger', 'darkIron', [-0.15, -1.5, -1], [0.15, -0.4, -0.6]),
 
     // The boiler drum in the middle.
@@ -258,20 +286,18 @@ export const models = {
     ...tube('drum_ring', 'gold', [0, 1.2, -4.4], 1.75, 0.4),
     ...tube('drum_ring', 'gold', [0, 1.2, -0.5], 1.75, 0.4),
     ...tube('drum_cap', 'agedBrass', [0, 1.2, -0.2], 1.25, 1.6),
-    ...tube('bolt', 'agedCopper', [0, 1.7, 1.8], 0.28, 2.8),
-    ...tube('bolt_knob', 'gunmetal', [0, 1.7, 3.3], 0.42, 0.5),
+    group('bolt', [0, 1.7, 2.4], [
+      ...tube('bolt', 'steel', [0, 1.7, 1.6], 0.3, 3.2),
+      rod('bolt_handle', 'steel', [0, 1.7, 2.4], [-1.3, 1.15, 2.6], 0.3),
+      ...ball('bolt_knob', 'gunmetal', [-1.5, 1.05, 2.62], 0.42),
+    ]),
 
-    // Left side: a row of lamps that shows the charge.
-    box('lamp_rail', 'gunmetal', [-1.85, 1.65, -4.3], [-0.95, 2.35, -0.6], LAMP_TILT),
-    ...[-1.15, -2.05, -2.95, -3.85].map((z, i) =>
-      group(`lamp_${i + 1}`, [-1.4, 2.1, z], [
-        box('glow_lamp', 'rifleLaser', [-1.75, 1.8, z - 0.36], [-1.05, 2.5, z + 0.36], LAMP_TILT),
-      ]),
+    // Left side: a rack with four batteries of glowing liquid, which show the charge.
+    onRack('rack', 'gunmetal', [-2.1, 1.65, -4.3], [-0.7, 2.1, -0.6]),
+    ...[-0.7, -1.6, -2.5, -3.4, -4.3].map((z) =>
+      onRack('rack_divider', 'gunmetal', [-2.05, 1.8, z - 0.09], [-0.75, 2.8, z + 0.09]),
     ),
-    // Higher than the lamps, so that you can tell them apart when you look along the rifle.
-    ...[-3.4, -2.5, -1.6, -0.7].map((z) =>
-      box('lamp_divider', 'gunmetal', [-1.85, 1.8, z - 0.09], [-0.95, 2.6, z + 0.09], LAMP_TILT),
-    ),
+    ...[-1.15, -2.05, -2.95, -3.85].map((z, i) => battery(`battery_${i + 1}`, z)),
     box('name_plate', 'gold', [-1.7, 0.6, -3.6], [-1.5, 1.3, -1.8]),
 
     // Right side: a pressure gauge.

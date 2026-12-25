@@ -109,11 +109,12 @@ assets/       everything meant to be edited without touching code
 - **A shot at full power kicks** (`recoil` in `weapons.json`): your view and aim jump up by 8 degrees and
   come back by themselves within about half a second. Weaker shots only move the rifle. The setting for
   flashes and shaking also turns this off.
-- **R refills the charge** in 1.5 seconds, or less if some is left. The rifle is pumped with its lever
-  (`src/combat/RifleParts.ts`). Each stroke fills one of the four lamps, which is enough for one quick
-  shot, so the lamps always show how many quick shots are left. The movement follows the charge and has
-  no clock of its own: a new `reloadTime` needs no other change. You can stop early by
-  shooting. Putting the rifle away or pausing lets go of a powered-up shot without firing.
+- **R refills the charge** in 1.5 seconds, or less if some is left. The bolt opens, the empty batteries
+  fly out, and new ones with blue liquid are pushed in one by one (`src/combat/RifleBatteries.ts`). Each
+  of the four batteries holds one quick shot, so their liquid always shows how many are left. One that
+  is not completely full is replaced too. You can stop early by shooting; the other slots then stay
+  open. The movement follows the charge and has no clock of its own: a new `reloadTime` needs no other
+  change. Putting the rifle away or pausing lets go of a powered-up shot without firing.
 - **Power colours** go from blue over violet and pink to gold. They show on the rifle, the
   ring around the crosshair, the charge bar and the laser itself.
 - **A rifle shot at full power goes through everyone in its way,** with full damage and push for each,
@@ -240,9 +241,10 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
 - On enemies and weapons, everything that does not glow is shiny metal, except boxes whose
   name starts with `matte`, like wood and leather. The colour comes from the texture.
 - Weapons have their grip at the centre of the grid.
-- `steam-rifle` needs the groups `lever`, `needle` and `lamp_1` to `lamp_4` (back to front). The lever
-  opens around its pivot point. All its `glow` boxes take the colour of the charge: blue, violet, pink, then gold, and
-  dark when empty. If you move the end of the barrel, change `muzzle` in `weapons.json` too.
+- `steam-rifle` needs the groups `bolt`, `needle` and `battery_1` to `battery_4` (back to front). Each
+  battery needs one `glow` box, the liquid, which shrinks towards its pivot point. All `glow` boxes take
+  the colour of the charge: blue, violet, pink, then gold. If you move the end of the barrel, change
+  `muzzle` in `weapons.json` too.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.
 - Use as many boxes as you like. The game joins the boxes of each group when it loads a
