@@ -32,6 +32,33 @@ function boxesOf(part) {
   return part.boxes ? part.boxes.flatMap(boxesOf) : [part];
 }
 
+/** A shape with `faces` is a mesh, everything else is a box. */
+const isMesh = (shape) => shape.faces !== undefined;
+
+/** Faces that meet at a flatter angle than this look like one round surface. */
+const SMOOTH_ANGLE = Math.cos((50 * Math.PI) / 180);
+
+const minus = (a, b) => a.map((value, i) => value - b[i]);
+const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const normalize = (a) => a.map((value) => value / (Math.hypot(...a) || 1));
+
+/** For every corner of every face, the direction in which the surface looks there. */
+function smoothNormals({ points, faces }) {
+  const facing = faces.map((face) => {
+    const [a, b, c, d = a] = face.map((i) => points[i]);
+    return normalize(cross(minus(c, a), minus(d === a ? b : d, d === a ? a : b)).map((v) => (d === a ? -v : v)));
+  });
+  const around = points.map(() => []);
+  faces.forEach((face, i) => face.forEach((point) => around[point].push(facing[i])));
+  return faces.map((face, i) =>
+    face.map((point) => {
+      const alike = around[point].filter((other) => dot(other, facing[i]) > SMOOTH_ANGLE);
+      return normalize([0, 1, 2].map((axis) => alike.reduce((sum, normal) => sum + normal[axis], 0)));
+    }),
+  );
+}
+
 /** One texture cell per colour. Paint a cell to recolour everything that uses it. */
 function createPalette(parts) {
   const boxes = parts.flatMap(boxesOf);
@@ -60,7 +87,35 @@ function stableId(text) {
 
 function toBlockbench(name, parts, palette) {
   const elements = [];
+  const tidy = (value) => Number(value.toFixed(3));
+  const addMesh = (mesh) => {
+    const uuid = stableId(`${name}/mesh/${elements.length}`);
+    const [left, top, right, bottom] = palette.uvOf(mesh);
+    const key = (i) => `v${i}`;
+    const uvAt = ([u, v]) => [left + u * (right - left), top + v * (bottom - top)].map(tidy);
+    elements.push({
+      name: mesh.name,
+      type: 'mesh',
+      uuid,
+      export: true,
+      visibility: true,
+      locked: false,
+      color: 0,
+      shading: 'smooth',
+      origin: mesh.origin.map(tidy),
+      rotation: mesh.rotation ?? [0, 0, 0],
+      vertices: Object.fromEntries(mesh.points.map((point, i) => [key(i), minus(point, mesh.origin).map(tidy)])),
+      faces: Object.fromEntries(
+        mesh.faces.map((face, i) => [
+          `f${i}`,
+          { vertices: face.map(key), uv: Object.fromEntries(face.map((point) => [key(point), uvAt(mesh.uvs[point])])), texture: 0 },
+        ]),
+      ),
+    });
+    return uuid;
+  };
   const addBox = (box) => {
+    if (isMesh(box)) return addMesh(box);
     const uuid = stableId(`${name}/box/${elements.length}`);
     const uv = palette.uvOf(box);
     elements.push({
@@ -162,7 +217,59 @@ function toGlb(name, parts, palette) {
   const metres = (point, relativeTo) =>
     point.map((value, i) => (value - relativeTo[i]) / UNITS_PER_METRE);
 
+  /** `indices` counts the triangles through `positions`. */
+  const addShape = (shape, { positions, normals, uvs, indices }, parentPivot) => {
+    const indexView = addBytes(Buffer.from(new Uint16Array(indices).buffer));
+    const indexAccessor =
+      gltf.accessors.push({
+        bufferView: indexView,
+        componentType: 5123,
+        count: indices.length,
+        type: 'SCALAR',
+      }) - 1;
+    const attributes = {
+      POSITION: addNumbers(positions, 'VEC3', {
+        min: positions.reduce((a, b) => a.map((v, i) => Math.min(v, b[i]))).map(Math.fround),
+        max: positions.reduce((a, b) => a.map((v, i) => Math.max(v, b[i]))).map(Math.fround),
+      }),
+      NORMAL: addNumbers(normals, 'VEC3'),
+      TEXCOORD_0: addNumbers(uvs, 'VEC2'),
+    };
+    const mesh =
+      gltf.meshes.push({
+        name: shape.name,
+        primitives: [{ material: 0, indices: indexAccessor, attributes }],
+      }) - 1;
+    return (
+      gltf.nodes.push({
+        name: shape.name,
+        mesh,
+        translation: metres(shape.origin ?? [0, 0, 0], parentPivot),
+        ...(shape.rotation && { rotation: toQuaternion(shape.rotation) }),
+      }) - 1
+    );
+  };
+
+  const addMesh = (mesh, parentPivot) => {
+    const [left, top, right, bottom] = palette.uvOf(mesh).map((value) => value / TEXTURE_SIZE);
+    const corners = mesh.faces.flat();
+    let first = 0;
+    const indices = mesh.faces.flatMap((face) => {
+      const triangles = face.slice(2).flatMap((_, i) => [first, first + i + 1, first + i + 2]);
+      first += face.length;
+      return triangles;
+    });
+    const shape = {
+      positions: corners.map((i) => metres(mesh.points[i], mesh.origin)),
+      normals: smoothNormals(mesh).flat(),
+      uvs: corners.map((i) => [left + mesh.uvs[i][0] * (right - left), top + mesh.uvs[i][1] * (bottom - top)]),
+      indices,
+    };
+    return addShape(mesh, shape, parentPivot);
+  };
+
   const addBox = (box, parentPivot) => {
+    if (isMesh(box)) return addMesh(box, parentPivot);
     const origin = box.origin ?? [0, 0, 0];
     const corners = [metres(box.from, origin), metres(box.to, origin)];
     const [left, top, right, bottom] = palette.uvOf(box).map((value) => value / TEXTURE_SIZE);
@@ -172,44 +279,9 @@ function toGlb(name, parts, palette) {
     );
     // Corners are listed clockwise from outside, but glTF wants counter-clockwise.
     const indices = faces.flatMap((_, i) => [0, 2, 1, 0, 3, 2].map((corner) => i * 4 + corner));
-    const indexView = addBytes(Buffer.from(new Uint16Array(indices).buffer));
-    const indexAccessor =
-      gltf.accessors.push({
-        bufferView: indexView,
-        componentType: 5123,
-        count: indices.length,
-        type: 'SCALAR',
-      }) - 1;
-
-    const mesh =
-      gltf.meshes.push({
-        name: box.name,
-        primitives: [
-          {
-            material: 0,
-            indices: indexAccessor,
-            attributes: {
-              POSITION: addNumbers(positions, 'VEC3', {
-                min: positions.reduce((a, b) => a.map((v, i) => Math.min(v, b[i]))).map(Math.fround),
-                max: positions.reduce((a, b) => a.map((v, i) => Math.max(v, b[i]))).map(Math.fround),
-              }),
-              NORMAL: addNumbers(faces.flatMap((face) => Array(4).fill(face.normal)), 'VEC3'),
-              TEXCOORD_0: addNumbers(
-                faces.flatMap(() => [[left, top], [right, top], [right, bottom], [left, bottom]]),
-                'VEC2',
-              ),
-            },
-          },
-        ],
-      }) - 1;
-    return (
-      gltf.nodes.push({
-        name: box.name,
-        mesh,
-        translation: metres(origin, parentPivot),
-        ...(box.rotation && { rotation: toQuaternion(box.rotation) }),
-      }) - 1
-    );
+    const normals = faces.flatMap((face) => Array(4).fill(face.normal));
+    const uvs = faces.flatMap(() => [[left, top], [right, top], [right, bottom], [left, bottom]]);
+    return addShape(box, { positions, normals, uvs, indices }, parentPivot);
   };
 
   const addPart = (part, parentPivot) => {

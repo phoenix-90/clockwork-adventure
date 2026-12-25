@@ -496,6 +496,66 @@ body {
   }
 }
 
+/* Title screen */
+
+.title-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+  padding: 32px clamp(28px, 7vw, 120px);
+  /* Keeps the texts readable, whatever is behind them. */
+  background: linear-gradient(90deg, #140c08d9, #140c0899 30%, transparent 55%);
+}
+
+.title-screen.covered {
+  visibility: hidden;
+}
+
+.title-screen h1 {
+  max-width: 9ch;
+  margin: 0;
+  font-size: clamp(44px, 7.4vw, 104px);
+  line-height: 0.98;
+  color: var(--brass);
+  text-shadow: 0 2px 0 #5d421c, 0 4px 18px #000;
+}
+
+.title-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(260px, 100%);
+}
+
+.title-buttons button {
+  padding: 14px 20px;
+  font-size: 22px;
+}
+
+.title-screen .notice {
+  max-width: 40ch;
+  margin: 0;
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .title-screen {
+    justify-content: flex-end;
+    gap: 20px;
+    background: linear-gradient(0deg, #140c08e6 25%, transparent 60%);
+  }
+
+  .title-screen h1 {
+    max-width: none;
+  }
+
+  .title-buttons {
+    width: 100%;
+  }
+}
+
 /* Menu */
 
 .menu {

@@ -22,6 +22,8 @@ export type Finish = 'matte' | 'metal';
 const GLOW_PREFIX = 'glow';
 /** On a metal model, boxes whose name starts with this do not shine, like wood and leather. */
 const MATTE_PREFIX = 'matte';
+/** Each side of a box has its own four corners. */
+const BOX_POINTS = 24;
 const FLASH_SECONDS = 0.15;
 const FLASH_BRIGHTNESS = 0.45;
 
@@ -88,7 +90,8 @@ export class ModelLibrary {
       makeGlow(mesh);
     } else if (finish === 'metal' && !mesh.name.startsWith(MATTE_PREFIX)) {
       mesh.material = createMetal(map);
-      roundOff(mesh.geometry);
+      // Other shapes than boxes are already round where they should be.
+      if (mesh.geometry.attributes.position.count === BOX_POINTS) roundOff(mesh.geometry);
     } else {
       mesh.material = new MeshLambertMaterial({ map });
     }

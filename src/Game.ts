@@ -19,6 +19,7 @@ import { resolveTargets, type TargetsData } from './enemies/dummies';
 import { Enemies, type EnemiesTuning } from './enemies/Enemies';
 import { EnemiesView } from './enemies/EnemiesView';
 import { PhysicsWorld } from './physics/PhysicsWorld';
+import { seenFrom } from './player/BodyMotion';
 import { CameraRig } from './player/CameraRig';
 import type { GrappleTuning } from './player/GrapplingHook';
 import { PlayerController, type PlayerIntent, type PlayerTuning } from './player/PlayerController';
@@ -29,6 +30,7 @@ import { Puzzles } from './puzzles/Puzzles';
 import { PUZZLE_MODELS, PuzzlesView } from './puzzles/PuzzlesView';
 import { ModelLibrary } from './render/ModelLibrary';
 import { Screen } from './render/Screen';
+import { TitleScene } from './title/TitleScene';
 import { createCharacterPreview } from './ui/characterPreview';
 import type { HookState } from './ui/Crosshair';
 import { Hud } from './ui/Hud';
@@ -39,7 +41,8 @@ import { MaterialLibrary, type MaterialsData } from './world/MaterialLibrary';
 import { addRoomColliders } from './world/roomColliders';
 import type { RoomData } from './world/roomData';
 import { drawSilhouette, type Silhouette } from './ui/silhouette';
-import { RoomView } from './world/RoomView';
+import { TitleScreen } from './ui/TitleScreen';
+import { RoomView, type RoomLook } from './world/RoomView';
 import { SafeZones } from './world/SafeZones';
 
 interface GameFiles {
@@ -51,6 +54,7 @@ interface GameFiles {
   bindings: Bindings;
   secret: SecretCodeData;
   room: RoomData;
+  titleRoom: RoomLook;
   materials: MaterialLibrary;
   models: ModelLibrary;
   physics: PhysicsWorld;
@@ -91,6 +95,8 @@ export class Game {
   private readonly hud: Hud;
   private readonly silhouettes: Record<WeaponId, Silhouette>;
   private readonly menu: Menu;
+  private readonly titleScene: TitleScene;
+  private readonly titleScreen: TitleScreen;
 
   private constructor(files: GameFiles, canvas: HTMLCanvasElement, ui: HTMLElement) {
     const { physics, room, materials, models, playerTuning } = files;
@@ -122,7 +128,7 @@ export class Game {
     this.impactEffects = new ImpactEffects(files.arsenalTuning.rifle.impact);
     this.playerModel = new PlayerModel(this.combat.arsenal, models);
     this.firstPersonWeapons = new FirstPersonWeapons(this.combat.arsenal, models);
-    this.screen = new Screen(canvas, this.cameraRig.camera);
+    this.screen = new Screen(canvas);
     this.scene.add(this.playerModel.group, this.rope.group);
 
     this.secretCode = new SecretCode(files.secret.keys);
@@ -145,23 +151,36 @@ export class Game {
     this.menu = new Menu(ui, this.settings, files.bindings, createCharacterPreview(models, this.settings), {
       onPlay: () => void this.play(),
       onRestart: () => this.restart(),
+      onTitle: () => this.showTitle(),
+      onBack: () => {
+        this.menu.close();
+        this.titleScreen.covered = false;
+      },
+    });
+    this.titleScene = new TitleScene(files.titleRoom, materials, models, files.arsenalTuning);
+    this.titleScreen = new TitleScreen(ui, document.title, {
+      onPlay: () => void this.play(),
+      onSettings: () => {
+        this.menu.open('settings');
+        this.titleScreen.covered = true;
+      },
     });
 
     this.settings.watch((values) => {
       materials.applySettings(values);
       models.applySettings(values);
       this.roomView.applySettings(values);
+      this.titleScene.applySettings(values);
       this.screen.applySettings(values);
       this.hud.applySettings(values);
       this.playerModel.applySettings(values);
       this.sounds.setVolume(values.volume);
     });
-    this.restart();
-    this.hud.visible = false;
+    this.showTitle();
   }
 
   static async load(canvas: HTMLCanvasElement, ui: HTMLElement): Promise<Game> {
-    const [playerTuning, grappleTuning, arsenalTuning, targetsData, enemiesTuning, bindings, secret, room, materials, physics, sounds] =
+    const [playerTuning, grappleTuning, arsenalTuning, targetsData, enemiesTuning, bindings, secret, room, titleRoom, materials, physics, sounds] =
       await Promise.all([
         loadJson<PlayerTuning>('data/player.json'),
         loadJson<GrappleTuning>('data/grapple.json'),
@@ -171,6 +190,7 @@ export class Game {
         loadJson<Bindings>('data/controls.json'),
         loadJson<SecretCodeData>('data/secret-code.json'),
         loadJson<RoomData>('rooms/playground.json'),
+        loadJson<RoomLook>('rooms/title.json'),
         loadJson<MaterialsData>('data/materials.json').then((data) => MaterialLibrary.load(data)),
         PhysicsWorld.create(),
         loadJson<Record<CombatSound, SoundTuning>>('data/sounds.json').then((data) =>
@@ -189,7 +209,7 @@ export class Game {
       ],
     });
     return new Game(
-      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, secret, room, materials, models, physics, sounds },
+      { playerTuning, grappleTuning, arsenalTuning, targetsTuning, enemiesTuning, bindings, secret, room, titleRoom, materials, models, physics, sounds },
       canvas,
       ui,
     );
@@ -201,12 +221,22 @@ export class Game {
 
   setPaused(paused: boolean): void {
     this.loop.paused = paused;
-    this.menu.visible = paused;
+    if (paused) this.menu.open('pause');
+    else this.menu.close();
+    this.titleScreen.visible = false;
     this.hud.visible = !paused;
-    if (!paused) this.menu.markStarted();
     // Letting go of the mouse for the menu must not fire a powered-up shot.
     this.combat.arsenal.interrupt();
     this.impactEffects.reset();
+  }
+
+  /** A new round waits behind the title until you press Play. */
+  private showTitle(): void {
+    this.restart();
+    this.loop.paused = true;
+    this.menu.close();
+    this.hud.visible = false;
+    this.titleScreen.visible = true;
   }
 
   restart(): void {
@@ -244,6 +274,19 @@ export class Game {
   }
 
   draw(loopBlend: number, frameSeconds: number): void {
+    const { titleScene, screen } = this;
+    if (!this.titleScreen.visible) {
+      this.drawRound(loopBlend, frameSeconds);
+      return;
+    }
+    // Movements of the mouse on the title must not turn the view later.
+    this.input.takeLook();
+    titleScene.update(frameSeconds, screen.aspect);
+    screen.showImpactFrame('none');
+    screen.draw(titleScene);
+  }
+
+  private drawRound(loopBlend: number, frameSeconds: number): void {
     const { player, cameraRig, settings, combat, firstPersonWeapons, impactEffects } = this;
     const { paused } = this.loop;
     const events = combat.events.take();
@@ -303,7 +346,7 @@ export class Game {
     });
     const weaponInView = settings.values.view === 'first' && !scoped;
     this.screen.showImpactFrame(settings.values.impactFrames ? impactEffects.frame : 'none');
-    this.screen.draw(this.scene, weaponInView ? firstPersonWeapons : undefined);
+    this.screen.draw({ scene: this.scene, camera }, weaponInView ? firstPersonWeapons : undefined);
   }
 
   private async play(): Promise<void> {
@@ -312,7 +355,8 @@ export class Game {
     const captured = this.input.capture();
     if (this.settings.values.fullScreen) void fillScreen(this.input.keyboardKeys);
     if (await captured) return;
-    this.menu.showNotice(
+    const place = this.titleScreen.visible ? this.titleScreen : this.menu;
+    place.showNotice(
       'The browser did not hand over the mouse. Wait a second and click again. ' +
         'If that does not help, open the game in Chrome, Edge or Firefox.',
     );
@@ -353,7 +397,8 @@ export class Game {
       position: player.drawPosition(blend),
       yaw: cameraRig.yaw,
       pitch: cameraRig.pitch,
-      speed: player.speed,
+      ...seenFrom(cameraRig.yaw, player.velocity.clone().setY(0).clampLength(0, player.speed)),
+      climbing: player.velocity.y,
       grounded: player.grounded,
       crouch: player.drawCrouch(blend),
       sliding: player.sliding,

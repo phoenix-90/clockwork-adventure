@@ -6,7 +6,6 @@ export const PLAYER_MODEL = 'player';
 
 /** From the middle of the body to the shoulders, in metres. */
 const SHOULDERS: Record<Gender, number> = { male: 0.3375, female: 0.295 };
-const LEG_WIDTH: Record<Gender, number> = { male: 1, female: 0.92 };
 
 export type CharacterLook = Pick<
   SettingsData,
@@ -27,7 +26,6 @@ export function applyLook(model: Object3D, look: Readonly<CharacterLook>): void 
   });
   for (const [side, name] of [[-1, 'left'], [1, 'right']] as const) {
     findPart(model, `${name}_arm`, PLAYER_MODEL).position.x = side * SHOULDERS[look.gender];
-    findPart(model, `${name}_leg`, PLAYER_MODEL).scale.x = LEG_WIDTH[look.gender];
   }
 }
 

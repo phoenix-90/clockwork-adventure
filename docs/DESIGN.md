@@ -33,7 +33,8 @@ src/combat    weapons, laser bolts, damage, hit effects, practice targets
 src/enemies   spider, drone, fire blobs and their lava bits, dummies that look like them
 src/puzzles   switches, keys and doors
 src/render    screen output, the low-res look, loading of models, sparks
-src/ui        HUD and menu (plain HTML/CSS)
+src/title     the scene behind the title: a room, and your character at rest
+src/ui        title, HUD and menu (plain HTML/CSS)
 src/Game.ts   connects the parts
 assets/       everything meant to be edited without touching code
 ```
@@ -149,6 +150,17 @@ assets/       everything meant to be edited without touching code
 - **The cutting edge points away from you,** and goes first in swings. When you block, it points ahead.
 - **A block shows when it works** (`src/combat/SwordShield.ts`): the shield flashes and the sword is
   pushed back. The middle of the shield is nearly clear, so that you can see who attacks.
+- **The title screen has its own scene** (`src/title`, `assets/rooms/title.json`). The level is loaded and
+  waits behind it, but not one step of it runs before you press Play. The rifle there hangs on the body
+  and the sword stands on the floor. Only the hands are told where to go. The sword is folded and a bit
+  smaller than in a fight, or its handle would be at chest height.
+- **Walking and running are key poses** (`src/player/gait.ts`): eight moments of one stride, for walking and
+  for running, with a smooth curve between them and a mix by speed. At 10 m/s you see a run. The foot that
+  reaches the lowest carries the body, so feet do not sink into the floor. Steps get longer with speed. At
+  these speeds legs of this length cannot keep up fully, so feet glide a little.
+- **The hips turn towards where you go,** while the chest keeps aiming. Backwards, the stride runs in reverse.
+- **Hands go to a place, and the elbow follows** (`bendLimb` in `src/player/PlayerRig.ts`). In third person the
+  rifle points exactly where you aim, and both hands hold on to it. It is the same for the hook and the title.
 - **Changing the gender also picks a hair style and beard that fit,** but every mix is possible afterwards.
   The look changes nothing about how the game plays. You see it in third person and in the menu, where a
   small second picture (`src/ui/characterPreview.ts`) turns while the menu is open.
@@ -287,8 +299,12 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
   `battery_1` to `battery_4` (back to front). Each battery needs one `glow` box, the liquid, which
   shrinks towards its pivot point. All `glow` boxes take the colour of the charge: blue, violet, pink,
   then gold. If you move the end of the barrel, change `muzzle` in `weapons.json` too.
-- `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
-  game turns them around their pivot point.
+- `player` needs `hips`, and in it `left_leg` with `left_shin` with `left_foot`, and the same for the right. It
+  also needs `body`, and in it `head` and `left_arm` with `left_forearm` with `left_hand`, and the same for the
+  right. The game bends them around their pivot points: hip, knee, ankle, shoulder, elbow and wrist. If you
+  change the length of a leg, change `LEG` in `src/player/gait.ts` too.
+- The player is made of smooth meshes instead of boxes (`tools/player-shapes.mjs`, `tools/round-shapes.mjs`).
+  Boxes and meshes can be mixed in every model.
 - The player's look comes from the settings (`src/player/characterLook.ts`), by the names of groups. Groups
   starting with `male` or `female` are only shown for that gender, `style_…` for one hair style and
   `beard_…` for one beard. Everything in `skin…` and `hair…` takes the chosen colour, so paint it white or

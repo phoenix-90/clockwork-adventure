@@ -28,6 +28,7 @@ typing mistake, the game shows which file it is in.
 | `assets/textures/*.png` | The textures themselves (any paint program works) |
 | `assets/models/*.bbmodel` | The models, see below |
 | `assets/sounds/*.wav` | The sounds. Replace a file with your own, keeping the name |
+| `assets/rooms/title.json` | The room behind the title screen |
 | `assets/rooms/playground.json` | Blocks, pipes, cogs, lamps, signs, targets, enemies, lava, switches, keys and doors in the room |
 
 Sizes are in metres, speeds in metres per second, angles in degrees. In a room,

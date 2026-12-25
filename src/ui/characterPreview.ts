@@ -1,6 +1,7 @@
 import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { Settings } from '../core/Settings';
-import { applyLook, PLAYER_MODEL } from '../player/characterLook';
+import { BodyMotion } from '../player/BodyMotion';
+import { PlayerRig } from '../player/PlayerRig';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { element } from './dom';
 
@@ -8,6 +9,7 @@ const WIDTH = 200;
 const HEIGHT = 280;
 /** Radians per second. */
 const TURN_SPEED = 0.6;
+const STANDING = { right: 0, forward: 0, climbing: 0, grounded: true, crouch: 0, sliding: false };
 /** You see the face first. Models look towards -Z. */
 const START_TURN = Math.PI - 0.5;
 
@@ -18,7 +20,9 @@ export function createCharacterPreview(models: ModelLibrary, settings: Settings)
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
   renderer.setSize(WIDTH, HEIGHT);
 
-  const model = models.create(PLAYER_MODEL);
+  const rig = new PlayerRig(models);
+  const motion = new BodyMotion(rig);
+  const model = rig.group;
   model.rotation.y = START_TURN;
   const sun = new DirectionalLight('#ffe6c4', 2.6);
   sun.position.set(-2, 3, 4);
@@ -27,7 +31,7 @@ export function createCharacterPreview(models: ModelLibrary, settings: Settings)
   const camera = new PerspectiveCamera(28, WIDTH / HEIGHT, 0.1, 20);
   camera.position.set(0, 1.25, 4.3);
   camera.lookAt(0, 0.93, 0);
-  settings.watch((values) => applyLook(model, values));
+  settings.watch((values) => rig.applyLook(values));
 
   let last = performance.now();
   const draw = (now: number) => {
@@ -37,6 +41,7 @@ export function createCharacterPreview(models: ModelLibrary, settings: Settings)
     // Nothing to do while the menu is closed.
     if (canvas.offsetParent === null && !canvas.checkVisibility()) return;
     model.rotation.y += TURN_SPEED * seconds;
+    motion.update({ ...STANDING, seconds }, 0);
     renderer.render(scene, camera);
   };
   requestAnimationFrame(draw);

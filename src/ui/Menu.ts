@@ -8,7 +8,14 @@ import { CHARACTER_CONTROLS, createSettingControls, CROSSHAIR_CONTROLS, GENERAL_
 export interface MenuHandlers {
   onPlay(): void;
   onRestart(): void;
+  /** Leaves the round and shows the title screen. */
+  onTitle(): void;
+  /** Closes the settings that were opened from the title screen. */
+  onBack(): void;
 }
+
+/** `pause` is the menu during a round, `settings` is the one you open from the title screen. */
+export type MenuKind = 'pause' | 'settings';
 
 const ACTION_LABELS: Record<Action, string> = {
   forward: 'Forward',
@@ -29,10 +36,12 @@ const ACTION_LABELS: Record<Action, string> = {
   toggleView: 'First / third person',
 };
 
-/** Start and pause menu with controls and settings. */
+/** Controls and settings. During a round it is also the pause menu. */
 export class Menu {
   private readonly root = element('div', 'menu');
-  private readonly playButton = element('button', 'primary', 'Play');
+  private readonly heading = element('h1');
+  private readonly backButton = element('button', 'primary', 'Back');
+  private readonly pauseButtons: HTMLElement[];
   private readonly notice = element('p', 'notice');
 
   constructor(
@@ -42,9 +51,17 @@ export class Menu {
     characterPreview: HTMLElement,
     handlers: MenuHandlers,
   ) {
+    const playButton = element('button', 'primary', 'Continue');
     const restartButton = element('button', '', 'Back to start');
+    const titleButton = element('button', '', 'Title screen');
     const resetButton = element('button', '', 'Reset settings');
-    this.playButton.addEventListener('click', handlers.onPlay);
+    this.pauseButtons = [playButton, restartButton, titleButton];
+    playButton.addEventListener('click', handlers.onPlay);
+    titleButton.addEventListener('click', handlers.onTitle);
+    this.backButton.addEventListener('click', handlers.onBack);
+    window.addEventListener('keydown', ({ code }) => {
+      if (code === 'Escape' && !this.root.hidden && !this.backButton.hidden) handlers.onBack();
+    });
     restartButton.addEventListener('click', handlers.onRestart);
     resetButton.addEventListener('click', () => settings.reset());
 
@@ -53,8 +70,8 @@ export class Menu {
         'div',
         'panel',
         '',
-        element('h1', '', 'Movement playground'),
-        element('div', 'buttons', '', this.playButton, restartButton, resetButton),
+        this.heading,
+        element('div', 'buttons', '', this.backButton, ...this.pauseButtons, resetButton),
         this.notice,
         element(
           'div',
@@ -92,20 +109,23 @@ export class Menu {
       ),
     );
     parent.append(this.root);
+    this.close();
   }
 
-  set visible(visible: boolean) {
-    this.root.hidden = !visible;
+  open(kind: MenuKind): void {
+    this.heading.textContent = kind === 'pause' ? 'Paused' : 'Settings';
+    this.backButton.hidden = kind === 'pause';
+    for (const button of this.pauseButtons) button.hidden = kind !== 'pause';
+    this.root.hidden = false;
     this.showNotice('');
+  }
+
+  close(): void {
+    this.root.hidden = true;
   }
 
   showNotice(text: string): void {
     this.notice.textContent = text;
-  }
-
-  /** Once the game has started, the same menu is the pause menu. */
-  markStarted(): void {
-    this.playButton.textContent = 'Continue';
   }
 }
 

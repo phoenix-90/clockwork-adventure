@@ -35,6 +35,12 @@ const FINAL_FRAGMENT_SHADER = `
   }
 `;
 
+/** Something to draw, and from where. */
+export interface View {
+  scene: Scene;
+  camera: PerspectiveCamera;
+}
+
 /** Draws the 3D picture, optionally at a low resolution enlarged to full size. */
 export class Screen {
   private readonly renderer: WebGLRenderer;
@@ -47,10 +53,7 @@ export class Screen {
   private glowWanted = true;
   private impactFrame: ImpactFrame = 'none';
 
-  constructor(
-    private readonly canvas: HTMLCanvasElement,
-    private readonly camera: PerspectiveCamera,
-  ) {
+  constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = new WebGLRenderer({ canvas });
     this.renderer.autoClear = false;
     this.renderer.shadowMap.enabled = true;
@@ -87,22 +90,30 @@ export class Screen {
     this.resize();
   }
 
+  /** The width of the screen divided by its height. */
+  get aspect(): number {
+    return Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
+  }
+
   /** Draws the world, and the overlay in front of everything in it. */
-  draw(world: Scene, overlay?: { scene: Scene; camera: PerspectiveCamera }): void {
-    const { renderer, picture, glow, camera } = this;
+  draw(world: View, overlay?: View): void {
+    const { renderer, picture, glow } = this;
+    for (const camera of [world.camera, overlay?.camera]) {
+      if (!camera) continue;
+      camera.aspect = this.aspect;
+      camera.updateProjectionMatrix();
+    }
     // Halos would smear the hard black and white of impact frames.
     const glowing = this.glowWanted && this.impactFrame === 'none';
 
     renderer.setRenderTarget(picture);
     renderer.clear();
-    renderer.render(world, camera);
+    renderer.render(world.scene, world.camera);
     if (glowing) {
       glow.begin();
-      glow.add(world, camera);
+      glow.add(world.scene, world.camera);
     }
     if (overlay) {
-      overlay.camera.aspect = camera.aspect;
-      overlay.camera.updateProjectionMatrix();
       renderer.setRenderTarget(picture);
       renderer.clearDepth();
       renderer.render(overlay.scene, overlay.camera);
@@ -135,7 +146,5 @@ export class Screen {
     this.picture.setSize(pictureWidth, pictureHeight);
     this.glow.setSize(pictureWidth, pictureHeight);
     this.canvas.style.imageRendering = pictureHeight < fullHeight ? 'pixelated' : 'auto';
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
   }
 }

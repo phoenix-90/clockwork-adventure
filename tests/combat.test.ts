@@ -549,7 +549,12 @@ describe('model files', () => {
 
   it('have the groups that the game moves', () => {
     expect(partNames('player')).toEqual(
-      expect.arrayContaining(['left_leg', 'right_leg', 'left_arm', 'right_arm']),
+      expect.arrayContaining([
+        ...['hips', 'body', 'head'],
+        ...['left', 'right'].flatMap((side) =>
+          ['leg', 'shin', 'foot', 'arm', 'forearm', 'hand'].map((part) => `${side}_${part}`),
+        ),
+      ]),
     );
     expect(partNames(tuning.sword.model)).toEqual(
       expect.arrayContaining(['blade', 'blade_front', 'feather_1', 'feather_2', 'feather_3']),

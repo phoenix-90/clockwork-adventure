@@ -248,3 +248,11 @@ Where this differs from the text above, this newer version counts.
   harness and belts, a brass gauntlet on the right arm, a rolled up white sleeve on the left one, boots,
   and a metal brace on the left leg.
 - Skin, hair and gender are configurable in the settings.
+
+## Feedback: character and title screen (2026-12-24)
+
+- The character is less blocky and has a better walking animation.
+- There is a title screen with a Play button and a Settings button. The game does not start before Play is
+  pressed.
+- The title screen shows your character at rest, with the gun on the shoulder and one hand on the sword like
+  a cane.

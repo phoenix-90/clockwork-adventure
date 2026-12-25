@@ -28,6 +28,12 @@ const SHADOW_RESOLUTION = 4096;
 /** Lets room files use small, easy numbers for lamp brightness. */
 const LAMP_POWER = 100;
 
+/** The parts of a room that `RoomView` draws. */
+export type RoomLook = Pick<
+  RoomData,
+  'sky' | 'sun' | 'boxes' | 'cylinders' | 'cogs' | 'lamps' | 'signs' | 'safeZones'
+>;
+
 /** Everything you can see of a room. Collision is in roomColliders.ts. */
 export class RoomView {
   private readonly solids = new Group();
@@ -37,7 +43,7 @@ export class RoomView {
   private shapeDetail: ShapeDetail | null = null;
 
   constructor(
-    private readonly room: RoomData,
+    private readonly room: RoomLook,
     private readonly materials: MaterialLibrary,
     scene: Scene,
   ) {
@@ -132,7 +138,7 @@ export class RoomView {
 }
 
 /** A box around everything solid in a room. Turned boxes are small, so their turn is ignored. */
-function boundsOf(room: RoomData): Box3 {
+function boundsOf(room: RoomLook): Box3 {
   const bounds = new Box3();
   for (const { at, size } of room.boxes) {
     bounds.union(new Box3().setFromCenterAndSize(centreOf(at, size[1]), toVector(size)));

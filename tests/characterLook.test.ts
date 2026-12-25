@@ -70,8 +70,8 @@ describe('the look of the player', () => {
     applyLook(model, { ...DEFAULT_SETTINGS, skinColor: '#5b3826', hairColor: '#a5472a' });
     const colorOf = (name: string) =>
       ((model.getObjectByName(name) as Mesh).material as MeshLambertMaterial).color.getHexString();
-    expect(colorOf('matte_face')).toBe('5b3826');
-    expect(colorOf('matte_hand')).toBe('5b3826');
+    expect(colorOf('matte_head')).toBe('5b3826');
+    expect(colorOf('matte_palm')).toBe('5b3826');
     expect(colorOf('matte_moustache')).toBe('a5472a');
     expect(colorOf('matte_chest')).toBe('ffffff');
   });
