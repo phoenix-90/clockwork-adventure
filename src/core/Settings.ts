@@ -1,5 +1,8 @@
 export type ShapeDetail = 'low' | 'medium' | 'high';
 
+export type Gender = 'male' | 'female';
+export type HairStyle = 'swept' | 'long' | 'ponytail' | 'curly' | 'bald';
+export type Beard = 'none' | 'moustache' | 'goatee' | 'full';
 export type CrosshairShape = 'lines' | 'arcs' | 'circle' | 'dot';
 
 export interface SettingsData {
@@ -35,6 +38,12 @@ export interface SettingsData {
   crosshairHitColor: string;
   /** Corners that show what the hook can do. */
   crosshairHook: boolean;
+  /** How your character looks. */
+  gender: Gender;
+  skinColor: string;
+  hairStyle: HairStyle;
+  hairColor: string;
+  beard: Beard;
 }
 
 export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
@@ -60,6 +69,11 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   crosshairColor: '#ffffff',
   crosshairHitColor: '#e8130c',
   crosshairHook: true,
+  gender: 'male',
+  skinColor: '#d9a27e',
+  hairStyle: 'swept',
+  hairColor: '#8c8885',
+  beard: 'goatee',
 };
 
 type Listener = (settings: Readonly<SettingsData>) => void;
@@ -81,7 +95,12 @@ export class Settings {
   }
 
   set<K extends keyof SettingsData>(key: K, value: SettingsData[K]): void {
-    this.replace({ ...this.data, [key]: value });
+    this.change({ [key]: value } as Partial<SettingsData>);
+  }
+
+  /** Sets several at once. */
+  change(values: Partial<SettingsData>): void {
+    this.replace({ ...this.data, ...values });
   }
 
   reset(): void {

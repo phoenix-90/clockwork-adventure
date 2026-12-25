@@ -9,13 +9,13 @@ import { SwordParts } from '../combat/SwordParts';
 import { SwordShield } from '../combat/SwordShield';
 import { SwordTrail } from '../combat/SwordTrail';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
+import { applyLook, PLAYER_MODEL as MODEL, type CharacterLook } from './characterLook';
 
-const MODEL = 'player';
 const STRIDE_PER_METRE = 1.9;
 const MAX_SWING = 0.8;
 /**
  * How far the body leans when it is low, in radians. Forward to crawl, backward to slide. With
- * less, the hat would stick through a roof that you just fit under.
+ * less, the head would stick through a roof that you just fit under.
  */
 const CRAWL_LEAN = -1.35;
 const SLIDE_LEAN = 1.35;
@@ -24,7 +24,7 @@ const HEAD_LIFT = 0.35;
 const LEAN_SPEED = 14;
 /** From the feet to the middle of the body, which stays in place while the body leans. */
 const BODY_MIDDLE = 0.9;
-/** Keeps toes and backpack out of the floor. */
+/** Keeps the toes and the back out of the floor. */
 const LYING_HEIGHT = 0.15;
 /** The hand, seen from the shoulder. */
 const HAND = new Vector3(0, -0.56, 0);
@@ -106,6 +106,10 @@ export class PlayerModel {
       this.weapons[id].position.copy(HAND);
       this.rightArm.add(this.weapons[id]);
     }
+  }
+
+  applySettings(look: Readonly<CharacterLook>): void {
+    applyLook(this.group, look);
   }
 
   /** Where the rope leaves the left hand, in world space. */

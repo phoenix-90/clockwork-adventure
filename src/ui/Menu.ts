@@ -3,7 +3,7 @@ import type { Settings } from '../core/Settings';
 import { element } from './dom';
 import { keyName } from './keyName';
 import { createCrosshairPreview } from './crosshairPreview';
-import { createSettingControls, CROSSHAIR_CONTROLS, GENERAL_CONTROLS } from './settingControls';
+import { CHARACTER_CONTROLS, createSettingControls, CROSSHAIR_CONTROLS, GENERAL_CONTROLS } from './settingControls';
 
 export interface MenuHandlers {
   onPlay(): void;
@@ -35,7 +35,13 @@ export class Menu {
   private readonly playButton = element('button', 'primary', 'Play');
   private readonly notice = element('p', 'notice');
 
-  constructor(parent: HTMLElement, settings: Settings, bindings: Bindings, handlers: MenuHandlers) {
+  constructor(
+    parent: HTMLElement,
+    settings: Settings,
+    bindings: Bindings,
+    characterPreview: HTMLElement,
+    handlers: MenuHandlers,
+  ) {
     const restartButton = element('button', '', 'Back to start');
     const resetButton = element('button', '', 'Reset settings');
     this.playButton.addEventListener('click', handlers.onPlay);
@@ -68,7 +74,20 @@ export class Menu {
               createSettingControls(settings, CROSSHAIR_CONTROLS),
             ),
           ),
-          element('section', '', '', element('h2', '', 'Settings'), createSettingControls(settings, GENERAL_CONTROLS)),
+          element(
+            'div',
+            'stack',
+            '',
+            element('section', '', '', element('h2', '', 'Settings'), createSettingControls(settings, GENERAL_CONTROLS)),
+            element(
+              'section',
+              '',
+              '',
+              element('h2', '', 'Your character'),
+              characterPreview,
+              createSettingControls(settings, CHARACTER_CONTROLS),
+            ),
+          ),
         ),
       ),
     );

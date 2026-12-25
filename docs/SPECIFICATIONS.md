@@ -241,3 +241,10 @@ Where this differs from the text above, this newer version counts.
 
 - The drones look more like the picture of a steampunk battle drone: two fans in brass rings held by
   pipes, a tall brass body with a copper grille, a double-barrelled gun on each side, and fire at the back.
+
+## Feedback: player (2026-12-24)
+
+- The player looks more like the picture: a grey-haired fighter with a goatee, a dark vest with a leather
+  harness and belts, a brass gauntlet on the right arm, a rolled up white sleeve on the left one, boots,
+  and a metal brace on the left leg.
+- Skin, hair and gender are configurable in the settings.

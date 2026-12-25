@@ -149,6 +149,9 @@ assets/       everything meant to be edited without touching code
 - **The cutting edge points away from you,** and goes first in swings. When you block, it points ahead.
 - **A block shows when it works** (`src/combat/SwordShield.ts`): the shield flashes and the sword is
   pushed back. The middle of the shield is nearly clear, so that you can see who attacks.
+- **Changing the gender also picks a hair style and beard that fit,** but every mix is possible afterwards.
+  The look changes nothing about how the game plays. You see it in third person and in the menu, where a
+  small second picture (`src/ui/characterPreview.ts`) turns while the menu is open.
 - **All texts are at the bottom of the screen,** between the health and the weapon, or below them in a
   narrow window. The middle only has the crosshair.
 - **The crosshair tells what would happen** (`src/ui/Crosshair.ts`). Its marks are lines for the rifle and
@@ -286,6 +289,10 @@ on and call `game.step(1 / 60)` and `game.draw(1, 0)` to advance it exactly.
   then gold. If you move the end of the barrel, change `muzzle` in `weapons.json` too.
 - `player` needs the groups `left_arm`, `right_arm`, `left_leg` and `right_leg`. The
   game turns them around their pivot point.
+- The player's look comes from the settings (`src/player/characterLook.ts`), by the names of groups. Groups
+  starting with `male` or `female` are only shown for that gender, `style_…` for one hair style and
+  `beard_…` for one beard. Everything in `skin…` and `hair…` takes the chosen colour, so paint it white or
+  light grey. For another hair style, add a group and a line in `CHARACTER_CONTROLS`.
 - Use as many boxes as you like. The game joins the boxes of each group when it loads a
   model, so only the number of groups matters for speed.
 - Groups whose name starts with `rotor` spin, in targets and drones.

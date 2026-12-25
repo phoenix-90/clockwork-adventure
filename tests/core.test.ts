@@ -31,6 +31,10 @@ describe('settings', () => {
     settings.watch((values) => seen.push(values.resolution));
     settings.set('resolution', 144);
     expect(seen).toEqual([DEFAULT_SETTINGS.resolution, 144]);
+    // Several at once are one change.
+    settings.change({ resolution: 240, gender: 'female' });
+    expect(seen).toEqual([DEFAULT_SETTINGS.resolution, 144, 240]);
+    expect(settings.values.gender).toBe('female');
   });
 });
 

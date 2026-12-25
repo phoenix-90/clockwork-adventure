@@ -22,12 +22,14 @@ import { PhysicsWorld } from './physics/PhysicsWorld';
 import { CameraRig } from './player/CameraRig';
 import type { GrappleTuning } from './player/GrapplingHook';
 import { PlayerController, type PlayerIntent, type PlayerTuning } from './player/PlayerController';
+import { PLAYER_MODEL } from './player/characterLook';
 import { PlayerModel } from './player/PlayerModel';
 import { RopeView } from './player/RopeView';
 import { Puzzles } from './puzzles/Puzzles';
 import { PUZZLE_MODELS, PuzzlesView } from './puzzles/PuzzlesView';
 import { ModelLibrary } from './render/ModelLibrary';
 import { Screen } from './render/Screen';
+import { createCharacterPreview } from './ui/characterPreview';
 import type { HookState } from './ui/Crosshair';
 import { Hud } from './ui/Hud';
 import { keyName } from './ui/keyName';
@@ -140,7 +142,7 @@ export class Game {
       rifle: drawSilhouette(models.create(rifle.model), ({ y, z }) => [z, -y]),
     };
     this.hud = new Hud(ui, keyName(files.bindings.reload[0]));
-    this.menu = new Menu(ui, this.settings, files.bindings, {
+    this.menu = new Menu(ui, this.settings, files.bindings, createCharacterPreview(models, this.settings), {
       onPlay: () => void this.play(),
       onRestart: () => this.restart(),
     });
@@ -151,6 +153,7 @@ export class Game {
       this.roomView.applySettings(values);
       this.screen.applySettings(values);
       this.hud.applySettings(values);
+      this.playerModel.applySettings(values);
       this.sounds.setVolume(values.volume);
     });
     this.restart();
@@ -176,11 +179,9 @@ export class Game {
       ]);
     const targetsTuning = resolveTargets(targetsData, enemiesTuning, playerTuning.radius * 2);
     const models = await ModelLibrary.load({
-      matte: [
-        'player',
-        ...Object.values(targetsTuning).flatMap(({ model }) => model ?? []),
-      ],
+      matte: Object.values(targetsTuning).flatMap(({ model }) => model ?? []),
       metal: [
+        PLAYER_MODEL,
         ...WEAPON_IDS.map((id) => arsenalTuning[id].model),
         enemiesTuning.spider.model,
         enemiesTuning.drone.model,

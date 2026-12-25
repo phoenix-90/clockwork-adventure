@@ -25,10 +25,15 @@ const colors = {
   glass: [30, 44, 60],
   leather: [96, 58, 36],
   wood: [122, 76, 44],
-  coat: [104, 64, 42],
-  trousers: [62, 58, 72],
-  skin: [222, 170, 130],
-  hat: [50, 40, 46],
+  vest: [52, 44, 46],
+  vestLight: [74, 60, 58],
+  trousers: [44, 38, 42],
+  shirt: [214, 206, 188],
+  boot: [58, 38, 30],
+  strap: [128, 78, 42],
+  armBrass: [138, 106, 52],
+  eye: [40, 30, 30],
+  lips: [168, 84, 76],
   white: [226, 214, 190],
   red: [190, 52, 40],
   canvas: [176, 146, 100],
@@ -44,6 +49,7 @@ const colors = {
   tankGreen: [96, 255, 88],
   /** The game gives these parts their real colour. */
   plain: [255, 255, 255],
+  plainShade: [212, 206, 206],
 };
 
 /**
@@ -161,6 +167,207 @@ function scroll(name, color, [x, y, z], radius, startDegrees, direction) {
     return [x, y + Math.sin(angle) * reach, z + Math.cos(angle) * reach];
   });
   return pipe(name, color, points, 0.24);
+}
+
+/** Cloth, leather, skin and hair do not shine. */
+const cloth = (name, color, from, to, turn) => box(`matte_${name}`, color, from, to, turn);
+
+/**
+ * The player. The settings show only one of `male` and `female`, one `style_` of hair and one
+ * `beard_`, and colour everything in the groups that start with `skin` and `hair`.
+ */
+function playerParts() {
+  const button = (x, y, z) => box('button', 'gold', [x - 0.25, y - 0.25, z - 0.2], [x + 0.25, y + 0.25, z]);
+  /** `chest`, `waist` and `hips` are half widths, `depth` is half the thickness of the chest. */
+  const torso = (name, chest, waist, hips, depth, extras) =>
+    group(name, [0, 13, 0], [
+      cloth('chest', 'vest', [-chest, 18, -depth], [chest, 22.6, depth]),
+      cloth('ribs', 'vest', [-(chest + waist) / 2, 16.4, -depth + 0.15], [(chest + waist) / 2, 18.2, depth - 0.15]),
+      cloth('waist', 'vest', [-waist, 14, -depth + 0.3], [waist, 16.6, depth - 0.3]),
+      cloth('hips', 'trousers', [-hips, 12, -1.9], [hips, 14.2, 1.9]),
+      cloth('tails', 'vestLight', [-waist - 0.1, 13.8, -depth + 0.1], [waist + 0.1, 14.6, depth - 0.1]),
+      // Two belts, one of them crooked.
+      cloth('belt', 'strap', [-hips - 0.2, 12.9, -2.15], [hips + 0.2, 13.9, 2.15]),
+      cloth('belt_crooked', 'strap', [-hips - 0.1, 14.6, -2.1], [hips + 0.1, 15.3, 2.1], { origin: [0, 14.9, 0], rotation: [0, 0, 5] }),
+      box('buckle', 'armBrass', [-0.9, 12.7, -2.4], [0.9, 14.1, -2.1]),
+      box('buckle_hole', 'strap', [-0.45, 13.1, -2.5], [0.45, 13.7, -2.3]),
+      box('buckle_small', 'armBrass', [-2, 14.6, -2.3], [-1.1, 15.6, -2]),
+      ...extras,
+    ]);
+  const face = [
+    cloth('neck', 'plainShade', [-1.3, 22.2, -1.1], [1.3, 24.2, 1.2]),
+    cloth('face', 'plain', [-1.9, 24, -1.9], [1.9, 28.6, 1.9]),
+    cloth('chin', 'plain', [-1.35, 23.5, -2], [1.35, 24.6, 0.6]),
+    cloth('nose', 'plainShade', [-0.32, 25.4, -2.5], [0.32, 26.6, -1.8]),
+    ...[-1, 1].map((side) => cloth('ear', 'plainShade', [side * 2 - 0.2, 25.3, -0.4], [side * 2 + 0.2, 26.6, 0.4])),
+    group('male_jaw', [0, 24, 0], [cloth('jaw', 'plain', [-1.75, 23.6, -1.95], [1.75, 24.8, 0.8])]),
+  ];
+  const eyes = [-1, 1].flatMap((side) => [
+    cloth('eye_white', 'shirt', [side * 0.95 - 0.42, 26.3, -2], [side * 0.95 + 0.42, 26.75, -1.85]),
+    cloth('eye', 'eye', [side * 0.95 - 0.2, 26.25, -2.05], [side * 0.95 + 0.2, 26.75, -1.85]),
+  ]);
+  const cap = [
+    cloth('hair_top', 'plain', [-2.05, 28, -1.8], [2.05, 29.2, 2.1]),
+    cloth('hair_back', 'plain', [-2.05, 25.4, 1.2], [2.05, 28.8, 2.3]),
+  ];
+  const sides = (bottom, front) =>
+    [-1, 1].map((side) => cloth('hair_side', 'plainShade', [side * 2.02 - 0.2, bottom, front], [side * 2.02 + 0.2, 28.4, 1.6]));
+  const moustache = [-1, 1].map((side) =>
+    cloth('moustache', 'plain', [side * 0.55 - 0.6, 24.95, -2.25], [side * 0.55 + 0.6, 25.35, -1.8], {
+      origin: [side * 0.55, 25.15, -2],
+      rotation: [0, 0, side * -14],
+    }),
+  );
+  const goatee = cloth('goatee', 'plain', [-0.7, 23, -2.3], [0.7, 24.3, -1.5]);
+  const brows = (thickness, tilt) =>
+    [-1, 1].map((side) =>
+      cloth('brow', 'plainShade', [side * 0.95 - 0.55, 27.05, -2.1], [side * 0.95 + 0.55, 27.05 + thickness, -1.8], {
+        origin: [side * 0.95, 27.1, -2],
+        rotation: [0, 0, side * tilt],
+      }),
+    );
+  const hair = [
+    group('male_brows', [0, 27, 0], brows(0.3, 8)),
+    group('female_brows', [0, 27, 0], brows(0.18, -7)),
+    group('style_swept', [0, 28, 0], [
+      ...cap,
+      ...sides(26, -0.7),
+      ...[-1.3, 0, 1.3].map((x, i) =>
+        cloth('quiff', i % 2 ? 'plain' : 'plainShade', [x - 0.68, 28.3, -2.3], [x + 0.68, 29.5 + (i % 2) * 0.25, 1.4], {
+          origin: [x, 28.6, -1],
+          rotation: [9, 0, (i - 1) * -5],
+        }),
+      ),
+    ]),
+    group('style_long', [0, 28, 0], [
+      ...cap,
+      ...sides(23, -1.1),
+      cloth('hair_fringe', 'plainShade', [-1.9, 27.7, -2.15], [0.6, 29, -1.5], { origin: [0, 28.4, -2], rotation: [0, 0, 7] }),
+      cloth('hair_length', 'plain', [-2.1, 20.4, 1.4], [2.1, 26, 2.6]),
+      cloth('hair_length', 'plainShade', [-1.5, 19.4, 1.5], [1.5, 21, 2.5]),
+    ]),
+    group('style_ponytail', [0, 28, 0], [
+      ...cap,
+      ...sides(26.2, -0.8),
+      cloth('hair_front', 'plainShade', [-1.95, 28, -2.05], [1.95, 28.9, -1.5]),
+      ...[-1, 1].map((side) => cloth('hair_strand', 'plain', [side * 1.9 - 0.25, 24.4, -2.05], [side * 1.9 + 0.25, 28.6, -1.4])),
+      cloth('hair_knot', 'plainShade', [-0.7, 27.2, 2.1], [0.7, 28.6, 3.2]),
+      cloth('ponytail', 'plain', [-0.8, 23.4, 2.8], [0.8, 28.2, 3.9], { origin: [0, 28, 3], rotation: [-10, 0, 0] }),
+      cloth('ponytail_end', 'plainShade', [-0.5, 21.6, 2.9], [0.5, 23.6, 3.7], { origin: [0, 28, 3], rotation: [-10, 0, 0] }),
+    ]),
+    group('style_curly', [0, 28, 0], [
+      cloth('curls', 'plain', [-2.2, 27.9, -1.9], [2.2, 29.8, 2.3]),
+      cloth('curls', 'plain', [-2.2, 25, 1], [2.2, 29, 2.7]),
+      ...[[-1.6, 29.4, -1.3], [0, 29.9, -1.1], [1.6, 29.4, -1.3], [-1.9, 29.2, 0.7], [0, 30.2, 0.7], [1.9, 29.2, 0.7],
+        [-2.2, 27.4, 0.2], [2.2, 27.4, 0.2], [-2.1, 25.7, 1.2], [2.1, 25.7, 1.2], [-1.2, 25.2, 2.5], [1.2, 25.2, 2.5],
+        [-1.2, 27.4, 2.7], [1.2, 27.4, 2.7], [0, 28.9, 2.4]].map(([x, y, z], i) =>
+        cloth('curl', i % 2 ? 'plain' : 'plainShade', [x - 0.85, y - 0.85, z - 0.85], [x + 0.85, y + 0.85, z + 0.85], {
+          origin: [x, y, z],
+          rotation: [i * 37, i * 53, i * 29],
+        }),
+      ),
+    ]),
+    group('beard_moustache', [0, 25, 0], moustache),
+    group('beard_goatee', [0, 25, 0], [...moustache, goatee]),
+    group('beard_full', [0, 25, 0], [
+      ...moustache,
+      goatee,
+      cloth('beard', 'plainShade', [-1.85, 23.2, -2.1], [1.85, 24.7, 0.6]),
+      ...[-1, 1].map((side) => cloth('beard_side', 'plainShade', [side * 1.85 - 0.2, 24.4, -1.4], [side * 1.85 + 0.2, 26.4, 0.4])),
+    ]),
+  ];
+  const leg = (name, side, extras) =>
+    group(name, [side * 2.1, 12.8, 0], [
+      cloth('thigh', 'trousers', [side * 2 - 1.6, 7.4, -1.8], [side * 2 + 1.6, 12.8, 1.8]),
+      cloth('boot_shaft', 'boot', [side * 2 - 1.35, 1.4, -1.5], [side * 2 + 1.35, 7.4, 1.6]),
+      cloth('boot_top', 'boot', [side * 2 - 1.65, 6.6, -1.85], [side * 2 + 1.65, 7.8, 1.9]),
+      cloth('boot_crease', 'strap', [side * 2 - 1.42, 3.4, -1.57], [side * 2 + 1.42, 3.9, 1.67]),
+      cloth('foot', 'boot', [side * 2 - 1.45, 0.4, -3], [side * 2 + 1.45, 2, 1.7]),
+      cloth('sole', 'hose', [side * 2 - 1.55, 0, -3.1], [side * 2 + 1.55, 0.5, 1.8]),
+      ...extras,
+    ]);
+  return [
+    group('body', [0, 13, 0], [
+      torso('male', 4.2, 3.6, 3.6, 2.2, [
+        ...[17.4, 19.2, 21].flatMap((y) => [button(-1.2, y, -2.15), button(1.2, y, -2.15)]),
+      ]),
+      torso('female', 3.6, 2.7, 3.5, 1.9, [
+        cloth('bust', 'vest', [-3, 18.6, -2.5], [3, 20.7, -1.7], { origin: [0, 19.6, -2], rotation: [-8, 0, 0] }),
+        ...[15.6, 17].flatMap((y) => [button(-1, y, -1.75), button(1, y, -1.75)]),
+        button(-1, 21.7, -1.85),
+        button(1, 21.7, -1.85),
+      ]),
+      cloth('collar', 'vestLight', [-1.9, 22.3, -1.7], [1.9, 23.4, 1.8]),
+      cloth('shirt_collar', 'shirt', [-0.55, 22, -2.05], [0.55, 23.5, -1.6]),
+      // The harness goes across the chest and the back.
+      rod('matte_harness', 'strap', [3.3, 22.7, -2.35], [-3.1, 15.4, -2.2], 0.5, 1),
+      rod('matte_harness', 'strap', [3.3, 22.7, 2.25], [-3.1, 15.4, 2.1], 0.5, 1),
+      cloth('harness_top', 'strap', [2.6, 22.5, -2.4], [3.8, 22.95, 2.4]),
+      box('harness_ring', 'armBrass', [-0.35, 18.4, -2.85], [0.85, 19.6, -2.5], { origin: [0.25, 19, -2.6], rotation: [0, 0, 45] }),
+      box('harness_ring', 'armBrass', [-0.35, 18.4, 2.35], [0.85, 19.6, 2.7], { origin: [0.25, 19, 2.6], rotation: [0, 0, 45] }),
+      // A dagger at the belt.
+      box('dagger_grip', 'strap', [1.75, 14, -2.75], [2.25, 15.6, -2.3]),
+      box('dagger_guard', 'armBrass', [1.2, 13.7, -2.8], [2.8, 14.1, -2.25]),
+      box('dagger', 'steel', [1.7, 10.6, -2.65], [2.3, 13.8, -2.35]),
+    ]),
+    group('head', [0, 22.8, 0], [
+      group('skin_head', [0, 22.8, 0], face),
+      ...eyes,
+      group('male_mouth', [0, 24.8, 0], [cloth('mouth', 'strap', [-0.6, 24.75, -2.05], [0.6, 24.9, -1.9])]),
+      group('female_mouth', [0, 24.8, 0], [
+        cloth('lips', 'lips', [-0.5, 24.6, -2.08], [0.5, 24.95, -1.9]),
+        ...[-1, 1].map((side) => cloth('lash', 'eye', [side * 0.95 - 0.5, 26.7, -2.06], [side * 0.95 + 0.5, 26.85, -1.85])),
+      ]),
+      group('hair', [0, 22.8, 0], hair),
+    ]),
+    // The left leg has a brace of steel and brass.
+    leg('left_leg', -1, [
+      box('brace_band', 'armBrass', [-3.8, 10.8, -2], [-0.3, 11.7, 2]),
+      box('brace_band', 'armBrass', [-3.8, 9, -2], [-0.3, 9.6, 2]),
+      box('brace_band', 'armBrass', [-3.85, 5.6, -2], [-0.2, 6.5, 2.05]),
+      box('brace_band', 'armBrass', [-3.6, 1.7, -1.75], [-0.4, 2.5, 1.85]),
+      box('brace_bar', 'steel', [-4.1, 8, -0.4], [-3.7, 11.8, 0.4]),
+      box('brace_bar', 'steel', [-4.1, 1.4, -0.35], [-3.6, 7.8, 0.35]),
+      ...wheel('brace_joint', 'iron', 'x', [-4, 7.9, 0], 0.85, 0.7),
+      ...wheel('brace_joint', 'gold', 'x', [-4.25, 7.9, 0], 0.4, 0.5),
+      box('brace_front', 'steel', [-2.3, 2.4, -2], [-1.7, 11, -1.7]),
+    ]),
+    leg('right_leg', 1, [
+      cloth('holster', 'strap', [3.5, 7.8, -1], [4.2, 11.8, 1.3]),
+      cloth('holster_strap', 'strap', [0.3, 9.6, -1.95], [3.8, 10.3, 1.95]),
+      box('pistol', 'gunmetal', [3.65, 11.4, -0.4], [4.05, 12.4, 1.8]),
+    ]),
+    // The left arm has a rolled up sleeve, and a bracer for the grappling hook.
+    group('left_arm', [-5.4, 22, 0], [
+      cloth('sleeve', 'shirt', [-6.6, 17.8, -1.35], [-4.2, 22.6, 1.35]),
+      cloth('sleeve_roll', 'shirt', [-6.8, 16.9, -1.55], [-4, 18, 1.55]),
+      group('skin_arm', [-5.4, 16, 0], [
+        cloth('forearm', 'plain', [-6.35, 13.6, -1.05], [-4.45, 17, 1.05]),
+        cloth('hand', 'plain', [-6.2, 11.9, -1.15], [-4.6, 13.8, 1.05]),
+        cloth('thumb', 'plainShade', [-4.75, 12.4, -1.5], [-4.25, 13.7, -0.6]),
+      ]),
+      cloth('bracer', 'strap', [-6.5, 14.2, -1.2], [-4.3, 15.6, 1.2]),
+      ...wheel('bracer_reel', 'armBrass', 'x', [-6.6, 14.9, 0], 0.8, 0.6),
+    ]),
+    // The right arm wears a gauntlet of brass, up to a leather plate on the shoulder.
+    group('right_arm', [5.4, 22, 0], [
+      cloth('sleeve', 'vest', [4.2, 17.8, -1.35], [6.6, 22.4, 1.35]),
+      cloth('shoulder', 'strap', [4, 21.2, -1.7], [6.95, 23, 1.7]),
+      cloth('shoulder', 'strap', [4.4, 20.2, -1.6], [7.05, 21.4, 1.6]),
+      box('shoulder_edge', 'armBrass', [4, 20, -1.75], [7.15, 20.4, 1.75]),
+      box('shoulder_edge', 'armBrass', [4.7, 22.9, -1.1], [6.5, 23.3, 1.1]),
+      box('elbow', 'armBrass', [4, 17.2, -1.65], [6.8, 18.4, 1.65]),
+      box('elbow_joint', 'gunmetal', [4.3, 16.6, -1.35], [6.5, 17.4, 1.35]),
+      box('gauntlet', 'armBrass', [4.05, 14.2, -1.6], [6.75, 16.8, 1.6]),
+      box('gauntlet_ring', 'bronze', [3.95, 14, -1.7], [6.85, 14.5, 1.7]),
+      box('gauntlet_ring', 'bronze', [3.95, 16.4, -1.7], [6.85, 16.8, 1.7]),
+      ...cog('gold', [6.95, 15.5, 0], 0.95, 0.4, 'x'),
+      ...pipe('gauntlet_pipe', 'copper', [[5.4, 18.2, 1.75], [5.4, 16.6, 2.1], [5.4, 14.2, 1.75]], 0.5),
+      box('gauntlet_hand', 'gunmetal', [4.4, 12.6, -1.15], [6.4, 14.1, 1.15]),
+      ...[-0.9, -0.3, 0.3, 0.9].map((z) => box('finger', 'armBrass', [4.5, 11.7, z - 0.25], [6.45, 12.9, z + 0.25])),
+      box('thumb', 'armBrass', [4.1, 12.2, -1.6], [4.8, 13.7, -0.9]),
+    ]),
+  ];
 }
 
 /** The head of a bolt on the side of the drone. */
@@ -584,37 +791,7 @@ export const models = {
     ]),
   ],
 
-  player: [
-    group('body', [0, 13, 0], [
-      box('coat', 'coat', [-4, 12.4, -2.2], [4, 22.8, 2.2]),
-      box('belt', 'brass', [-4.2, 12.8, -2.4], [4.2, 14, 2.4]),
-      box('backpack', 'brass', [-2.2, 15, 2.2], [2.2, 21.8, 4.6]),
-      box('chimney', 'copper', [1, 21.8, 2.8], [2, 25, 3.8]),
-    ]),
-    group('head', [0, 22.8, 0], [
-      box('face', 'skin', [-2.2, 23, -2.2], [2.2, 27.4, 2.2]),
-      box('goggles', 'brass', [-2.4, 25.2, -2.6], [2.4, 26.4, -1.8]),
-      box('hat_brim', 'hat', [-3.2, 27.4, -3.2], [3.2, 28, 3.2]),
-      box('hat', 'hat', [-2.2, 28, -2.2], [2.2, 31.2, 2.2]),
-      box('hat_band', 'copper', [-2.3, 28, -2.3], [2.3, 28.7, 2.3]),
-    ]),
-    group('left_leg', [-2.1, 12.8, 0], [
-      box('left_trouser', 'trousers', [-3.7, 2.4, -1.8], [-0.5, 12.8, 1.8]),
-      box('left_boot', 'leather', [-3.8, 0, -2.6], [-0.4, 3, 1.9]),
-    ]),
-    group('right_leg', [2.1, 12.8, 0], [
-      box('right_trouser', 'trousers', [0.5, 2.4, -1.8], [3.7, 12.8, 1.8]),
-      box('right_boot', 'leather', [0.4, 0, -2.6], [3.8, 3, 1.9]),
-    ]),
-    group('left_arm', [-5.4, 22, 0], [
-      box('left_sleeve', 'coat', [-6.6, 14, -1.4], [-4.2, 22.4, 1.4]),
-      box('left_hand', 'skin', [-6.4, 12.1, -1.2], [-4.4, 14, 1.2]),
-    ]),
-    group('right_arm', [5.4, 22, 0], [
-      box('right_sleeve', 'coat', [4.2, 14, -1.4], [6.6, 22.4, 1.4]),
-      box('right_hand', 'skin', [4.4, 12.1, -1.2], [6.4, 14, 1.2]),
-    ]),
-  ],
+  player: playerParts(),
 
   'steam-spider': [
     box('rail', 'steel', [-2.2, 6.2, -8.6], [2.2, 8.4, 4.6]),

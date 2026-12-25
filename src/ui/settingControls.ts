@@ -7,8 +7,21 @@ type KeysOfType<T> = {
 
 /** Describes one row in the settings menu. */
 type Control =
-  | { kind: 'choice'; key: 'view' | 'shapeDetail' | 'resolution' | 'crosshairShape'; label: string; options: [string | number, string][] }
-  | { kind: 'color'; key: 'crosshairColor' | 'crosshairHitColor'; label: string }
+  | {
+      kind: 'choice';
+      key: 'view' | 'shapeDetail' | 'resolution' | 'crosshairShape' | 'gender' | 'hairStyle' | 'beard';
+      label: string;
+      options: [string | number, string][];
+      /** Other settings that change along with it. You can still change them afterwards. */
+      also?: Record<string, Partial<SettingsData>>;
+    }
+  | {
+      kind: 'color';
+      key: 'crosshairColor' | 'crosshairHitColor' | 'skinColor' | 'hairColor';
+      label: string;
+      /** Colours to pick quickly. */
+      swatches?: string[];
+    }
   | { kind: 'toggle'; key: KeysOfType<boolean>; label: string }
   | { kind: 'range'; key: KeysOfType<number>; label: string; min: number; max: number; step: number; unit: string };
 
@@ -36,6 +49,40 @@ export const GENERAL_CONTROLS: Control[] = [
   { kind: 'range', key: 'volume', label: 'Sound volume', min: 0, max: 100, step: 5, unit: '%' },
 ];
 
+export const CHARACTER_CONTROLS: Control[] = [
+  {
+    kind: 'choice',
+    key: 'gender',
+    label: 'Gender',
+    options: [['male', 'Male'], ['female', 'Female']],
+    also: { male: { hairStyle: 'swept', beard: 'goatee' }, female: { hairStyle: 'ponytail', beard: 'none' } },
+  },
+  {
+    kind: 'color',
+    key: 'skinColor',
+    label: 'Skin',
+    swatches: ['#f3cfb3', '#d9a27e', '#b97a52', '#8a5535', '#5b3826'],
+  },
+  {
+    kind: 'choice',
+    key: 'hairStyle',
+    label: 'Hair',
+    options: [['swept', 'Swept back'], ['long', 'Long'], ['ponytail', 'Ponytail'], ['curly', 'Curly'], ['bald', 'Bald']],
+  },
+  {
+    kind: 'color',
+    key: 'hairColor',
+    label: 'Hair color',
+    swatches: ['#2a211e', '#6a432b', '#a5472a', '#d9b266', '#8c8885'],
+  },
+  {
+    kind: 'choice',
+    key: 'beard',
+    label: 'Beard',
+    options: [['none', 'None'], ['moustache', 'Moustache'], ['goatee', 'Goatee'], ['full', 'Full beard']],
+  },
+];
+
 export const CROSSHAIR_CONTROLS: Control[] = [
   {
     kind: 'choice',
@@ -55,7 +102,9 @@ export const CROSSHAIR_CONTROLS: Control[] = [
 export function createSettingControls(settings: Settings, controls: Control[]): HTMLElement {
   const form = element('div', 'settings');
   for (const control of controls) {
-    form.append(element('label', 'setting', '', element('span', '', control.label), createField(control, settings)));
+    // Inside a label, a click next to the swatches would press the first one.
+    const row = control.kind === 'color' && control.swatches ? 'div' : 'label';
+    form.append(element(row, 'setting', '', element('span', '', control.label), createField(control, settings)));
   }
   return form;
 }
@@ -78,7 +127,7 @@ function createChoice(control: Control & { kind: 'choice' }, settings: Settings)
   control.options.forEach(([, label], index) => select.add(new Option(label, String(index))));
   select.addEventListener('change', () => {
     const [value] = control.options[Number(select.value)];
-    settings.set(control.key, value as SettingsData[typeof control.key]);
+    settings.change({ ...control.also?.[value], [control.key]: value });
   });
   settings.watch((values) => {
     const index = control.options.findIndex(([value]) => value === values[control.key]);
@@ -94,7 +143,17 @@ function createColor(control: Control & { kind: 'color' }, settings: Settings): 
   settings.watch((values) => {
     picker.value = values[control.key];
   });
-  return picker;
+  if (!control.swatches) return picker;
+  const swatches = control.swatches.map((color) => {
+    const button = element('button', 'swatch');
+    button.type = 'button';
+    button.title = color;
+    button.style.background = color;
+    button.addEventListener('click', () => settings.set(control.key, color));
+    settings.watch((values) => button.classList.toggle('chosen', values[control.key] === color));
+    return button;
+  });
+  return element('div', 'swatches', '', ...swatches, picker);
 }
 
 function createToggle(control: Control & { kind: 'toggle' }, settings: Settings): HTMLElement {

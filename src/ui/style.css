@@ -613,6 +613,30 @@ button.primary {
   gap: 24px;
 }
 
+.character-preview {
+  display: block;
+  margin: 0 auto 8px;
+  background: radial-gradient(#5a4030, #1a110c 75%);
+  border: 1px solid var(--line);
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.swatch.chosen {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
 /* The crosshair as it looks in the game, on the colours of the walls. */
 .crosshair-preview {
   display: grid;
