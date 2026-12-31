@@ -140,9 +140,9 @@ describe('samurai', () => {
     for (const part of [...both, 'body', 'head', 'front_plate', 'back_plate']) expect(model).toContain(`"name":"${part}"`);
   });
 
-  it('is in the temple and once in the sandbox', () => {
+  it('is in the temple, in the clocktower and once in the sandbox', () => {
     const countIn = (room: string) => readRoom(room).enemies.filter(({ kind }) => kind === 'samurai').length;
-    expect(LEVELS.map(countIn)).toEqual(LEVELS.map((name) => (name === 'temple' ? 3 : 0)));
+    expect(LEVELS.map(countIn)).toEqual(LEVELS.map((name) => ({ temple: 3, skyclock: 2 })[name] ?? 0));
     expect(countIn(SANDBOX)).toBe(1);
   });
 });

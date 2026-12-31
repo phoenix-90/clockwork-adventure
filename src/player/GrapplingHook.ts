@@ -45,12 +45,16 @@ export interface Catch {
   readonly alive: boolean;
   /** Small ones are pulled to you. Big ones pull you to them. */
   readonly small: boolean;
+  /** Huge ones let go of you this much further from their middle, in metres. */
+  readonly bulk?: number;
   /** The hook bites. */
   provoke(): void;
   /** Moves it with this velocity during the next step, instead of its own. */
   tow(velocity: Vector3): void;
   /** It cannot do anything for some seconds. */
   daze(seconds: number): void;
+  /** Small ones fight for you for some seconds when they hear a tune, and big ones dance. False if it does not care. */
+  listen?(charm: number, dance: number): boolean;
 }
 
 /** The player's side of the rope. */
@@ -289,7 +293,10 @@ export class GrapplingHook {
     const { enemy } = this.caught;
     const { pullSpeed, pullAcceleration, arrivalDistance, dazeTime } = this.tuning.enemies;
     const toYou = owner.chest.clone().sub(enemy.hitBox.center);
-    const missing = toYou.length() - arrivalDistance;
+    const toMiddle = toYou.length() - arrivalDistance - (enemy.bulk ?? 0);
+    // On something huge, the claw can be far from its middle.
+    const toClaw = enemy.bulk === undefined ? Infinity : owner.chest.distanceTo(this.position) - arrivalDistance;
+    const missing = Math.min(toMiddle, toClaw);
     if (enemy.small) {
       this.pullSpeed = Math.min(pullSpeed, this.pullSpeed + pullAcceleration * dt);
       enemy.tow(toYou.setLength(Math.max(0, Math.min(this.pullSpeed, missing / dt))));

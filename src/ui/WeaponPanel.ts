@@ -1,4 +1,4 @@
-import type { BlockStatus, SpecialStatus, WeaponStatus } from '../combat/Weapon';
+import type { BlockStatus, CoinStatus, SpecialStatus, WeaponStatus } from '../combat/Weapon';
 import { element } from './dom';
 import type { Silhouette } from './silhouette';
 
@@ -12,11 +12,12 @@ export class WeaponPanel {
   private readonly amount = element('span', 'weapon-amount');
   private readonly batteries = element('div', 'batteries');
   private readonly block = element('div', 'block', '', element('div', 'block-icon'), element('div', 'block-bar'));
+  private readonly coins = element('div', 'coins');
   private shown: Silhouette | null = null;
 
   constructor() {
     this.picture.append(this.body, this.light);
-    this.root.append(this.picture, element('div', 'weapon-line', '', this.name, this.amount), this.batteries, this.block);
+    this.root.append(this.picture, element('div', 'weapon-line', '', this.name, this.amount), this.batteries, this.block, this.coins);
   }
 
   update(name: string, status: WeaponStatus, silhouette: Silhouette): void {
@@ -28,9 +29,9 @@ export class WeaponPanel {
     this.light.style.opacity = String(cells > 0 ? level : 1);
 
     this.batteries.hidden = cells === 0;
-    this.batteries.dataset.kind = status.amount ? 'shells' : 'charge';
+    this.batteries.dataset.kind = status.amount || special?.kind === 'steam' ? 'shells' : 'charge';
     this.batteries.dataset.state = spending > 0 ? 'spending' : hint;
-    this.amount.textContent = block ? describeBlock(block) : special ? describeSpecial(special, spending) : describeCharge(status);
+    this.amount.textContent = block && !status.amount ? describeBlock(block) : special ? describeSpecial(special, spending) : describeCharge(status);
     const second = block ?? special;
     this.block.hidden = !second;
     if (second) {
@@ -38,6 +39,7 @@ export class WeaponPanel {
       this.block.dataset.state = block?.active ? 'active' : second.wait > 0 ? 'cooling' : 'ready';
       this.block.style.setProperty('--ready', String(second.ready));
     }
+    this.showCoins(status.coins);
     while (this.batteries.childElementCount > cells) this.batteries.lastElementChild?.remove();
     while (this.batteries.childElementCount < cells) this.batteries.append(createBattery());
     [...this.batteries.children].forEach((battery, i) => {
@@ -45,6 +47,21 @@ export class WeaponPanel {
       const { style } = battery as HTMLElement;
       style.setProperty('--filled', String(inside(level)));
       style.setProperty('--kept', String(inside(level - spending)));
+    });
+  }
+
+  /** One for each that fits in the pouch. The next one fills up from below. */
+  private showCoins(status: CoinStatus | undefined): void {
+    const { coins } = this;
+    coins.hidden = !status;
+    if (!status) return;
+    const { count, most, next } = status;
+    coins.title = `${count} of ${most} coins`;
+    while (coins.childElementCount > most) coins.lastElementChild?.remove();
+    while (coins.childElementCount < most) coins.append(element('div', 'coin'));
+    [...coins.children].forEach((coin, i) => {
+      (coin as HTMLElement).dataset.full = String(i < count);
+      (coin as HTMLElement).style.setProperty('--filled', String(i < count ? 1 : i === count ? next : 0));
     });
   }
 
@@ -68,11 +85,19 @@ function describeBlock({ active, wait }: BlockStatus): string {
   return wait > 0 ? `Block in ${Math.ceil(wait)} s` : 'Block ready';
 }
 
-function describeSpecial({ kind, wait }: SpecialStatus, steam: number): string {
+function describeSpecial({ kind, wait, left }: SpecialStatus, steam: number): string {
   if (steam > 0) return `Steam ${percent(steam)}`;
   const seconds = `${Math.ceil(wait)} s`;
   // The name of the hammer leaves less space.
   if (kind === 'rocket') return wait > 0 ? `Rocket ${seconds}` : 'Ready';
+  if (kind === 'pull') return wait > 0 ? `Throw in ${seconds}` : 'Throw ready';
+  if (kind === 'steam') return wait > 0 ? `Steam ${seconds}` : 'Steam';
+  if (kind === 'turret') return left !== undefined ? `Runs ${Math.ceil(left)} s` : wait > 0 ? `Turret ${seconds}` : 'Turret ready';
+  if (kind === 'wire') return left !== undefined ? `Holds ${Math.ceil(left)} s` : wait > 0 ? `Wire ${seconds}` : 'Wire ready';
+  if (kind === 'rush') return wait > 0 ? `Rush ${seconds}` : 'Rush ready';
+  if (kind === 'heap') return wait > 0 ? `Magnet ${seconds}` : 'Magnet ready';
+  if (kind === 'uppercut') return wait > 0 ? `Uppercut ${seconds}` : 'Uppercut ready';
+  if (kind === 'tune') return wait > 0 ? `Tune ${seconds}` : 'Tune ready';
   return wait > 0 ? `Shock in ${seconds}` : 'Shock ready';
 }
 

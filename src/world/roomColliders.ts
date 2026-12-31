@@ -1,9 +1,13 @@
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { balloonCorners, hullCorners } from './airshipShapes';
+import { capCorners } from './caps';
 import { centreOf, toRotation, toVector, type RoomData } from './roomData';
 import { ballCorners, taperCorners } from './shapes';
 
-type SolidParts = Pick<RoomData, 'boxes' | 'cylinders' | 'tapers' | 'balls' | 'hulls' | 'balloons' | 'belts'>;
+type SolidParts = Pick<RoomData, 'boxes' | 'cylinders' | 'tapers' | 'balls' | 'hulls' | 'balloons' | 'belts' | 'turntables' | 'field'>;
+
+/** The floor of a flat cog ends between the tips and the roots of its teeth, at this share of its radius. */
+export const TOOTH_FLOOR = 0.93;
 
 /** Makes the solid parts of a room solid. */
 export function addRoomColliders(room: SolidParts, physics: PhysicsWorld): void {
@@ -13,6 +17,9 @@ export function addRoomColliders(room: SolidParts, physics: PhysicsWorld): void 
   }
   for (const { at, radius, height, turn } of room.cylinders.filter(isSolid)) {
     physics.addCylinder(centreOf(at, height), radius, height, toRotation(turn));
+  }
+  for (const { at, radius, height } of room.turntables) {
+    physics.addCylinder(centreOf(at, height), radius * TOOTH_FLOOR, height, toRotation());
   }
   for (const taper of room.tapers.filter(isSolid)) {
     const { at, size, turn } = taper;
@@ -27,5 +34,6 @@ export function addRoomColliders(room: SolidParts, physics: PhysicsWorld): void 
   for (const balloon of room.balloons.filter(isSolid)) {
     physics.addHull(balloonCorners(balloon), toVector(balloon.at), toRotation(balloon.turn));
   }
+  for (const cap of room.field?.bouncers ?? []) physics.addHull(capCorners(cap), toVector(cap.at), toRotation());
   physics.step();
 }

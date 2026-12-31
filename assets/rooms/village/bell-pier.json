@@ -1,0 +1,175 @@
+{
+  "end": [0, 0, -42],
+  "opens": ["fog bell"],
+
+  "boxes": [
+    { "note": "bell pier: its beginning", "at": [0, -0.4, -2.025], "size": [8, 0.4, 3.95], "material": "drift wood" },
+    { "solid": false, "at": [-3.8, -0.75, -2.025], "size": [0.4, 0.36, 3.85], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -3.8], "size": [7.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [3.8, -0.75, -2.025], "size": [0.4, 0.36, 3.85], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -0.25], "size": [7.9, 0.36, 0.4], "material": "dark wood" },
+    { "note": "bell pier: narrow part", "at": [0, -0.4, -17], "size": [2.4, 0.4, 26], "material": "drift wood" },
+    { "solid": false, "at": [-2.5, 3.2, -9], "size": [1.3, 0.7, 0.05], "material": "red canvas" },
+    { "solid": false, "at": [2.5, 3.2, -16], "size": [1.3, 0.7, 0.05], "material": "blue canvas" },
+    { "solid": false, "at": [-2.5, 3.2, -23], "size": [1.3, 0.7, 0.05], "material": "red canvas" },
+    { "note": "bell pier: in front of the gate", "at": [0, -0.4, -36], "size": [16, 0.4, 12], "material": "drift wood" },
+    { "solid": false, "at": [-7.8, -0.75, -36], "size": [0.4, 0.36, 11.9], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -41.8], "size": [15.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [7.8, -0.75, -36], "size": [0.4, 0.36, 11.9], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -30.2], "size": [15.9, 0.36, 0.4], "material": "dark wood" },
+    { "note": "bell pier: the bell", "at": [15.6, -0.4, -34], "size": [5.6, 0.4, 6], "material": "drift wood" },
+    { "solid": false, "at": [13, -0.75, -34], "size": [0.4, 0.36, 5.9], "material": "dark wood" },
+    { "solid": false, "at": [15.6, -0.75, -36.8], "size": [5.5, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [18.2, -0.75, -34], "size": [0.4, 0.36, 5.9], "material": "dark wood" },
+    { "solid": false, "at": [15.6, -0.75, -31.2], "size": [5.5, 0.36, 0.4], "material": "dark wood" },
+    { "at": [15.6, 0, -36.4], "size": [0.5, 5.6, 0.5], "material": "dark wood" },
+    { "at": [15.6, 0, -31.6], "size": [0.5, 5.6, 0.5], "material": "dark wood" },
+    { "at": [15.6, 5.6, -34], "size": [0.7, 0.5, 5.8], "material": "dark wood" },
+    { "at": [17.9, 0, -34], "size": [0.6, 3, 3], "material": "dark wood" },
+    { "note": "bell pier: wall with the gate", "at": [-5.5, -0.6, -41.4], "size": [7, 7.6, 1.2], "material": "drift wood" },
+    { "at": [5.5, -0.6, -41.4], "size": [7, 7.6, 1.2], "material": "drift wood" },
+    { "at": [0, -0.6, -41.4], "size": [4, 0.6, 1.2], "material": "dark wood" },
+    { "at": [0, 4, -41.4], "size": [4, 3, 1.2], "material": "drift wood" },
+    { "at": [0, 7, -41.4], "size": [18.8, 0.4, 1.9], "material": "dark wood" },
+    { "at": [-8.6, 0, -41.4], "size": [0.7, 7.1, 1.6], "material": "dark wood" },
+    { "at": [-3.1, 0, -41.4], "size": [0.7, 7.1, 1.6], "material": "dark wood" },
+    { "at": [3.1, 0, -41.4], "size": [0.7, 7.1, 1.6], "material": "dark wood" },
+    { "at": [8.6, 0, -41.4], "size": [0.7, 7.1, 1.6], "material": "dark wood" },
+    { "note": "bell pier: railings", "at": [-7.85, 0.86, -35.4], "size": [0.14, 0.14, 10.4], "material": "drift wood" },
+    { "at": [-7.85, 0.42, -35.4], "size": [0.09, 0.09, 10.4], "material": "dark wood" },
+    { "at": [-7.85, 0, -40.6], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-7.85, 0, -38], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-7.85, 0, -35.4], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-7.85, 0, -32.8], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-7.85, 0, -30.2], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [7.85, 0.86, -38.3], "size": [0.14, 0.14, 4.6], "material": "drift wood" },
+    { "at": [7.85, 0.42, -38.3], "size": [0.09, 0.09, 4.6], "material": "dark wood" },
+    { "at": [7.85, 0, -40.6], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [7.85, 0, -38.3], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [7.85, 0, -36], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "note": "bell pier: house of the keeper", "at": [-13, 0, -36], "size": [7, 5.4, 8], "material": "yellow paint" },
+    { "solid": false, "at": [-16.42, 0, -39.92], "size": [0.34, 5.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-16.42, 0, -32.08], "size": [0.34, 5.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-9.58, 0, -39.92], "size": [0.34, 5.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-9.58, 0, -32.08], "size": [0.34, 5.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-13, 0, -36], "size": [7.16, 0.3, 8.16], "material": "dark wood" },
+    { "solid": false, "at": [-13, 5.1, -36], "size": [7.16, 0.3, 8.16], "material": "dark wood" },
+    { "solid": false, "at": [-14.547, 0.95, -40.03], "size": [1.8, 1.6, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-14.547, 1.1, -40.03], "size": [1.5, 1.3, 0.18], "material": "amber window" },
+    { "solid": false, "at": [-16.53, 0.95, -36.127], "size": [0.1, 1.6, 1.8], "material": "dark wood" },
+    { "solid": false, "at": [-16.53, 1.1, -36.127], "size": [0.18, 1.3, 1.5], "material": "amber window" },
+    { "solid": false, "at": [-14.547, 0.95, -31.97], "size": [1.8, 1.6, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-14.547, 1.1, -31.97], "size": [1.5, 1.3, 0.18], "material": "amber window" },
+    { "solid": false, "at": [-9.47, 0.95, -36.127], "size": [0.1, 1.6, 1.8], "material": "dark wood" },
+    { "solid": false, "at": [-9.47, 1.1, -36.127], "size": [0.18, 1.3, 1.5], "material": "amber window" },
+    { "at": [-6.6, 0, -39.6], "size": [1.4, 1.4, 1.4], "material": "planks" },
+    { "solid": false, "at": [-6.85, 3.1, -31], "size": [0.9, 0.1, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-6.5, 2.3, -31], "size": [0.42, 0.6, 0.42], "material": "lantern" }
+  ],
+
+  "cylinders": [
+    { "solid": false, "at": [-3.65, -9, -3.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-3.65, -9, -0.4], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [3.65, -9, -3.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [3.65, -9, -0.4], "radius": 0.219, "height": 8.6, "material": "dark wood" },
+    { "at": [-1, -9, -6], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [-1, -9, -10.4], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [-1, -9, -14.8], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [-1, -9, -19.2], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [-1, -9, -23.6], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [-1, -9, -28], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [1, -9, -6], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [1, -9, -10.4], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [1, -9, -14.8], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [1, -9, -19.2], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [1, -9, -23.6], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [1, -9, -28], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "at": [-3.2, -9, -9], "radius": 0.09, "height": 13, "material": "dark wood" },
+    { "at": [3.2, -9, -16], "radius": 0.09, "height": 13, "material": "dark wood" },
+    { "at": [-3.2, -9, -23], "radius": 0.09, "height": 13, "material": "dark wood" },
+    { "solid": false, "at": [-7.65, -9, -41.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-7.65, -9, -36], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-7.65, -9, -30.35], "radius": 0.228, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-2.55, -9, -41.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-2.55, -9, -30.35], "radius": 0.226, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [2.55, -9, -41.65], "radius": 0.247, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [2.55, -9, -30.35], "radius": 0.239, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [7.65, -9, -41.65], "radius": 0.223, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [7.65, -9, -36], "radius": 0.242, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [7.65, -9, -30.35], "radius": 0.25, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [9.2, -9, -34], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [11.5, -9, -34], "radius": 0.14, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [13.15, -9, -36.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [13.15, -9, -31.35], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [18.05, -9, -36.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [18.05, -9, -31.35], "radius": 0.219, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [15.6, 3.6, -34], "radius": 0.95, "height": 1.5, "material": "brass" },
+    { "solid": false, "at": [15.6, 3.3, -34], "radius": 1.15, "height": 0.35, "material": "gold" },
+    { "solid": false, "at": [-16.15, -9, -39.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-16.15, -9, -32.35], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-9.85, -9, -39.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-9.85, -9, -32.35], "radius": 0.219, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-15.38, 5.4, -34.762], "radius": 0.28, "height": 2.8, "material": "copper" },
+    { "solid": false, "at": [-15.38, 8.2, -34.762], "radius": 0.4, "height": 0.35, "material": "dark bronze" },
+    { "at": [-7.2, 0, -31], "radius": 0.1, "height": 3.3, "material": "dark wood" },
+    { "solid": false, "at": [-10, -3.2, -14], "radius": 0.09, "height": 5.4, "material": "dark wood" }
+  ],
+
+  "jets": [
+    { "note": "bell pier: wind from both sides", "kind": "wind", "at": [0, 0, -9], "size": [13, 3, 4], "push": [6, 0, 0], "on": 1.7, "off": 2, "delay": 0 },
+    { "kind": "wind", "at": [0, 0, -16], "size": [13, 3, 4], "push": [-6, 0, 0], "on": 1.7, "off": 2, "delay": 1.1 },
+    { "kind": "wind", "at": [0, 0, -23], "size": [13, 3, 4], "push": [6, 0, 0], "on": 1.7, "off": 2, "delay": 2.2 }
+  ],
+
+  "crumbling": [
+    { "note": "bell pier: rotten planks to the bell", "at": [9.2, -0.3, -34], "size": [2.2, 0.3, 2.8], "material": "planks", "holds": 0.8, "returns": 4 },
+    { "at": [11.5, -0.3, -34], "size": [2.2, 0.3, 2.8], "material": "planks", "holds": 0.8, "returns": 4 }
+  ],
+
+  "balls": [
+    { "solid": false, "at": [15.6, 5.1, -34], "size": [1.7, 0.9, 1.7], "material": "brass" }
+  ],
+
+  "switches": [
+    { "note": "bell pier: behind the bell", "name": "fog bell", "kind": "button", "at": [17.6, 1.5, -34], "turn": -90 }
+  ],
+
+  "lamps": [
+    { "at": [15.6, 6.8, -34], "color": "#ffdf9e", "brightness": 1.4, "range": 18 },
+    { "at": [-6.5, 2.6, -31], "color": "#ffb860", "brightness": 1.3, "range": 18 }
+  ],
+
+  "cogs": [
+    { "at": [0, 5.6, -40.55], "radius": 1.2, "teeth": 12, "thickness": 0.2, "turn": [0, 0, 0], "spin": 20, "material": "brass" }
+  ],
+
+  "doors": [
+    { "note": "bell pier: gate", "at": [0, 0, -41.4], "size": [4, 4, 0.5], "material": "brass", "switches": ["fog bell"] }
+  ],
+
+  "tapers": [
+    { "turn": [0, 0, -3.181], "at": [-13, 5.3, -36], "size": [8.5, 1.5, 9.5], "top": [4.2, 4.8], "material": "jade tiles" },
+    { "solid": false, "turn": [0, 0, -5.089], "at": [-13.159, 6.7, -36], "size": [4.34, 1.7, 4.96], "top": [0.4, 2.4], "material": "jade tiles" },
+    { "solid": false, "at": [-6.5, 2.9, -31], "size": [0.6, 0.24, 0.6], "top": [0.1, 0.1], "material": "brass" },
+    { "solid": false, "turn": [0, 15, 0], "at": [-9.9, -1.6, -14], "size": [0.1, 3.4, 2.6], "top": [0.06, 0.2], "material": "canvas" }
+  ],
+
+  "smoke": [
+    { "at": [-15.38, 8.8, -34.762], "push": [2.4, 4.6, 1], "size": 1.1 }
+  ],
+
+  "hulls": [
+    { "at": [-10, -3.75, -14], "size": [2.2, 1.3, 3.6], "bow": 1.5, "material": "drift wood", "trim": "dark wood", "turn": [0, 15, 0], "solid": false }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -2.4], "radius": 2 },
+    { "at": [0, 0, -33], "radius": 3 }
+  ],
+
+  "enemies": [
+    { "note": "bell pier", "kind": "gull", "at": [7, 7, -20] },
+    { "kind": "gull", "at": [-6, 8, -36] },
+    { "note": "bell pier: climbs out of the water beside the gate", "kind": "diver", "at": [-4.6, 1, -36.4], "hides": [-9.4, -3.2, -36.4] }
+  ]
+}

@@ -3,7 +3,16 @@ export type ShapeDetail = 'low' | 'medium' | 'high';
 export type Gender = 'male' | 'female';
 export type HairStyle = 'swept' | 'long' | 'ponytail' | 'curly' | 'bald';
 export type Beard = 'none' | 'moustache' | 'goatee' | 'full';
-export type CrosshairShape = 'lines' | 'arcs' | 'circle' | 'wedge' | 'ring' | 'dot';
+export type Hat =
+  | 'none' | 'tophat' | 'bowler' | 'flatcap' | 'aviator' | 'goggles' | 'fedora' | 'tricorn' | 'widehat' | 'plumed' | 'smalltophat' | 'jestercap'
+  | 'explorer' | 'miner' | 'rainhat' | 'captain' | 'furhat';
+export type Character =
+  | 'adventurer' | 'detective' | 'butler' | 'stranger' | 'knight' | 'stoker' | 'doll' | 'doctor' | 'pirate' | 'owl' | 'lantern' | 'jester';
+export type Outfit =
+  | 'vest' | 'trench' | 'tailcoat' | 'jacket' | 'hooded' | 'plate' | 'overalls' | 'gown' | 'robe' | 'captain' | 'explorer' | 'tweed' | 'raincoat' | 'jester';
+export type Neck = 'none' | 'tie' | 'bowtie' | 'scarf' | 'bandana' | 'lace' | 'watch' | 'medal';
+export type FacePiece = 'none' | 'monocle' | 'glasses' | 'eyepatch' | 'halfmask' | 'breather';
+export type CrosshairShape = 'lines' | 'arcs' | 'circle' | 'wedge' | 'ring' | 'teeth' | 'sweep' | 'chambers' | 'flame' | 'ladder' | 'jaws' | 'arrow' | 'ribs' | 'spiral' | 'horseshoe' | 'knuckles' | 'waves' | 'dot';
 
 export interface SettingsData {
   /** Playing fills the screen. In a window, browsers keep Ctrl + W for closing the tab. */
@@ -27,6 +36,8 @@ export interface SettingsData {
   viewDistance: number;
   /** The flashes and the shaking when a rifle shot hits, and the kick of a shot at full power. */
   impactFrames: boolean;
+  /** Pipes and cogs around the screen while you play. */
+  steampunkBorder: boolean;
   /** Sound volume in percent. */
   volume: number;
   /** 'weapon' is a different shape for each weapon. */
@@ -41,11 +52,25 @@ export interface SettingsData {
   /** Corners that show what the hook can do. */
   crosshairHook: boolean;
   /** How your character looks. */
+  character: Character;
+  /** Of robots, and of the jaw of the pirate. The adventurer and the pirate have no eyes of light. */
+  metalColor: string;
+  eyeColor: string;
   gender: Gender;
   skinColor: string;
   hairStyle: HairStyle;
   hairColor: string;
   beard: Beard;
+  hat: Hat;
+  /** Of the cloth, the leather or the strap. Brass stays brass. */
+  hatColor: string;
+  /** Only shown on a face without a mask. */
+  face: FacePiece;
+  outfit: Outfit;
+  outfitColor: string;
+  trousersColor: string;
+  neck: Neck;
+  neckColor: string;
 }
 
 export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
@@ -64,6 +89,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   glow: true,
   viewDistance: 120,
   impactFrames: true,
+  steampunkBorder: true,
   volume: 70,
   crosshairShape: 'weapon',
   crosshairSize: 100,
@@ -72,11 +98,22 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   crosshairColor: '#ffffff',
   crosshairHitColor: '#e8130c',
   crosshairHook: true,
+  character: 'adventurer',
+  metalColor: '#a07a3c',
+  eyeColor: '#ffc83c',
   gender: 'male',
   skinColor: '#d9a27e',
   hairStyle: 'swept',
   hairColor: '#8c8885',
   beard: 'goatee',
+  hat: 'none',
+  hatColor: '#5e3d28',
+  face: 'none',
+  outfit: 'vest',
+  outfitColor: '#4a3c3a',
+  trousersColor: '#2c262a',
+  neck: 'none',
+  neckColor: '#96221e',
 };
 
 type Listener = (settings: Readonly<SettingsData>) => void;

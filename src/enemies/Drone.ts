@@ -72,6 +72,10 @@ export class Drone extends Enemy {
     this.reset();
   }
 
+  get attack(): number {
+    return this.tuning.shotDamage;
+  }
+
   get middle(): Vector3 {
     return this.position.clone();
   }

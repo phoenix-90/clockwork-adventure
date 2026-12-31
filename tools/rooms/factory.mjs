@@ -1,3 +1,5 @@
+import { buildCastingHall, buildCogHall, buildStoreRoom } from './factoryHalls.mjs';
+import { piece } from './pieces.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 
 /** The walls stand 14 m to the left and right of the middle. */
@@ -5,7 +7,10 @@ const HALF = 14;
 const LAVA = -7;
 const CEILING = 14;
 
-/** Level 1: a foundry with presses, conveyor belts and a boiler hall. */
+/**
+ * Level 1: a foundry. Between the loading dock and the way out are three of its six halls. Each hall reaches from its
+ * front wall, which belongs to the piece before it, to the wall with the door to the next one.
+ */
 export function buildFactory() {
   const room = new RoomBuilder({
     name: 'The Foundry',
@@ -13,17 +18,30 @@ export function buildFactory() {
     killHeight: -6.4,
     sky: { color: '#6b4a34', light: '#ffeedd', ground: '#6a4c40', brightness: 3 },
     sun: { from: [16, 34, 12], color: '#ffcf94', brightness: 6 },
-    exit: { at: [0, 0, -93], size: [3.6, 4, 0.6] },
+    shuffle: {
+      from: [0, 0, 61],
+      pick: { hall: 3 },
+      pieces: { hall: ['press-hall', 'belt-hall', 'boiler-hall', 'casting-hall', 'cog-hall', 'store-room'] },
+      end: 'way-out',
+      usual: ['press-hall', 'belt-hall', 'boiler-hall'],
+    },
   });
-  room.box([0, -8, 5], [30, 1, 118], 'molten', { note: 'molten metal under everything' });
   buildLoadingDock(room);
-  buildPressHall(room);
-  buildBeltHall(room);
-  buildDuct(room);
-  buildBoilerHall(room);
-  buildWayOut(room);
+  room.pieces = {
+    'press-hall': piece({ from: [0, 0, 61], to: [0, 0, 12] }, molten(61, 12), buildPressHall),
+    'belt-hall': piece({ from: [0, 0, 12], to: [0, 0, -53] }, molten(12, -53), buildBeltHall, buildDuct),
+    'boiler-hall': piece({ from: [0, 0, -53], to: [0, 0, -89] }, buildBoilerHall),
+    'casting-hall': buildCastingHall(),
+    'cog-hall': buildCogHall(),
+    'store-room': buildStoreRoom(),
+    // The exit is low, so that its name plate is in view through the door in front of it.
+    'way-out': piece({ from: [0, 0, -89], exit: { at: [0, 0, -93], size: [3.6, 2.9, 0.6] } }, buildWayOut),
+  };
   return room;
 }
+
+/** Glowing metal under a hall. */
+export const molten = (back, front) => (room) => room.box([0, -8, (back + front) / 2], [30, 1, back - front], 'molten', { note: 'molten metal under everything' });
 
 /** Side walls and a ceiling with skylights and girders, from `back` to `front`. */
 export function hall(room, note, back, front, girders) {
@@ -42,7 +60,7 @@ export function hall(room, note, back, front, girders) {
   room.pipe([13.4, 9.5, z], length, 'z', 0.4, 'copper');
 }
 
-function crate(room, x, z, size, height = size, material = 'planks', more) {
+export function crate(room, x, z, size, height = size, material = 'planks', more) {
   room.box([x, 0, z], [size, height, size], material, more);
 }
 
@@ -62,13 +80,17 @@ function buildLoadingDock(room) {
   room.cog([0, 5.4, 76.3], 1.8, 12, 14, 'brass');
   room.cog([2.75, 4.5, 76.3], 1.05, 7, -24, 'copper');
   room.lamp([0, 6.6, 69], '#9dffd0', 1, 18);
+  buildDockWall(room);
+}
+
+function buildDockWall(room) {
+  room.wallWithDoorway(61.5, [-15, 15], [-8, CEILING], { width: 6, height: 5 }, 'brick', {
+    note: 'wall between loading dock and the first hall',
+    step: 'iron',
+  });
 }
 
 function buildPressHall(room) {
-  room.wallWithDoorway(61.5, [-15, 15], [-8, CEILING], { width: 6, height: 5 }, 'brick', {
-    note: 'wall between loading dock and press hall',
-    step: 'iron',
-  });
   hall(room, 'press hall: walls and ceiling', 61, 13, [54, 40.5, 28.5, 18]);
   room.box([0, -6, 55], [28, 6, 12], 'grate', { note: 'press hall: floors before and behind the lava' });
   room.box([0, -6, 18], [28, 6, 10], 'grate');
@@ -123,11 +145,11 @@ function buildPressHall(room) {
 
 
   room.wallWithDoorway(12.5, [-15, 15], [-8, CEILING], { width: 4, height: 4 }, 'brick', {
-    note: 'wall between press hall and belt hall',
+    note: 'press hall: its last wall',
     step: 'iron',
   });
-  room.add('switches', { note: 'press hall: opens the belt hall', name: 'press button', kind: 'button', at: [8, 6, 13], turn: 0 });
-  room.add('doors', { note: 'press hall to belt hall', at: [0, 0, 12.5], size: [4, 4, 0.5], material: 'iron', switches: ['press button'] });
+  room.add('switches', { note: 'press hall: opens the door to the next hall', name: 'press button', kind: 'button', at: [8, 6, 13], turn: 0 });
+  room.add('doors', { note: 'press hall to the next one', at: [0, 0, 12.5], size: [4, 4, 0.5], material: 'iron', switches: ['press button'] });
 
   room.add('checkpoints', { at: [0, 0, 58], radius: 6 });
   room.add('checkpoints', { at: [0, 0, 19], radius: 6 });
@@ -226,11 +248,11 @@ function buildBoilerHall(room) {
 
 
   room.wallWithDoorway(-88.5, [-15, 15], [-8, CEILING], { width: 4, height: 4 }, 'brick', {
-    note: 'wall between boiler hall and the way out',
+    note: 'boiler hall: its last wall',
     step: 'iron',
   });
-  room.add('switches', { note: 'boiler hall: one of two things for the exit', name: 'main valve', kind: 'button', at: [-14, 1.6, -79], turn: 90 });
-  room.add('doors', { note: 'boiler hall to the exit', at: [0, 0, -88.5], size: [4, 4, 0.5], material: 'brass', key: 'foundry key', switches: ['main valve'] });
+  room.add('switches', { note: 'boiler hall: one of two things for the door', name: 'main valve', kind: 'button', at: [-14, 1.6, -79], turn: 90 });
+  room.add('doors', { note: 'boiler hall to the next one', at: [0, 0, -88.5], size: [4, 4, 0.5], material: 'brass', key: 'foundry key', switches: ['main valve'] });
 
   room.add('checkpoints', { at: [0, 0, -56], radius: 5 });
   room.add('checkpoints', { at: [0, 0, -84], radius: 5 });
@@ -245,4 +267,5 @@ function buildWayOut(room) {
   room.box([4.5, 0, -92.5], [1, 8, 7], 'brick');
   room.box([0, 0, -95.5], [8, 8, 1], 'brick');
   room.box([0, 8, -92.5], [10, 1, 7], 'planks');
+  room.exitWall([-4, 4], [0, 8], 'brick', { note: 'the way out: wall around the door to the next level' });
 }

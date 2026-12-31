@@ -111,6 +111,11 @@ export class Ninja extends Enemy {
     this.reset();
   }
 
+  /** Of one blade. They fan out, so rarely more than one hits. */
+  get attack(): number {
+    return this.tuning.throw.damage;
+  }
+
   get middle(): Vector3 {
     return this.position.clone().setY(this.position.y + MIDDLE_HEIGHT);
   }
@@ -164,7 +169,7 @@ export class Ninja extends Enemy {
         this.fly();
         break;
       case 'landing':
-        this.turnTo(dt, prey.chest);
+        if (this.hunting) this.turnTo(dt, prey.chest);
         if (this.moodAge >= leap.recovery) this.become('ready');
         break;
       case 'vanishing':
@@ -217,6 +222,11 @@ export class Ninja extends Enemy {
   protected knockBack(push: Vector3): void {
     this.startled = true;
     if (this.mood === 'falling' || this.mood === 'dazed') this.velocity.addScaledVector(push, PUSH_SHARE);
+  }
+
+  /** It puts the blades away. */
+  protected override loseSight(): void {
+    if (this.mood === 'winding') this.become('ready');
   }
 
   private become(mood: Mood): void {
@@ -328,7 +338,7 @@ export class Ninja extends Enemy {
     this.exit = null;
     this.velocity.set(0, 0, 0);
     this.leapWait = this.tuning.leap.wait;
-    this.turnBy(this.turnTowards(chest));
+    if (this.hunting) this.turnBy(this.turnTowards(chest));
     this.become('appearing');
   }
 

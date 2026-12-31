@@ -20,11 +20,13 @@ interface Spot {
 
 /**
  * Changes the numbers of the tuning files in memory, which the rules read in every step. What you
- * keep forever comes first, and the upgrades of the round build on it, whatever you got first.
+ * keep forever comes first: what you built and then what you got for quests. The upgrades of the round
+ * build on that, whatever you got first.
  */
 export class TunedNumbers {
   private readonly spots = new Map<string, Spot[]>();
   private forever: readonly NumberChange[] = [];
+  private keepsakes: readonly NumberChange[] = [];
   private round: readonly NumberChange[] = [];
 
   constructor(private readonly tuning: UpgradableTuning) {}
@@ -41,6 +43,11 @@ export class TunedNumbers {
     this.apply();
   }
 
+  changeByKeepsakes(changes: readonly NumberChange[]): void {
+    this.keepsakes = changes;
+    this.apply();
+  }
+
   changeForRound(changes: readonly NumberChange[]): void {
     this.round = changes;
     this.apply();
@@ -48,7 +55,7 @@ export class TunedNumbers {
 
   private apply(): void {
     for (const { holder, key, original } of [...this.spots.values()].flat()) holder[key] = original;
-    for (const { number, times = 1, plus = 0 } of [...this.forever, ...this.round]) {
+    for (const { number, times = 1, plus = 0 } of [...this.forever, ...this.keepsakes, ...this.round]) {
       for (const { holder, key } of this.spots.get(number) ?? []) holder[key] = (holder[key] as number) * times + plus;
     }
   }

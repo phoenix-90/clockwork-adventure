@@ -74,8 +74,8 @@ describe('what enemies drop', () => {
   const count = (kind: string) => level.drops.lying.filter((drop) => drop.kind === kind).length;
 
   it('is 10 cogs and 5 EXP for big enemies, and 5 cogs and 2 EXP for small ones', () => {
-    const { spider, harpooner, samurai, drone, balloonMine, ninja } = tuning.enemiesTuning;
-    for (const { small, drops } of [spider, harpooner, samurai, drone, balloonMine, ninja]) {
+    const { spider, harpooner, samurai, diver, tallClock, drone, balloonMine, ninja, gull, mouse, inspector, suitcase } = tuning.enemiesTuning;
+    for (const { small, drops } of [spider, harpooner, samurai, diver, tallClock, drone, balloonMine, ninja, gull, mouse, inspector, suitcase]) {
       expect(drops).toEqual(small ? { cogs: 5, exp: 2 } : { cogs: 10, exp: 5 });
     }
   });
@@ -147,6 +147,19 @@ describe('what enemies drop', () => {
     wait(STEP_SECONDS);
     expect(level.finished).toBe(true);
     expect(progress).toMatchObject({ cogs: 5, exp: 2 });
+  });
+
+  it('is not what lies hidden in a room: that waits until somebody finds it, and is there again in the next round', () => {
+    setUp([], { cogPiles: [{ at: [0, 1, -12], cogs: 4 }] });
+    expect(count('cog')).toBe(4);
+    wait(dropsTuning.comesAfter + 3);
+    expect(progress.cogs).toBe(0);
+    expect(count('cog')).toBe(4);
+    level.player.teleport(new Vector3(0, 0.05, -11));
+    wait(2);
+    expect(progress.cogs).toBe(4);
+    level.restart();
+    expect(count('cog')).toBe(4);
   });
 
   it('is gone when the level starts again, but what you have is kept for the round to decide', () => {

@@ -69,6 +69,10 @@ export class Harpooner extends Walker {
     this.reset();
   }
 
+  get attack(): number {
+    return Math.max(this.tuning.harpoon.damage, this.tuning.strike.damage);
+  }
+
   /** From 0 to 1 while it aims. */
   get aiming(): number {
     return this.mood === 'aiming' ? Math.min(1, this.moodAge / this.tuning.harpoon.aimTime) : 0;
@@ -126,6 +130,12 @@ export class Harpooner extends Walker {
     this.harpoonWait = 0;
     this.pitch = 0;
     this.become('ready');
+  }
+
+  /** Whoever it has caught still flies towards it, but it lets go of them and does not strike. */
+  protected override loseSight(): void {
+    if (this.mood === 'aiming' || this.mood === 'winding') this.become('ready');
+    else if (this.mood === 'hauling') this.become('returning');
   }
 
   private become(mood: Mood): void {
@@ -200,7 +210,7 @@ export class Harpooner extends Walker {
     if (hit?.player) {
       harpoon.copy(hit.point);
       const pull = this.pullOn(prey);
-      if (battlefield.hurtPlayer(damage, pull, hit.point, this.middle)) {
+      if (battlefield.hurtPlayer(damage, pull, hit.point, this.middle, true, true)) {
         battlefield.events.emit({ type: 'harpoonCatches', point: hit.point });
         this.become('hauling');
       } else {

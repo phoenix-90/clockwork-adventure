@@ -2,6 +2,7 @@ import { AssetError } from './core/assets';
 import { Game } from './Game';
 import { element } from './ui/dom';
 import './ui/style.css';
+import './ui/frame.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const ui = document.querySelector<HTMLElement>('#ui')!;

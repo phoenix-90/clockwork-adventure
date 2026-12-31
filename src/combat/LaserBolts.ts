@@ -11,7 +11,7 @@ export interface BoltData {
   strike: Strike;
   hits: 'enemies' | 'player';
   /** What it looks like. A streak of light if left out. */
-  look?: 'blade';
+  look?: 'blade' | 'water';
 }
 
 /** One laser bolt in flight. */
@@ -32,6 +32,8 @@ export class Bolt {
 
 /** Moves all laser bolts and lets them hit things. */
 export class LaserBolts {
+  /** How fast the bolts of enemies are, as a share. The slow watch changes it. */
+  enemyPace = 1;
   private bolts: Bolt[] = [];
 
   constructor(private readonly battlefield: Battlefield) {}
@@ -41,12 +43,21 @@ export class LaserBolts {
   }
 
   shoot(data: BoltData): void {
-    this.bolts.push(new Bolt(data));
+    const { ally } = this.battlefield;
+    if (!ally || data.hits !== 'player') {
+      this.bolts.push(new Bolt(data));
+      return;
+    }
+    // From an enemy that fights for you. It must not hit itself.
+    const { strike } = data;
+    const bolt = new Bolt({ ...data, hits: 'enemies', strike: { ...strike, damage: strike.damage * ally.power, exact: true } });
+    bolt.struck.add(ally.hitBox);
+    this.bolts.push(bolt);
   }
 
   step(dt: number): void {
     this.bolts = this.bolts.filter((bolt) => !bolt.spent);
-    for (const bolt of this.bolts) this.fly(bolt, dt);
+    for (const bolt of this.bolts) this.fly(bolt, bolt.data.hits === 'player' ? dt * this.enemyPace : dt);
   }
 
   clear(): void {

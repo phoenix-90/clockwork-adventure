@@ -1,0 +1,80 @@
+{
+  "end": [0, 0, -36],
+
+  "boxes": [
+    { "note": "boiler hall: walls and ceiling", "at": [-14.5, -8, -17.5], "size": [1, 22, 35], "material": "brick" },
+    { "at": [-11, 14, -17.5], "size": [6, 1, 35], "material": "planks" },
+    { "at": [14.5, -8, -17.5], "size": [1, 22, 35], "material": "brick" },
+    { "at": [11, 14, -17.5], "size": [6, 1, 35], "material": "planks" },
+    { "at": [0, 14, -1], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -34], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -17.5], "size": [18, 0.3, 34], "material": "skylight" },
+    { "at": [0, 13.1, -7], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -27], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "boiler hall: floor", "at": [0, -8, -17.5], "size": [28, 8, 35], "material": "planks" },
+    { "note": "steps up to the boiler", "at": [9.5, 0, -7], "size": [2.8, 1.4, 2.8], "material": "brass" },
+    { "at": [11.6, 0, -11.4], "size": [2.8, 2.8, 2.8], "material": "brass" },
+    { "at": [11.6, 0, -16.4], "size": [2.8, 4.2, 2.8], "material": "brass" },
+    { "at": [10, 0, -21.4], "size": [2.8, 5.6, 2.8], "material": "brass" },
+    { "note": "walls and crates to hide behind", "at": [-8, 0, -9], "size": [6, 2.4, 0.8], "material": "brick" },
+    { "at": [-10, 0, -23], "size": [0.8, 2.4, 6], "material": "brick" },
+    { "at": [7, 0, -29], "size": [5, 2.4, 0.8], "material": "brick" },
+    { "at": [-11.6, 0, -4], "size": [2.2, 2.2, 2.2], "material": "planks" },
+    { "at": [-11.9, 0, -6.6], "size": [1.6, 1.6, 1.6], "material": "copper" },
+    { "note": "boiler hall: its last wall", "at": [-8.5, -8, -35.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [8.5, -8, -35.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [0, -8, -35.5], "size": [4, 8, 1], "material": "iron" },
+    { "at": [0, 4, -35.5], "size": [4, 10, 1], "material": "brick" }
+  ],
+
+  "cylinders": [
+    { "at": [-13.4, -9.9, -17.5], "radius": 0.4, "height": 35, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -11, -17.5], "radius": 0.25, "height": 35, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -8, -17.5], "radius": 0.4, "height": 35, "turn": [90, 0, 0], "material": "copper" },
+    { "note": "the great boiler, with the key on top", "at": [0, 0, -17], "radius": 4.5, "height": 7, "material": "copper" },
+    { "at": [0, 1.2, -17], "radius": 4.65, "height": 0.3, "material": "brass" },
+    { "at": [0, 5.6, -17], "radius": 4.65, "height": 0.3, "material": "brass" },
+    { "at": [-2.6, 7, -17], "radius": 0.6, "height": 7.4, "material": "iron" },
+    { "at": [-11.4, 0, -31.6], "radius": 1.8, "height": 5.5, "material": "copper" },
+    { "at": [-11.4, 5.5, -31.6], "radius": 0.5, "height": 8.9, "material": "iron" }
+  ],
+
+  "jets": [
+    { "note": "steam between the steps", "kind": "steam", "at": [11.6, 0, -13.9], "size": [2.6, 5.4, 1], "push": [0, 5, 0], "damage": 10, "on": 1.2, "off": 2.2 }
+  ],
+
+  "keys": [
+    { "note": "on the great boiler", "name": "foundry key", "at": [1, 8.2, -17], "color": "#ffc24a" }
+  ],
+
+  "lamps": [
+    { "at": [0, 11, -7], "color": "#ffb45e", "brightness": 2.6, "range": 26 },
+    { "at": [0, 10, -29], "color": "#ffb45e", "brightness": 2.2, "range": 24 },
+    { "at": [9, 3.4, -25], "color": "#ff8a4a", "brightness": 1, "range": 14 }
+  ],
+
+  "cogs": [
+    { "at": [-13.7, 8.4, -17], "radius": 3.2, "teeth": 14, "thickness": 0.384, "turn": [0, 90, 0], "spin": 14, "material": "brass" },
+    { "at": [5.6, 9, -34.7], "radius": 3, "teeth": 14, "thickness": 0.36, "turn": [0, 0, 0], "spin": 14, "material": "brass" },
+    { "at": [9.9, 7.2, -34.7], "radius": 1.9, "teeth": 9, "thickness": 0.228, "turn": [0, 0, 0], "spin": -21.8, "material": "copper" }
+  ],
+
+  "switches": [
+    { "note": "boiler hall: one of two things for the door", "name": "main valve", "kind": "button", "at": [-14, 1.6, -26], "turn": 90 }
+  ],
+
+  "doors": [
+    { "note": "boiler hall to the next one", "at": [0, 0, -35.5], "size": [4, 4, 0.5], "material": "brass", "key": "foundry key", "switches": ["main valve"] }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -3], "radius": 5 },
+    { "at": [0, 0, -31], "radius": 5 }
+  ],
+
+  "enemies": [
+    { "note": "boiler hall", "kind": "spider", "at": [-13.6, 5, -13] },
+    { "kind": "spider", "at": [13.6, 6, -31] },
+    { "kind": "drone", "at": [-6, 7, -27] }
+  ]
+}

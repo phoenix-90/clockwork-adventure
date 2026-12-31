@@ -1,18 +1,35 @@
-// The first version of every model, as a list of shapes. The player is in player-shapes.mjs,
+// The first version of every model, as a list of shapes. The player is in player-shapes.mjs, the people to talk to in person-shapes.mjs,
 // the enemies of the sky fleet in sky-shapes.mjs and captain-shapes.mjs, the samurai in
-// samurai-shapes.mjs, the ninja in ninja-shapes.mjs, and the hammer and cannon in weapon-shapes.mjs.
+// samurai-shapes.mjs, the ninja in ninja-shapes.mjs, the enemies of the village in diver-shapes.mjs and gull-shapes.mjs, those of the clocktower in clock-shapes.mjs and mouse-shapes.mjs, those of the night train in inspector-shapes.mjs, suitcase-shapes.mjs and train-shapes.mjs, the bosses in colossus-shapes.mjs, hourkeeper-shapes.mjs and crown-shapes.mjs, the giant mech in eva-shapes.mjs, and the weapons in weapon-shapes.mjs, revolver-shapes.mjs, workshop-shapes.mjs and new-weapon-shapes.mjs.
 // Measurements are in Blockbench units: 16 units are 1 metre.
 // Models look towards -Z. x is right, y is up.
 import { harpoonerParts } from './captain-shapes.mjs';
+import { coalParts, colossusParts } from './colossus-shapes.mjs';
+import { hourkeeperParts } from './hourkeeper-shapes.mjs';
+import { tallClockParts } from './clock-shapes.mjs';
+import { diverParts } from './diver-shapes.mjs';
+import { baronHatParts, crownParts, crownPistonParts, crownShellParts } from './crown-shapes.mjs';
+import { evaParts, giantDummyParts, missileParts } from './eva-shapes.mjs';
+import { gullParts } from './gull-shapes.mjs';
+import { inspectorParts } from './inspector-shapes.mjs';
+import { mouseParts } from './mouse-shapes.mjs';
 import { ninjaParts } from './ninja-shapes.mjs';
-import { dashLegsParts, jumpBootsParts } from './armor-shapes.mjs';
+import { chestPlateParts, dashLegsParts, gliderWingsParts, grappleLauncherParts, jumpBootsParts, powerGlovesParts, shockBeltParts } from './armor-shapes.mjs';
+import { ramShouldersParts, shadowCloakParts, spareHeartParts } from './new-armor-shapes.mjs';
+import { anvilBootsParts, clockworkOwlParts, mirrorPlatesParts, pressureEngineParts, slowWatchParts, steamSkatesParts } from './clockwork-armor-shapes.mjs';
+import { personParts, questCogParts } from './person-shapes.mjs';
 import { playerParts } from './player-shapes.mjs';
 import { potionParts } from './potion-shapes.mjs';
 import { gauntletParts, shopParts } from './shop-shapes.mjs';
+import { coinParts, pouchParts, revolverParts } from './revolver-shapes.mjs';
 import { samuraiParts } from './samurai-shapes.mjs';
+import { suitcaseParts } from './suitcase-shapes.mjs';
+import { brakeParts } from './train-shapes.mjs';
 import { balloonMineParts } from './sky-shapes.mjs';
-import { cannonParts, hammerParts } from './weapon-shapes.mjs';
+import { cannonParts, chainBladeParts, hammerParts, rifleParts, sawLauncherParts, swordParts } from './weapon-shapes.mjs';
 import { workbenchParts } from './workbench-shapes.mjs';
+import { clockworkBowParts, drillLanceParts, gramophoneParts, magnetCannonParts, pistonFistsParts, steelUmbrellaParts } from './new-weapon-shapes.mjs';
+import { bigWrenchParts, bombLauncherParts, furnaceThrowerParts, turretParts } from './workshop-shapes.mjs';
 import { box, group, degrees, rod, round, tube, wheel, ball, pipe, around, scroll } from './shapes.mjs';
 
 /** The head of a bolt on the side of the drone. */
@@ -174,39 +191,6 @@ function square(name, color, inner, outer, bottom, top, length = outer) {
   ];
 }
 
-/** The battery rack of the rifle leans outwards, around the drum that it sits on. */
-const RACK_TILT = 50;
-const RACK_PIVOT = [-1.4, 2, 0];
-
-/** Where a point of the upright rack ends up when the rack leans. */
-function leanWithRack([x, y, z]) {
-  const angle = (RACK_TILT * Math.PI) / 180;
-  const [dx, dy] = [x - RACK_PIVOT[0], y - RACK_PIVOT[1]];
-  return [
-    RACK_PIVOT[0] + dx * Math.cos(angle) - dy * Math.sin(angle),
-    RACK_PIVOT[1] + dx * Math.sin(angle) + dy * Math.cos(angle),
-    z,
-  ];
-}
-
-/** A box on the rack, as if the rack was upright. `pivot` is the point that it can grow from. */
-function onRack(name, color, from, to, pivot = RACK_PIVOT) {
-  const origin = leanWithRack(pivot);
-  const move = (corner) => corner.map((value, i) => value + origin[i] - pivot[i]);
-  return box(name, color, move(from), move(to), { origin, rotation: [0, 0, RACK_TILT] });
-}
-
-/** A glass tube of liquid between two brass caps. */
-function battery(name, z) {
-  return group(name, leanWithRack([-1.4, 2.35, z]), [
-    onRack('battery_cap', 'gold', [-2.35, 2.03, z - 0.32], [-2, 2.67, z + 0.32]),
-    onRack('battery_cap', 'gold', [-0.8, 2.03, z - 0.32], [-0.45, 2.67, z + 0.32]),
-    onRack('battery_pin', 'steel', [-0.45, 2.23, z - 0.12], [-0.3, 2.47, z + 0.12]),
-    onRack('matte_glass', 'glass', [-2, 2.13, z - 0.22], [-0.8, 2.57, z + 0.22]),
-    onRack('glow_liquid', 'rifleLaser', [-2, 2.08, z - 0.27], [-0.8, 2.62, z + 0.27], [-2, 2.35, z]),
-  ]);
-}
-
 /** A flat cog with teeth and a hub, facing along X or Y. The hub sticks out a little. */
 function gear(axis, color, hubColor, centre, radius, thickness) {
   const teeth = Array.from({ length: 5 }, (_, i) => {
@@ -257,194 +241,46 @@ export const models = {
   'tesla-gauntlet': gauntletParts(),
   'steam-hammer': hammerParts(),
   'scatter-cannon': cannonParts(),
+  'saw-launcher': sawLauncherParts(),
+  'chain-blade': chainBladeParts(),
+  'steam-revolver': revolverParts(),
+  'lucky-coin': coinParts(),
+  'furnace-thrower': furnaceThrowerParts(),
+  'bomb-launcher': bombLauncherParts(),
+  'big-wrench': bigWrenchParts(),
+  'clockwork-bow': clockworkBowParts(),
+  'steel-umbrella': steelUmbrellaParts(),
+  'drill-lance': drillLanceParts(),
+  'magnet-cannon': magnetCannonParts(),
+  'piston-fists': pistonFistsParts(),
+  gramophone: gramophoneParts(),
+  'clockwork-turret': turretParts(),
+  'coin-pouch': pouchParts(),
   'shop-stall': shopParts(),
   workbench: workbenchParts(),
   'heal-potion': potionParts(),
+  'grapple-launcher': grappleLauncherParts(),
   'jump-boots': jumpBootsParts(),
   'dash-legs': dashLegsParts(),
-  // The open back with the cables is on the left, the cutting edge on the right.
-  'laser-sword': [
-    // Handle, wrapped in crossed bands of gold.
-    box('grip', 'gunmetal', [-0.52, -0.52, -3.4], [0.52, 0.52, 5.2]),
-    ...onBothSides((side, plate) => [
-      plate('glow_line', 'swordLaser', [-0.05, -3.2], [0.05, 4.4], 0.45, 0.62),
-      ...[-1.9, -0.7, 0.5].flatMap((z) => [
-        rod('band', 'swordGold', [-0.4, side * 0.59, z], [0.4, side * 0.59, z + 1.2], 0.2, 0.12),
-        rod('band', 'swordGold', [0.4, side * 0.6, z], [-0.4, side * 0.6, z + 1.2], 0.2, 0.12),
-        rod('band', 'swordGold', [side * 0.59, -0.4, z], [side * 0.59, 0.4, z + 1.2], 0.12, 0.2),
-        rod('band', 'swordGold', [side * 0.6, 0.4, z], [side * 0.6, -0.4, z + 1.2], 0.12, 0.2),
-      ]),
-    ]),
-    ...[-2.8, 2.7].flatMap((z) => tube('band', 'swordGold', [0, 0, z], 0.7, 0.3)),
-
-    // Pommel: a big cog on each side, and a copper cap.
-    ...onBothSides((side) => [
-      ...gear('y', 'iron', 'swordGold', [0, side * 0.72, 5], 1.4, 0.26),
-      ...wheel('glow_hub', 'swordLaser', 'y', [0, side * 0.9, 5], 0.26, 0.2),
-    ]),
-    ...tube('cap_ring', 'swordGold', [0, 0, 5.9], 0.82, 0.5),
-    ...tube('cap', 'swordCopper', [0, 0, 6.7], 0.74, 1.3),
-
-    // Guard: a housing with a dome on the left, a cog on both sides, and feathers that fold.
-    box('housing', 'swordCopper', [-1.5, -0.8, -5.5], [2.1, 0.8, -3.3]),
-    box('housing_band', 'swordGold', [-1.58, -0.88, -3.65], [2.18, 0.88, -3.4]),
-    ...wheel('dome', 'swordCopper', 'y', [-1.6, 0, -4.7], 1.5, 1.3),
-    ...wheel('dome_fan', 'swordGold', 'y', [-1.6, 0, -4.7], 0.9, 1.56),
-    ...onBothSides((side) => [
-      ...gear('y', 'iron', 'swordGold', [0.6, side * 0.86, -4.6], 0.95, 0.2),
-      ...wheel('glow_hub', 'swordLaser', 'y', [0.6, side * 1, -4.6], 0.26, 0.2),
-    ]),
-    feather(1, [-2.4, 0, -4.2], -52, 4),
-    feather(2, [1.7, 0.1, -3.8], 62, 3.7),
-    feather(3, [1.4, -0.1, -3.5], 32, 3.7),
-
-    // Collar where the blade comes out, with three vials.
-    box('collar', 'swordCopper', [-1.45, -0.72, -8], [1.35, 0.72, -5.4]),
-    box('collar_band', 'swordGold', [-1.52, -0.78, -8.1], [1.42, 0.78, -7.85]),
-    ...onBothSides((side, plate) =>
-      [-5.95, -6.6, -7.25].flatMap((z) => vial(plate, 'gunmetal', -0.5, z, 0.9, 0.28, 0.72)),
-    ),
-
-    // The blade slides out of the collar, and its front part out of the back part.
-    group('blade', [0, 0, -8], [
-      box('works', 'darkIron', [-0.75, -0.28, -16], [0.4, 0.28, -8]),
-      box('edge', 'swordEdge', [0.3, -0.34, -14.4], [1.2, 0.34, -8]),
-      box('edge_sharp', 'swordEdge', [1.1, -0.15, -14.5], [1.5, 0.15, -8]),
-      ...onBothSides((side, plate) => [
-        plate('plate', 'swordCopper', [-0.95, -15.6], [0.85, -8], 0.3, 0.6),
-        plate('plate_end', 'swordCopper', [-0.95, -16.1], [0.5, -15.5], 0.3, 0.585),
-        plate('glow_line', 'swordLaser', [-1.01, -15.9], [-0.85, -8], 0.48, 0.67),
-        ...[-9.7, -9.35, -9].map((z) => plate('slot', 'darkIron', [0.1, z - 0.08], [0.6, z + 0.08], 0.5, 0.62)),
-      ]),
-      // Cogs in the open back, under glowing cables.
-      ...gear('y', 'iron', 'swordCopper', [-0.95, 0, -9.6], 0.85, 0.3),
-      ...gear('y', 'iron', 'swordGold', [-0.95, 0, -12.2], 0.85, 0.3),
-      ...pipe('glow_cable', 'swordLaser', [[-0.7, 0.2, -14], [-1.6, 0.22, -12.8], [-2.2, 0.24, -11.2], [-2, 0.22, -9.4], [-1.3, 0.2, -7.8]], 0.14),
-      ...pipe('glow_cable', 'swordLaser', [[-0.7, -0.2, -14.8], [-1.4, -0.22, -13.4], [-1.85, -0.24, -11.6], [-1.7, -0.22, -9.6], [-1.3, -0.2, -7.8]], 0.14),
-
-      group('blade_front', [0, 0, -14], [
-        box('works', 'darkIron', [-0.7, -0.27, -20.6], [0.4, 0.27, -14.2]),
-        box('edge', 'swordEdge', [0.3, -0.33, -20.4], [2.05, 0.33, -14]),
-        box('edge_sharp', 'swordEdge', [1.95, -0.14, -20.4], [2.4, 0.14, -14.6]),
-        rod('edge_step', 'swordEdge', [1.25, 0, -13.4], [2.2, 0, -14.8], 0.34, 0.26),
-        ...onBothSides((side, plate) => [
-          plate('belly', 'swordEdge', [-0.5, -20.5], [1.85, -14.1], 0.3, 0.5),
-          plate('belly_end', 'swordEdge', [-0.2, -21.3], [1.55, -20.4], 0.12, 0.48),
-          plate('belly_tip', 'swordEdge', [0.1, -21.9], [1, -21.2], 0.12, 0.46),
-          plate('front', 'swordCopper', [-1, -20], [-0.1, -16.6], 0.3, 0.6),
-          plate('glow_line', 'swordLaser', [-1.04, -19.8], [-0.9, -16.3], 0.48, 0.66),
-          ...[-18.5, -19.05, -19.6].flatMap((z) => vial(plate, 'swordCopper', -0.15, z, 0.8, 0.24, 0.56)),
-          ...gear('y', 'iron', 'swordCopper', [-0.55, side * 0.7, -17.2], 0.8, 0.18),
-        ]),
-        ...gear('y', 'swordCopper', 'swordGold', [-0.35, 0, -20.7], 1.2, 0.34),
-      ]),
-    ]),
-  ],
-  'steam-rifle': [
-    // The stock is an open wooden frame.
-    rod('matte_wrist', 'walnut', [0, 0.9, 0.4], [0, -0.7, 3.2], 1.2, 2.2),
-    rod('matte_top_rail', 'walnut', [0, 0.8, 1.8], [0, 0.8, 9.2], 1.2, 1),
-    rod('matte_low_rail', 'walnut', [0, -1.1, 2.4], [0, -4.4, 9.2], 1.2, 1),
-    box('matte_butt', 'walnut', [-0.6, -5, 8.6], [0.6, 1.3, 9.8]),
-    box('butt_plate', 'agedBrass', [-0.7, -5.2, 9.8], [0.7, 1.5, 10.3]),
-    box('butt_corner', 'gold', [-0.68, 0.1, 8.3], [0.68, 1.4, 9.9]),
-    box('butt_corner', 'gold', [-0.68, -5.1, 8.7], [0.68, -3.7, 9.9]),
-
-    // The steam bottle in the stock, and its valve.
-    ...ball('bottle', 'gunmetal', [0, -1.2, 6.6], 1.5),
-    rod('bottle_neck', 'agedBrass', [0, -1.1, 5.4], [0, -0.5, 4], 0.7),
-    ...wheel('valve', 'agedBrass', 'y', [0, -0.5, 4.2], 0.45, 1.7),
-    ...wheel('valve', 'copper', 'x', [0, -0.5, 4.2], 0.38, 2),
-    ...[-0.85, 0.85].flatMap((x) =>
-      pipe('valve_pipe', 'agedCopper', [[x, -0.5, 4.2], [x, 0.4, 2.6], [x, 1, 0.8]], 0.3),
-    ),
-
-    // The lever and the trigger.
-    ...pipe('lever', 'bronze', [[0, -0.6, -2.2], [0, -1.6, -2.3], [0, -2, -1.5], [0, -2, -0.4], [0, -1.6, 0.5]], 0.4),
-    ...pipe('lever', 'bronze', [[0, -1.6, 0.5], [0, -2.4, 1.1], [0, -3, 2.1], [0, -3, 3.1], [0, -2.4, 3.8], [0, -1.8, 3.3]], 0.4),
-    box('trigger', 'darkIron', [-0.15, -1.5, -1], [0.15, -0.4, -0.6]),
-
-    // The boiler drum in the middle.
-    box('frame', 'agedBrass', [-0.8, -0.7, -4.8], [0.8, 0.8, 1]),
-    ...tube('drum', 'agedCopper', [0, 1.2, -2.45], 1.6, 3.9),
-    ...tube('drum_ring', 'gold', [0, 1.2, -4.4], 1.75, 0.4),
-    ...tube('drum_ring', 'gold', [0, 1.2, -0.5], 1.75, 0.4),
-    ...tube('drum_cap', 'agedBrass', [0, 1.2, -0.2], 1.25, 1.6),
-    group('bolt', [0, 1.7, 2.4], [
-      ...tube('bolt', 'bronze', [0, 1.7, 1.6], 0.3, 3.2),
-      rod('bolt_handle', 'bronze', [0, 1.7, 2.4], [-1.3, 1.15, 2.6], 0.3),
-      ...ball('bolt_knob', 'bronze', [-1.5, 1.05, 2.62], 0.42),
-    ]),
-
-    // Left side: a rack with four batteries of glowing liquid, which show the charge.
-    onRack('rack', 'gunmetal', [-2.1, 1.65, -4.3], [-0.7, 2.1, -0.6]),
-    ...[-0.7, -1.6, -2.5, -3.4, -4.3].map((z) =>
-      onRack('rack_divider', 'gunmetal', [-2.05, 1.8, z - 0.09], [-0.75, 2.8, z + 0.09]),
-    ),
-    ...[-1.15, -2.05, -2.95, -3.85].map((z, i) => battery(`battery_${i + 1}`, z)),
-    box('name_plate', 'gold', [-1.7, 0.6, -3.6], [-1.5, 1.3, -1.8]),
-
-    // Right side: a pressure gauge.
-    ...wheel('gauge', 'agedBrass', 'x', [1.6, 1.2, -2.7], 1.45, 0.9),
-    ...wheel('gauge_ring', 'gold', 'x', [2.05, 1.2, -2.7], 1.25, 0.3),
-    ...wheel('matte_dial', 'white', 'x', [2.12, 1.2, -2.7], 0.95, 0.3),
-    group('needle', [2.3, 1.2, -2.7], [box('matte_needle', 'darkIron', [2.23, 1.1, -2.77], [2.37, 2, -2.63])]),
-    rod('crank', 'gunmetal', [1.7, 0.1, -1.6], [2.1, -1.5, -0.8], 0.4),
-
-    // The barrel, from back to front.
-    ...tube('barrel_drum', 'agedBrass', [0, 1.2, -5.4], 1.3, 1.6),
-    // It slides out of the drum, and its front part out of the back part.
-    group('barrel_back', [0, 1.2, -6], [
-      ...tube('barrel_core', 'darkIron', [0, 1.2, -8], 0.6, 4),
-      ...around(6, 1).map(([x, y]) => rod('cage', 'agedBrass', [x, 1.2 + y, -6], [x, 1.2 + y, -9.8], 0.26)),
-      ...tube('barrel_ring', 'gold', [0, 1.2, -9.9], 1.3, 0.5),
-      ...tube('barrel_jacket', 'agedCopper', [0, 1.2, -11.5], 1.15, 2.8),
-      ...tube('barrel_ring', 'gold', [0, 1.2, -13], 1.3, 0.5),
-      ...pipe('steam_pipe', 'agedCopper', [[-0.5, 2.6, -8.4], [-0.5, 2.6, -13.2], [-0.3, 1.9, -14.4]], 0.32),
-      ...pipe('tube_elbow', 'steel', [[0, -0.75, -9.8], [0, -0.75, -10.8], [0, 0.4, -11.6]], 0.7),
-      group('barrel_front', [0, 1.2, -13], [
-        ...tube('barrel_neck', 'agedBrass', [0, 1.2, -13.9], 0.9, 1.4),
-        ...tube('barrel', 'agedBrass', [0, 1.2, -16.9], 0.58, 4.8),
-        ...tube('barrel_ring', 'agedCopper', [0, 1.2, -16.4], 0.74, 0.5),
-        ...tube('muzzle_ring', 'gold', [0, 1.2, -19.3], 0.82, 0.5),
-        ...around(6, 0.62).map(([x, y]) =>
-          rod('muzzle_bar', 'agedBrass', [x, 1.2 + y, -19.3], [x, 1.2 + y, -21.2], 0.36),
-        ),
-        ...tube('glow_muzzle', 'rifleLaser', [0, 1.2, -20.2], 0.4, 1.9),
-        ...tube('muzzle_ring', 'agedBrass', [0, 1.2, -21.3], 0.8, 0.3),
-      ]),
-    ]),
-
-    // Pipes and a pressure tube along the barrel.
-    ...pipe('matte_hose', 'hose', [[-0.5, 2.5, -4.2], [-0.5, 2.75, -5.6], [-0.5, 2.6, -8.4]], 0.5),
-    ...[-5, -5.8, -6.6, -7.4, -8.2].map((z) =>
-      box('hose_rib', 'gunmetal', [-0.82, 2.34, z - 0.14], [-0.18, 2.98, z + 0.14]),
-    ),
-    ...tube('tube', 'steel', [0, -0.75, -7.6], 0.6, 4.6),
-    ...[-5.6, -6.4, -7.2].flatMap((z) => tube('tube_rib', 'gunmetal', [0, -0.75, z], 0.72, 0.35)),
-
-    // The scope, carried by golden scrolls.
-    // They swing up from the right side.
-    group('sight', [0.9, 2.4, -2.6], [
-      ...tube('scope', 'agedCopper', [0, 4.1, -2.6], 0.58, 6.8),
-      ...tube('scope_end', 'agedBrass', [0, 4.1, -6.1], 0.78, 1.2),
-      ...tube('scope_end', 'agedBrass', [0, 4.1, 0.9], 0.74, 1),
-      ...tube('scope_ring', 'gold', [0, 4.1, -4.2], 0.7, 0.4),
-      ...tube('scope_ring', 'gold', [0, 4.1, -1], 0.7, 0.4),
-      ...tube('matte_lens', 'glass', [0, 4.1, -6.6], 0.6, 0.5),
-      ...tube('matte_lens', 'glass', [0, 4.1, 1.3], 0.55, 0.5),
-      ...wheel('scope_knob', 'gold', 'y', [0, 4.9, -2.6], 0.4, 0.6),
-      ...[-0.72, 0.72].flatMap((x) => [
-        ...scroll('scroll', 'gold', [x, 3.6, -4.1], 1.15, -90, 1),
-        ...scroll('scroll', 'gold', [x, 3.6, -1.1], 1.15, -90, -1),
-        ...pipe('scroll_stem', 'gold', [[x, 2.4, -2.6], [x, 4.9, -2.6]], 0.26),
-        ...pipe('scroll_leaf', 'gold', [[x, 4.4, -3.3], [x, 5.3, -2.6], [x, 4.4, -1.9]], 0.22),
-        ...pipe('scroll_foot', 'gold', [[x, 3.1, -5.6], [x, 2.5, -4.1], [x, 2.6, -2.6], [x, 2.5, -1.1], [x, 3.1, 0.4]], 0.24),
-      ]),
-    ]),
-  ],
+  'power-gloves': powerGlovesParts(),
+  'chest-plate': chestPlateParts(),
+  'glider-wings': gliderWingsParts(),
+  'shock-belt': shockBeltParts(),
+  'ram-shoulders': ramShouldersParts(),
+  'spare-heart': spareHeartParts(),
+  'shadow-cloak': shadowCloakParts(),
+  'slow-watch': slowWatchParts(),
+  'mirror-plates': mirrorPlatesParts(),
+  'pressure-engine': pressureEngineParts(),
+  'clockwork-owl': clockworkOwlParts(),
+  'steam-skates': steamSkatesParts(),
+  'anvil-boots': anvilBootsParts(),
+  'laser-sword': swordParts(),
+  'steam-rifle': rifleParts(),
 
   player: playerParts(),
+  person: personParts(),
+  'quest-cog': questCogParts(),
 
   'steam-spider': [
     box('rail', 'steel', [-2.2, 6.2, -8.6], [2.2, 8.4, 4.6]),
@@ -544,6 +380,22 @@ export const models = {
   harpooner: harpoonerParts,
   samurai: samuraiParts,
   ninja: ninjaParts,
+  'rusty-diver': diverParts,
+  'clockwork-gull': gullParts,
+  'tall-clock': tallClockParts,
+  'windup-mouse': mouseParts,
+  'furnace-colossus': colossusParts,
+  'ticket-inspector': inspectorParts,
+  'snapping-suitcase': suitcaseParts,
+  hourkeeper: hourkeeperParts,
+  'burning-coal': coalParts,
+  'crown-engine': crownParts,
+  'crown-piston': crownPistonParts,
+  'crown-shell': crownShellParts,
+  'baron-hat': baronHatParts,
+  'eva-unit-zx': evaParts,
+  'eva-missile': missileParts,
+  'giant-dummy': giantDummyParts,
 
   'target-dummy': [
     box('foot', 'iron', [-5, 0, -5], [5, 1.2, 5]),
@@ -603,6 +455,8 @@ export const models = {
       ...round('knob_cap', 'red', [0, 0, -4.7], 2.6, 0.6),
     ]),
   ],
+
+  'brake-lever': brakeParts,
 
   // Its centre is the middle of the key, because it floats.
   'door-key': [

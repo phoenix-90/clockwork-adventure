@@ -1,0 +1,100 @@
+{
+  "end": [0, 0, -48],
+
+  "boxes": [
+    { "note": "molten metal under everything", "at": [0, -8, -24], "size": [30, 1, 48], "material": "molten" },
+    { "note": "cog hall: walls and ceiling", "at": [-14.5, -8, -23.5], "size": [1, 22, 47], "material": "brick" },
+    { "at": [-11, 14, -23.5], "size": [6, 1, 47], "material": "planks" },
+    { "at": [14.5, -8, -23.5], "size": [1, 22, 47], "material": "brick" },
+    { "at": [11, 14, -23.5], "size": [6, 1, 47], "material": "planks" },
+    { "at": [0, 14, -1], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -46], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -23.5], "size": [18, 0.3, 46], "material": "skylight" },
+    { "at": [0, 13.1, -5], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -18.5], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -30.5], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -43], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "cog hall: floors before and behind the lava", "at": [0, -6, -4.5], "size": [28, 6, 9], "material": "grate" },
+    { "at": [0, -6, -42.5], "size": [28, 6, 9], "material": "grate" },
+    { "at": [-5, 11, -18.5], "size": [18, 0.7, 0.7], "material": "brass" },
+    { "at": [-5, 11, -30.5], "size": [18, 0.7, 0.7], "material": "brass" },
+    { "note": "cog hall: its last wall", "at": [-8.5, -8, -47.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [8.5, -8, -47.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [0, -8, -47.5], "size": [4, 8, 1], "material": "iron" },
+    { "at": [0, 4, -47.5], "size": [4, 10, 1], "material": "brick" },
+    { "note": "cog hall: crates", "at": [11, 0, -3.6], "size": [2.4, 2.4, 2.4], "material": "planks" },
+    { "at": [11.6, 0, -6.4], "size": [1.6, 1.6, 1.6], "material": "copper" },
+    { "at": [-10.6, 0, -43.4], "size": [2.2, 2.2, 2.2], "material": "brass" }
+  ],
+
+  "cylinders": [
+    { "at": [-13.4, -15.9, -23.5], "radius": 0.4, "height": 47, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -17, -23.5], "radius": 0.25, "height": 47, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -14, -23.5], "radius": 0.4, "height": 47, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [0, -7, -12.4], "radius": 0.7, "height": 6.4, "material": "iron" },
+    { "solid": false, "at": [0, -7, -12.4], "radius": 1.2, "height": 1.2, "material": "brass" },
+    { "at": [-5.2, -7, -18.5], "radius": 0.7, "height": 7.2, "material": "iron" },
+    { "solid": false, "at": [-5.2, -7, -18.5], "radius": 1.2, "height": 1.2, "material": "brass" },
+    { "at": [1, -7, -24], "radius": 0.7, "height": 8, "material": "iron" },
+    { "solid": false, "at": [1, -7, -24], "radius": 1.2, "height": 1.2, "material": "brass" },
+    { "at": [-4.4, -7, -30.5], "radius": 0.7, "height": 7.2, "material": "iron" },
+    { "solid": false, "at": [-4.4, -7, -30.5], "radius": 1.2, "height": 1.2, "material": "brass" },
+    { "at": [1.4, -7, -35], "radius": 0.7, "height": 6.4, "material": "iron" },
+    { "solid": false, "at": [1.4, -7, -35], "radius": 1.2, "height": 1.2, "material": "brass" },
+    { "at": [9, -7, -24], "radius": 0.7, "height": 8, "material": "iron" },
+    { "solid": false, "at": [9, -7, -24], "radius": 1.2, "height": 1.2, "material": "brass" },
+    { "at": [-11.4, 0, -4], "radius": 1.7, "height": 5.6, "material": "copper" },
+    { "at": [-11.4, 5.6, -4], "radius": 0.5, "height": 8.8, "material": "iron" }
+  ],
+
+  "turntables": [
+    { "note": "cog hall: turning cogs", "at": [0, -0.6, -12.4], "radius": 3, "height": 0.6, "teeth": 15, "spin": 26, "material": "brass" },
+    { "at": [-5.2, 0.2, -18.5], "radius": 3, "height": 0.6, "teeth": 15, "spin": -30, "material": "brass" },
+    { "at": [1, 1, -24], "radius": 3.2, "height": 0.6, "teeth": 16, "spin": 28, "material": "brass" },
+    { "at": [-4.4, 0.2, -30.5], "radius": 3, "height": 0.6, "teeth": 15, "spin": -30, "material": "brass" },
+    { "at": [1.4, -0.6, -35], "radius": 2.8, "height": 0.6, "teeth": 14, "spin": 26, "material": "brass" },
+    { "at": [9, 1, -24], "radius": 2.8, "height": 0.6, "teeth": 14, "spin": -34, "material": "brass" }
+  ],
+
+  "pendulums": [
+    { "note": "cog hall: pendulums", "at": [-5.2, 10, -18.5], "length": 7.5, "radius": 1.5, "thickness": 0.8, "along": "x", "swing": 34, "every": 3.4, "damage": 20, "material": "gold", "delay": 0 },
+    { "at": [-4.4, 10, -30.5], "length": 7.5, "radius": 1.5, "thickness": 0.8, "along": "x", "swing": 34, "every": 3.4, "damage": 20, "material": "gold", "delay": 1.2 }
+  ],
+
+  "keys": [
+    { "note": "cog hall: over the cog beside the way", "name": "cog key", "at": [9, 2.8, -24], "color": "#8fe0ff" }
+  ],
+
+  "doors": [
+    { "note": "cog hall to the next one", "at": [0, 0, -47.5], "size": [4, 4, 0.5], "material": "iron", "key": "cog key" }
+  ],
+
+  "cogs": [
+    { "note": "cog hall: on the walls", "at": [-13.6, 6, -13], "radius": 4, "teeth": 20, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": 10, "material": "brass" },
+    { "at": [-13.6, 9.4, -19.4], "radius": 2.8, "teeth": 14, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": -14.3, "material": "copper" },
+    { "at": [13.6, 7, -34], "radius": 4.2, "teeth": 21, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": -10, "material": "copper" },
+    { "at": [13.6, 3.6, -40], "radius": 2.6, "teeth": 13, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": 16, "material": "brass" }
+  ],
+
+  "lava": [
+    { "note": "cog hall", "at": [0, -7, -23.5], "size": [24, 26], "blobs": 5 }
+  ],
+
+  "lamps": [
+    { "at": [0, -5.5, -23.5], "color": "#ff6a1e", "brightness": 3, "range": 26 },
+    { "at": [0, 10, -5], "color": "#ffb45e", "brightness": 2.2, "range": 24 },
+    { "at": [4, 9, -25], "color": "#6fd8ff", "brightness": 1.4, "range": 20 },
+    { "at": [0, 10, -42], "color": "#ffb45e", "brightness": 2.2, "range": 24 }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -4], "radius": 4.6 },
+    { "at": [0, 0, -42.5], "radius": 4.4 }
+  ],
+
+  "enemies": [
+    { "note": "cog hall", "kind": "drone", "at": [8, 7, -14] },
+    { "kind": "drone", "at": [6, 7, -36] },
+    { "kind": "spider", "at": [13.6, 5, -43] }
+  ]
+}

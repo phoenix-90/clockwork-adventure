@@ -1,6 +1,9 @@
 import { Matrix4, Quaternion, Vector3, type Object3D } from 'three';
 import { findPart, type ModelLibrary } from '../render/ModelLibrary';
-import { applyLook, PLAYER_MODEL, type CharacterLook } from './characterLook';
+import { DEFAULT_SETTINGS } from '../core/Settings';
+import { PLAYER_MODEL } from './characterLook';
+import { CoatTails } from './CoatTails';
+import { armorFit, dressPlayer, type ArmorFit, type PlayerLook } from './outfitLook';
 
 /** The middle of the hand, seen from the elbow. */
 export const HAND = new Vector3(0, -0.28, 0);
@@ -27,10 +30,15 @@ export class PlayerRig {
   /** Height of the hips and of the body when standing up straight. */
   private readonly restHeight: number;
   private readonly restDepth: { hips: number; body: number };
+  /** Only the player has a coat that swings. */
+  private readonly coat: CoatTails | null = null;
+  private readonly fitters: ((fit: ArmorFit) => void)[] = [];
+  private fit: ArmorFit = armorFit(DEFAULT_SETTINGS.outfit);
 
-  constructor(library: ModelLibrary) {
-    this.group = library.create(PLAYER_MODEL);
-    const part = (name: string) => findPart(this.group, name, PLAYER_MODEL);
+  /** `model` can be another one with the same groups. */
+  constructor(library: ModelLibrary, model = PLAYER_MODEL) {
+    this.group = library.create(model);
+    const part = (name: string) => findPart(this.group, name, model);
     const leg = (side: Side) => ({ upper: part(`${side}_leg`), lower: part(`${side}_shin`), end: part(`${side}_foot`) });
     const arm = (side: Side) => ({ upper: part(`${side}_arm`), lower: part(`${side}_forearm`), end: part(`${side}_hand`) });
     this.hips = part('hips');
@@ -41,10 +49,29 @@ export class PlayerRig {
     for (const side of SIDES) this.arms[side].upper.rotation.order = 'YXZ';
     this.restHeight = this.hips.position.y;
     this.restDepth = { hips: this.hips.position.z, body: this.body.position.z };
+    if (model !== PLAYER_MODEL) return;
+    this.coat = new CoatTails(
+      SIDES.map((side) => ({ leg: this.legs[side], front: part(`${side}_coat_front`), back: part(`${side}_coat_back`), side: side === 'left' ? -1 : 1 })),
+    );
+    // The model has the clothes of everybody in it.
+    this.applyLook(DEFAULT_SETTINGS);
   }
 
-  applyLook(look: Readonly<CharacterLook>): void {
-    applyLook(this.group, look);
+  applyLook(look: Readonly<PlayerLook>): void {
+    dressPlayer(this.group, look);
+    this.fit = armorFit(look.outfit);
+    for (const fitter of this.fitters) fitter(this.fit);
+  }
+
+  /** Calls the listener now and whenever the clothes under the armor change. */
+  watchFit(fitter: (fit: ArmorFit) => void): void {
+    this.fitters.push(fitter);
+    fitter(this.fit);
+  }
+
+  /** Lets a long coat hang around the legs. Call after they have moved. `speed` is over the floor, in m/s. `lying` is 1 when you lie down. */
+  swingCoat(seconds: number, speed: number, lying = 0): void {
+    this.coat?.update(seconds, speed, lying);
   }
 
   /** Moves everything except the feet's goal up or down, in metres. */

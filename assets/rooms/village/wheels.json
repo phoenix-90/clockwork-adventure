@@ -1,0 +1,140 @@
+{
+  "end": [0, 0, -38],
+
+  "wheels": [
+    { "note": "wheels: up to the mill", "at": [0, 4.4, -4.9], "along": "z", "size": [4, 0.4, 2.6], "paddles": true, "radius": 5.6, "floors": 6, "spin": 22, "material": "dark wood", "floor": "drift wood" },
+    { "note": "wheels: down from the mill", "at": [0, 4.4, -28.8], "along": "z", "size": [4, 0.4, 2.6], "paddles": true, "radius": 5.6, "floors": 6, "spin": 22, "material": "dark wood", "floor": "drift wood" }
+  ],
+
+  "boxes": [
+    { "solid": false, "turn": [11, 0, 0], "note": "wheels: frames", "at": [-4.3, -9, -6.2], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "turn": [-11, 0, 0], "at": [-4.3, -9, -3.6], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "at": [-4.3, 3.8, -4.9], "size": [1.1, 1.1, 1.1], "material": "brass" },
+    { "solid": false, "turn": [11, 0, 0], "at": [4.3, -9, -6.2], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "turn": [-11, 0, 0], "at": [4.3, -9, -3.6], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "at": [4.3, 3.8, -4.9], "size": [1.1, 1.1, 1.1], "material": "brass" },
+    { "note": "wheels: the mill", "at": [0, 7.8, -16.85], "size": [12, 0.4, 9.5], "material": "drift wood" },
+    { "solid": false, "at": [-5.8, 7.45, -16.85], "size": [0.4, 0.36, 9.4], "material": "dark wood" },
+    { "solid": false, "at": [0, 7.45, -21.4], "size": [11.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [5.8, 7.45, -16.85], "size": [0.4, 0.36, 9.4], "material": "dark wood" },
+    { "solid": false, "at": [0, 7.45, -12.3], "size": [11.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [-5.65, 5.8, -21.25], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [-5.65, 5.8, -16.85], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [-5.65, 5.8, -12.45], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [0, 5.8, -21.25], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [0, 5.8, -12.45], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [5.65, 5.8, -21.25], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [5.65, 5.8, -16.85], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [5.65, 5.8, -12.45], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "note": "wheels: house of the miller", "at": [-9.9, 8.2, -17.4], "size": [7.6, 6.4, 8.4], "material": "orange paint" },
+    { "solid": false, "at": [-13.62, 8.2, -21.52], "size": [0.34, 6.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-13.62, 8.2, -13.28], "size": [0.34, 6.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-6.18, 8.2, -21.52], "size": [0.34, 6.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-6.18, 8.2, -13.28], "size": [0.34, 6.4, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [-9.9, 8.2, -17.4], "size": [7.76, 0.3, 8.56], "material": "dark wood" },
+    { "solid": false, "at": [-9.9, 14.3, -17.4], "size": [7.76, 0.3, 8.56], "material": "dark wood" },
+    { "solid": false, "at": [-9.842, 9.15, -21.63], "size": [1.8, 1.6, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-9.842, 9.3, -21.63], "size": [1.5, 1.3, 0.18], "material": "amber window" },
+    { "solid": false, "at": [-13.73, 9.15, -16.987], "size": [0.1, 1.6, 1.8], "material": "dark wood" },
+    { "solid": false, "at": [-13.73, 9.3, -16.987], "size": [0.18, 1.3, 1.5], "material": "amber window" },
+    { "solid": false, "at": [-9.842, 9.15, -13.17], "size": [1.8, 1.6, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-9.842, 9.3, -13.17], "size": [1.5, 1.3, 0.18], "material": "amber window" },
+    { "solid": false, "at": [-6.07, 9.15, -16.987], "size": [0.1, 1.6, 1.8], "material": "dark wood" },
+    { "solid": false, "at": [-6.07, 9.3, -16.987], "size": [0.18, 1.3, 1.5], "material": "amber window" },
+    { "solid": false, "at": [-13.73, 12.35, -16.987], "size": [0.1, 1.6, 1.8], "material": "dark wood" },
+    { "solid": false, "at": [-13.73, 12.5, -16.987], "size": [0.18, 1.3, 1.5], "material": "amber window" },
+    { "solid": false, "at": [-9.842, 12.35, -13.17], "size": [1.8, 1.6, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-9.842, 12.5, -13.17], "size": [1.5, 1.3, 0.18], "material": "amber window" },
+    { "solid": false, "at": [-6.07, 12.35, -16.987], "size": [0.1, 1.6, 1.8], "material": "dark wood" },
+    { "solid": false, "at": [-6.07, 12.5, -16.987], "size": [0.18, 1.3, 1.5], "material": "amber window" },
+    { "solid": false, "at": [-13.35, 5.8, -21.25], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [-13.35, 5.8, -13.55], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [-6.45, 5.8, -21.25], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "solid": false, "at": [-6.45, 5.8, -13.55], "size": [0.5, 0.3, 0.5], "material": "brass" },
+    { "at": [-4.1, 9.06, -21.4], "size": [3.4, 0.14, 0.14], "material": "drift wood" },
+    { "at": [-4.1, 8.62, -21.4], "size": [3.4, 0.09, 0.09], "material": "dark wood" },
+    { "at": [-2.4, 8.2, -21.4], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-5.8, 8.2, -21.4], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [4.1, 9.06, -21.4], "size": [3.4, 0.14, 0.14], "material": "drift wood" },
+    { "at": [4.1, 8.62, -21.4], "size": [3.4, 0.09, 0.09], "material": "dark wood" },
+    { "at": [2.4, 8.2, -21.4], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [5.8, 8.2, -21.4], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "solid": false, "at": [-5.05, 11.3, -12.7], "size": [0.9, 0.1, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-4.7, 10.5, -12.7], "size": [0.42, 0.6, 0.42], "material": "lantern" },
+    { "solid": false, "turn": [11, 0, 0], "at": [-4.3, -9, -30.1], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "turn": [-11, 0, 0], "at": [-4.3, -9, -27.5], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "at": [-4.3, 3.8, -28.8], "size": [1.1, 1.1, 1.1], "material": "brass" },
+    { "solid": false, "turn": [11, 0, 0], "at": [4.3, -9, -30.1], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "turn": [-11, 0, 0], "at": [4.3, -9, -27.5], "size": [0.5, 13.9, 0.5], "material": "dark wood" },
+    { "solid": false, "at": [4.3, 3.8, -28.8], "size": [1.1, 1.1, 1.1], "material": "brass" },
+    { "note": "wheels: pier behind the second wheel", "at": [0, -0.4, -35.85], "size": [10, 0.4, 4.3], "material": "drift wood" },
+    { "solid": false, "at": [-4.8, -0.75, -35.85], "size": [0.4, 0.36, 4.2], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -37.8], "size": [9.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [4.8, -0.75, -35.85], "size": [0.4, 0.36, 4.2], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -33.9], "size": [9.9, 0.36, 0.4], "material": "dark wood" },
+    { "at": [-4.85, 0.86, -35.85], "size": [0.14, 0.14, 3.9], "material": "drift wood" },
+    { "at": [-4.85, 0.42, -35.85], "size": [0.09, 0.09, 3.9], "material": "dark wood" },
+    { "at": [-4.85, 0, -37.8], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-4.85, 0, -35.85], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-4.85, 0, -33.9], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [4.85, 0.86, -35.85], "size": [0.14, 0.14, 3.9], "material": "drift wood" },
+    { "at": [4.85, 0.42, -35.85], "size": [0.09, 0.09, 3.9], "material": "dark wood" },
+    { "at": [4.85, 0, -37.8], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [4.85, 0, -35.85], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [4.85, 0, -33.9], "size": [0.2, 1.06, 0.2], "material": "dark wood" }
+  ],
+
+  "cylinders": [
+    { "solid": false, "at": [-5.65, -9, -21.25], "radius": 0.233, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [-5.65, -9, -16.85], "radius": 0.26, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [-5.65, -9, -12.45], "radius": 0.271, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [0, -9, -21.25], "radius": 0.222, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [0, -9, -12.45], "radius": 0.277, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [5.65, -9, -21.25], "radius": 0.259, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [5.65, -9, -16.85], "radius": 0.235, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [5.65, -9, -12.45], "radius": 0.22, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [-13.35, -9, -21.25], "radius": 0.233, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [-13.35, -9, -13.55], "radius": 0.26, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [-6.45, -9, -21.25], "radius": 0.222, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [-6.45, -9, -13.55], "radius": 0.268, "height": 16.8, "material": "dark wood" },
+    { "solid": false, "at": [-12.484, 14.6, -16.48], "radius": 0.28, "height": 2.8, "material": "copper" },
+    { "solid": false, "at": [-12.484, 17.4, -16.48], "radius": 0.4, "height": 0.35, "material": "dark bronze" },
+    { "at": [4.6, 8.2, -20.2], "radius": 0.6, "height": 1.3, "material": "copper" },
+    { "at": [-5.4, 8.2, -12.7], "radius": 0.1, "height": 3.3, "material": "dark wood" },
+    { "solid": false, "at": [-4.65, -9, -37.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-4.65, -9, -34.05], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [0, -9, -37.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [0, -9, -34.05], "radius": 0.219, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [4.65, -9, -37.65], "radius": 0.247, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [4.65, -9, -34.05], "radius": 0.21, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [13, -3.2, -21], "radius": 0.09, "height": 5.4, "material": "dark wood" }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 8.2, -16], "radius": 3.6 },
+    { "at": [0, 0, -36], "radius": 2.6 }
+  ],
+
+  "cogs": [
+    { "at": [-5.95, 12.4, -17], "radius": 1.9, "teeth": 14, "thickness": 0.228, "turn": [0, 90, 0], "spin": 18, "material": "brass" }
+  ],
+
+  "tapers": [
+    { "turn": [0, 0, -0.376], "at": [-9.9, 14.5, -17.4], "size": [9.1, 1.5, 9.9], "top": [4.56, 5.04], "material": "rose copper" },
+    { "solid": false, "turn": [0, 0, -0.602], "at": [-9.919, 15.9, -17.4], "size": [4.712, 1.7, 5.208], "top": [0.4, 2.52], "material": "rose copper" },
+    { "solid": false, "at": [-4.7, 11.1, -12.7], "size": [0.6, 0.24, 0.6], "top": [0.1, 0.1], "material": "brass" },
+    { "solid": false, "turn": [0, -15, 0], "at": [13.1, -1.6, -21], "size": [0.1, 3.4, 2.6], "top": [0.06, 0.2], "material": "blue canvas" }
+  ],
+
+  "smoke": [
+    { "at": [-12.484, 18, -16.48], "push": [2.4, 4.6, 1], "size": 1.1 }
+  ],
+
+  "lamps": [
+    { "at": [-4.7, 10.8, -12.7], "color": "#ffb860", "brightness": 1.3, "range": 18 }
+  ],
+
+  "hulls": [
+    { "at": [13, -3.75, -21], "size": [2.2, 1.3, 3.6], "bow": 1.5, "material": "drift wood", "trim": "dark wood", "turn": [0, -15, 0], "solid": false }
+  ]
+}

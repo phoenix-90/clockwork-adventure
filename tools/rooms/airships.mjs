@@ -1,4 +1,6 @@
 import { airship, cabin, distantShip } from './airship.mjs';
+import { buildCargoShip, buildGreenhouseShip, buildWreck } from './airshipsMore.mjs';
+import { piece } from './pieces.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 import { cloud, scatter } from './scenery.mjs';
 
@@ -6,7 +8,11 @@ import { cloud, scatter } from './scenery.mjs';
 const LOST_BELOW = -24;
 const CLOUD_TOPS = -17;
 
-/** Level 2: a fleet of airships above the clouds, joined by planks, lifts, wind and rafts. */
+/**
+ * Level 2: a fleet of airships above the clouds, joined by planks, lifts, wind and rafts. Between the dock ship and the
+ * flagship are three of the six other ships. Each of them comes with the way to it, which starts at the tip of the bow
+ * of the ship before it, and ends at the tip of its own bow.
+ */
 export function buildAirships() {
   const room = new RoomBuilder({
     name: 'The Sky Fleet',
@@ -14,36 +20,47 @@ export function buildAirships() {
     killHeight: LOST_BELOW,
     sky: { color: '#e9a06c', top: '#5d5486', light: '#ffe6cc', ground: '#a06a70', brightness: 2.3 },
     sun: { from: [-24, 20, 16], color: '#ffc07c', brightness: 4.4 },
-    exit: { at: [0, 8, -88.4], size: [3, 3.4, 0.6] },
+    shuffle: {
+      from: [0, 0, 47],
+      pick: { ship: 3 },
+      pieces: { ship: ['plank-ship', 'lift-ship', 'wind-ship', 'greenhouse-ship', 'cargo-ship', 'wreck'] },
+      end: 'flagship',
+      usual: ['plank-ship', 'lift-ship', 'wind-ship'],
+    },
   });
   buildClouds(room);
   buildDockShip(room);
-  buildFirstShip(room);
-  buildSecondShip(room);
-  buildThirdShip(room);
-  buildFlagship(room);
-  buildEngineShip(room);
-  buildCranePlatform(room);
+  room.pieces = {
+    'plank-ship': piece({ from: [0, 0, 47], to: [0, 0, 6] }, buildPlank, buildFirstShip),
+    'lift-ship': piece({ from: [8, 0, 19.9], to: [28, 5, -3] }, buildSecondShip),
+    'wind-ship': piece({ from: [28, 5, -3], to: [28, 15, -43] }, buildThirdShip),
+    'greenhouse-ship': buildGreenhouseShip(),
+    'cargo-ship': buildCargoShip(),
+    wreck: buildWreck(),
+    // The exit is low, so that its name plate is in view through the door in front of it.
+    flagship: piece({ from: [28, 15, -43], exit: { at: [0, 8, -88.4], size: [3, 2.9, 0.6] } }, buildRafts, buildFlagship, buildEngineShip, buildCranePlatform),
+  };
   return room;
 }
 
 function buildClouds(room) {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     const wide = 34 + scatter(i, 1) * 34;
     const high = 9 + scatter(i, 2) * 6;
     const at = [(i % 8) * 28 - 98 + scatter(i, 3) * 16, CLOUD_TOPS - high / 2 - scatter(i, 4) * 3, 108 - Math.floor(i / 8) * 34 + scatter(i, 5) * 16];
     room.ball(at, [wide, high, wide * (0.6 + scatter(i, 6) * 0.4)], 'cloud', { ...(i === 0 ? { note: 'sea of clouds' } : {}), solid: false });
   }
-  const high = [[-42, 14, 30], [48, 24, 44], [58, 6, -20], [-50, 26, -30], [-34, 4, 0], [46, 30, -74], [-56, 12, -96], [20, 34, -120]];
+  // Far enough to the sides, because the ships between them change.
+  const high = [[-42, 14, 30], [54, 24, 44], [64, 6, -20], [-86, 26, -20], [-38, 4, 0], [70, 30, -74], [-100, 12, -110], [20, 44, -160]];
   high.forEach(([x, y, z], i) => {
     cloud(room, [x, y, z], 1, i === 0 ? { note: 'clouds between the ships' } : {});
   });
-  [[-70, 8, 20, 'bronze'], [76, 18, 0, 'amber'], [-64, 20, -70, 'amber']].forEach(([x, y, z, style], i) => {
+  [[-70, 8, 20, 'bronze'], [76, 18, 0, 'amber'], [-106, 20, -64, 'amber']].forEach(([x, y, z, style], i) => {
     distantShip(room, [x, y, z], style, i === 0 ? { note: 'ships in the distance' } : {});
   });
 }
 
-function crates(room, places) {
+export function crates(room, places) {
   for (const [x, y, z, size, material = 'planks'] of places) room.box([x, y, z], [size, size, size], material);
 }
 
@@ -56,7 +73,9 @@ function buildDockShip(room) {
   room.post([3.4, 0, 66.6], 0.7, 1.7, 'copper');
   room.lamp([0, 5.4, 63], '#ffd08a', 1.2, 18);
   room.add('checkpoints', { at: [0, 0, 60], radius: 5 });
+}
 
+function buildPlank(room) {
   room.box([0, -0.35, 40.4], [1.8, 0.3, 14.4], 'planks', { note: 'plank to the first ship' });
   for (const side of [-1, 1]) room.box([side * 0.95, -0.42, 40.4], [0.12, 0.44, 14.4], 'brass');
   room.add('jets', { note: 'side winds over the plank', kind: 'wind', at: [0, 0, 43.6], size: [12, 3, 3], push: [5.5, 0, 0], on: 1.8, off: 1.9 });
@@ -65,22 +84,21 @@ function buildDockShip(room) {
 
 function buildFirstShip(room) {
   airship(room, {
-    note: 'first ship', x: 0, y: 0, z: 23, width: 12, length: 22, style: 'bronze', bowsprit: true,
-    gaps: [{ side: 'right', from: 20.2, to: 15.8 }], openStern: true,
+    note: 'first ship', x: 0, y: 0, z: 23, width: 12, length: 22, style: 'bronze', openStern: true,
   });
   cabin(room, [-2.6, 0, 22], [4.6, 2.8, 5], 'bronze');
   crates(room, [[3.6, 0, 27, 1.5], [4.2, 0, 25.4, 1.1, 'copper'], [-4.4, 0, 14.6, 1.5], [0.5, 0, 13.6, 1.3, 'brass']]);
   room.lamp([2, 5.4, 20], '#ffd08a', 1.4, 20);
   room.add('checkpoints', { at: [0, 0, 30], radius: 5 });
   room.add('enemies', { note: 'first ship', kind: 'drone', at: [4, 5, 14] });
-  room.add('enemies', { note: 'beside the lift to the second ship', kind: 'balloonMine', at: [14, 6, 8] });
-  room.add('lifts', {
-    note: 'from the first to the second ship', at: [8, -0.4, 18], to: [20, 4.6, 18], size: [3.6, 0.4, 3.6],
-    time: 4, pause: 1.6, material: 'brass', balloon: 'amber canvas',
-  });
 }
 
 function buildSecondShip(room) {
+  room.add('enemies', { note: 'beside the lift to the second ship', kind: 'balloonMine', at: [14, 6, 8] });
+  room.add('lifts', {
+    note: 'from the ship before it to the second ship', at: [8, -0.4, 18], to: [20, 4.6, 18], size: [3.6, 0.4, 3.6],
+    time: 4, pause: 1.6, material: 'brass', balloon: 'amber canvas',
+  });
   airship(room, {
     note: 'second ship', x: 28, y: 5, z: 14, width: 12, length: 22, style: 'amber', sternPropeller: true,
     gaps: [{ side: 'left', from: 20.2, to: 15.8 }],
@@ -92,10 +110,10 @@ function buildSecondShip(room) {
   room.add('enemies', { note: 'second ship', kind: 'drone', at: [24, 10, 6] });
   room.add('enemies', { kind: 'drone', at: [33, 9, 0] });
   room.add('enemies', { note: 'waits for you to come off the lift', kind: 'harpooner', at: [27, 6, 7.5] });
-  room.add('jets', { note: 'rising wind to the third ship', kind: 'wind', at: [28, -3, -8.2], size: [5.4, 22.4, 5.4], push: [0, 13, 0] });
 }
 
 function buildThirdShip(room) {
+  room.add('jets', { note: 'rising wind to the third ship', kind: 'wind', at: [28, -3, -8.2], size: [5.4, 22.4, 5.4], push: [0, 13, 0] });
   airship(room, {
     note: 'third ship', x: 28, y: 15, z: -25, width: 12, length: 24, style: 'bronze', openStern: true,
   });
@@ -104,6 +122,9 @@ function buildThirdShip(room) {
   room.lamp([28, 20.4, -20], '#ffd08a', 1.4, 20);
   room.add('checkpoints', { at: [28, 15, -17], radius: 5 });
   room.add('enemies', { note: 'third ship', kind: 'drone', at: [32, 20, -36] });
+}
+
+function buildRafts(room) {
   room.add('enemies', { note: 'over the rafts', kind: 'balloonMine', at: [13, 18, -40] });
   const raft = { size: [4, 0.4, 4], pause: 0.3, material: 'planks' };
   room.add('lifts', { note: 'rafts down to the flagship', ...raft, at: [21, 12.8, -45], to: [21, 14, -45], time: 2.2, balloon: 'amber canvas' });
@@ -128,6 +149,7 @@ function buildFlagship(room) {
   room.box([-4.25, 8, -86], [0.5, 7, 7], 'bronze plates');
   room.box([4.25, 8, -86], [0.5, 7, 7], 'bronze plates');
   room.box([0, 8, -89.75], [9, 7, 0.5], 'bronze plates');
+  room.exitWall([-4, 4], [8, 15], 'bronze plates', { note: 'bridge of the flagship: wall around the door to the next level' });
   room.taper([0, 15, -85.75], [10.4, 1.2, 9.6], [5, 4], 'dark bronze');
   for (const side of [-1, 1]) {
     room.box([side * 3, 10.4, -81.48], [1.5, 1.4, 0.08], 'paper window');

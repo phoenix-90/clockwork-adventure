@@ -117,6 +117,15 @@ function copyModel(model: Object3D): Object3D {
   return copy;
 }
 
+/** The materials of everything in a part that is made of light. */
+export function lightsOf(part: Object3D): MeshBasicMaterial[] {
+  const lights: MeshBasicMaterial[] = [];
+  part.traverse((each) => {
+    if (each instanceof Mesh && each.material instanceof MeshBasicMaterial) lights.push(each.material);
+  });
+  return lights;
+}
+
 /** All groups whose name starts with "rotor". */
 export function findRotors(model: Object3D): Object3D[] {
   const rotors: Object3D[] = [];
@@ -135,7 +144,8 @@ function joinGroups(model: Object3D): Object3D {
     if (part instanceof Mesh) boxes.push(part);
   });
   for (const box of boxes) model.attach(box);
-  model.clear().add(...boxes);
+  model.clear();
+  if (boxes.length > 0) model.add(...boxes);
   joinBoxes(model);
   if (rotors.length > 0) model.add(...rotors);
   return model;

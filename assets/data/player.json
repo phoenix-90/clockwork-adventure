@@ -7,8 +7,40 @@
   "potions": { "model": "heal-potion", "most": 3, "heal": 50, "drinkTime": 1.2 },
 
   "armor": {
+    "grapple": { "name": "Grappling hook", "model": "grapple-launcher" },
     "boots": { "name": "Double jump boots", "model": "jump-boots", "jumpSpeed": 9 },
-    "legs": { "name": "Dash legs", "model": "dash-legs", "speed": 30, "time": 0.2, "wait": 1.5 }
+    "legs": { "name": "Dash legs", "model": "dash-legs", "speed": 30, "time": 0.2, "wait": 1.5 },
+    "gloves": { "name": "Power gloves", "model": "power-gloves", "damage": 1.2 },
+    "chest": { "name": "Chest plate", "model": "chest-plate", "damageTaken": 0.8 },
+    "wings": { "name": "Glider wings", "model": "glider-wings", "sinkSpeed": 2.5, "brake": 90, "speed": 14, "steering": 22 },
+    "belt": {
+      "name": "Shock belt", "model": "shock-belt",
+      "radius": 4, "damage": 10, "knockback": 4, "freezeSmall": 2, "freezeBig": 1, "wait": 10, "color": "#6fd8ff"
+    },
+    "ram": {
+      "name": "Ram shoulders", "model": "ram-shoulders",
+      "speed": 13, "reach": 1.3, "damage": 25, "knockback": 16, "wait": 0.8, "color": "#ffd27a"
+    },
+    "heart": { "name": "Spare heart", "model": "spare-heart", "health": 40, "safeTime": 1.5 },
+    "cloak": { "name": "Shadow cloak", "model": "shadow-cloak", "time": 4, "wait": 12 },
+    "watch": { "name": "Slow watch", "model": "slow-watch", "time": 3, "wait": 15, "pace": 0.3333, "bossPace": 0.8 },
+    "mirrors": {
+      "name": "Mirror plates", "model": "mirror-plates",
+      "wait": 5, "times": 3, "knockback": 4, "speed": 60, "range": 60, "arcDegrees": 30, "color": "#dcefff"
+    },
+    "engine": { "name": "Pressure engine", "model": "pressure-engine", "bonus": [0.05, 0.35] },
+    "owl": {
+      "name": "Clockwork owl", "model": "clockwork-owl",
+      "damage": 10, "interval": 1, "knockback": 0.5, "speed": 17, "leash": 28, "color": "#ffd27a"
+    },
+    "skates": {
+      "name": "Steam skates", "model": "steam-skates",
+      "slide": 2, "damage": 8, "interval": 0.5, "time": 3, "radius": 1.2, "gap": 1.1, "color": "#ffc79a"
+    },
+    "anvil": {
+      "name": "Anvil boots", "model": "anvil-boots",
+      "heights": [1.5, 12], "damage": [15, 75], "radius": [4, 7], "push": [14, 20]
+    }
   },
 
   "height": 1.8,

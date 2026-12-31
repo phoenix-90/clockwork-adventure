@@ -85,6 +85,6 @@ export class Jet {
     const middle = collisionBody.position.clone();
     middle.y += collisionBody.height / 2;
     const from = middle.clone().sub(this.push.clone().normalize());
-    this.battlefield.hurtPlayer(damage, this.push.clone(), middle, from);
+    this.battlefield.hurtPlayer(damage, this.push.clone(), middle, from, false);
   }
 }

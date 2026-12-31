@@ -13,7 +13,7 @@ const KEY_REACH = 3;
 /** An open door goes this much deeper into the wall, or its underside would flicker with the wall's. */
 const HIDDEN_DEPTH = 0.02;
 
-/** A solid box that slides up while its switches are on and its lock is open. */
+/** A solid box that slides up while its switches are on, its lock is open and its gatekeeper agrees. */
 export class Door {
   private readonly box: MovingBox;
   /** Its middle and size while it is closed. */
@@ -32,6 +32,8 @@ export class Door {
     readonly key: DoorKey | null,
     private readonly physics: PhysicsWorld,
     private readonly events: CombatEvents,
+    /** Decides about the gates of an arena, and the door of a train. */
+    private readonly mayOpen: () => boolean = () => true,
   ) {
     this.middle = centreOf(data.at, data.size[1]);
     this.size = toVector(data.size);
@@ -49,7 +51,7 @@ export class Door {
     if (this.key?.taken && distanceToPlayer(this.doorway, playerFeet) <= KEY_REACH) {
       this.unlocked = true;
     }
-    const wanted = this.unlocked && this.switches.every(({ on }) => on);
+    const wanted = this.unlocked && this.switches.every(({ on }) => on) && this.mayOpen();
     const opening = wanted || this.wouldCrushSomebody();
     if (opening !== this.opening) {
       this.events.emit({ type: opening ? 'doorOpens' : 'doorCloses', point: this.middle.clone() });
@@ -60,9 +62,10 @@ export class Door {
 
   reset(): void {
     this.unlocked = this.key === null;
-    this.opening = false;
-    this.slideTo(0);
-    this.previousRaised = 0;
+    // Only a gate of an arena or the door of a train can be open from the start.
+    this.opening = this.unlocked && this.switches.length === 0 && this.mayOpen();
+    this.slideTo(this.opening ? Infinity : 0);
+    this.previousRaised = this.raised;
   }
 
   private wouldCrushSomebody(): boolean {

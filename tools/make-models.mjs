@@ -44,11 +44,13 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const normalize = (a) => a.map((value) => value / (Math.hypot(...a) || 1));
 
 /** For every corner of every face, the direction in which the surface looks there. */
-function smoothNormals({ points, faces }) {
+function smoothNormals({ points, faces, hard }) {
   const facing = faces.map((face) => {
     const [a, b, c, d = a] = face.map((i) => points[i]);
     return normalize(cross(minus(c, a), minus(d === a ? b : d, d === a ? a : b)).map((v) => (d === a ? -v : v)));
   });
+  // Plates with hard edges: every face looks one way.
+  if (hard) return faces.map((face, i) => face.map(() => facing[i]));
   const around = points.map(() => []);
   faces.forEach((face, i) => face.forEach((point) => around[point].push(facing[i])));
   return faces.map((face, i) =>
@@ -101,7 +103,7 @@ function toBlockbench(name, parts, palette) {
       visibility: true,
       locked: false,
       color: 0,
-      shading: 'smooth',
+      shading: mesh.hard ? 'flat' : 'smooth',
       origin: mesh.origin.map(tidy),
       rotation: mesh.rotation ?? [0, 0, 0],
       vertices: Object.fromEntries(mesh.points.map((point, i) => [key(i), minus(point, mesh.origin).map(tidy)])),
@@ -265,7 +267,7 @@ function toGlb(name, parts, palette) {
       uvs: corners.map((i) => [left + mesh.uvs[i][0] * (right - left), top + mesh.uvs[i][1] * (bottom - top)]),
       indices,
     };
-    return addShape(mesh, shape, parentPivot);
+    return addShape(mesh, shareCorners(shape), parentPivot);
   };
 
   const addBox = (box, parentPivot) => {
@@ -300,6 +302,23 @@ function toGlb(name, parts, palette) {
   const binary = Buffer.concat(chunks);
   gltf.buffers.push({ byteLength: binary.length });
   return packGlb(gltf, binary);
+}
+
+/** The game takes a shape with this many corners for a box. */
+const BOX_CORNERS = 24;
+
+/** Corners that are the same in every way are stored once, which makes the file much smaller. */
+function shareCorners({ positions, normals, uvs, indices }) {
+  const places = new Map();
+  const kept = [];
+  const placeOf = positions.map((_, i) => {
+    const key = [positions[i], normals[i], uvs[i]].flat().map(Math.fround).join();
+    if (!places.has(key)) places.set(key, kept.push(i) - 1);
+    return places.get(key);
+  });
+  if (kept.length === BOX_CORNERS) kept.push(kept[0]);
+  const pick = (values) => kept.map((i) => values[i]);
+  return { positions: pick(positions), normals: pick(normals), uvs: pick(uvs), indices: indices.map((i) => placeOf[i]) };
 }
 
 /** Quaternion for a rotation in degrees: around X first, then Y, then Z, like Blockbench. */

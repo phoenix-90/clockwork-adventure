@@ -1,12 +1,24 @@
 import { MathUtils, Matrix4, Quaternion, Vector3, type Object3D } from 'three';
 import type { Arsenal, WeaponId } from '../combat/Arsenal';
+import type { BombParts } from '../combat/BombParts';
+import type { BowParts } from '../combat/BowParts';
 import type { CannonParts } from '../combat/CannonParts';
+import type { FistSide, FistsParts } from '../combat/FistsParts';
 import type { GauntletParts } from '../combat/GauntletParts';
+import type { GramophoneParts } from '../combat/GramophoneParts';
 import type { HammerParts } from '../combat/HammerParts';
+import type { LanceParts } from '../combat/LanceParts';
+import type { MagnetParts } from '../combat/MagnetParts';
+import type { RevolverParts } from '../combat/RevolverParts';
 import type { RifleParts } from '../combat/RifleParts';
+import type { SawParts } from '../combat/SawParts';
 import { swingAt } from '../combat/swing';
+import type { ThrowerParts } from '../combat/ThrowerParts';
+import type { WrenchParts } from '../combat/WrenchParts';
 import type { ModelLibrary } from '../render/ModelLibrary';
-import type { CharacterLook } from './characterLook';
+import type { ArmorTuning } from './armor';
+import { ArmorParts } from './ArmorParts';
+import type { PlayerLook } from './outfitLook';
 import type { DrinkPose } from './drinkPose';
 import { bendLimb, PlayerRig, type Side } from './PlayerRig';
 import { PotionBottle } from './PotionBottle';
@@ -34,6 +46,20 @@ const RIGHT_HOLDS: Record<Exclude<WeaponId, 'gauntlet'>, Hold> = {
   rifle: { point: new Vector3(0, 0, 0.11), turn: turnHand(new Vector3(0, 0.6, -0.8), new Vector3(-0.35, -0.6, -0.5)) },
   hammer: { point: new Vector3(0, 0, -0.03), turn: HAMMER_TURN },
   cannon: { point: new Vector3(0, 0.01, 0.1), turn: turnHand(new Vector3(0, 0.6, -0.8), new Vector3(-0.35, -0.6, -0.5)) },
+  saws: { point: new Vector3(0, 0.01, 0.1), turn: turnHand(new Vector3(0, 0.6, -0.8), new Vector3(-0.35, -0.6, -0.5)) },
+  chain: { point: new Vector3(0, 0, 0.02), turn: turnHand(new Vector3(0, 0, -1), new Vector3(0.2, -1, 0)) },
+  thrower: { point: new Vector3(0, -0.06, 0.02), turn: turnHand(new Vector3(0, 0.88, -0.47), new Vector3(-0.35, -0.5, -0.7)) },
+  bombs: { point: new Vector3(0, 0.01, 0.1), turn: turnHand(new Vector3(0, 0.6, -0.8), new Vector3(-0.35, -0.6, -0.5)) },
+  wrench: { point: new Vector3(0, 0, -0.01), turn: HAMMER_TURN },
+  // On the string. The game moves this along with it.
+  bow: { point: new Vector3(0, 0.094, 0.131), turn: turnHand(new Vector3(0, 1, 0), new Vector3(-0.25, 0, -1)) },
+  umbrella: { point: new Vector3(0, 0, 0.01), turn: turnHand(new Vector3(0, 0, -1), new Vector3(0.2, -1, 0)) },
+  lance: { point: new Vector3(0, -0.06, 0.02), turn: turnHand(new Vector3(0, 0.88, -0.47), new Vector3(-0.35, -0.5, -0.7)) },
+  magnet: { point: new Vector3(0, 0.01, 0.1), turn: turnHand(new Vector3(0, 0.6, -0.8), new Vector3(-0.35, -0.6, -0.5)) },
+  // Around the bar of the right fist. The left hand does the same with the other one.
+  fists: { point: new Vector3(), turn: turnHand(new Vector3(0, 1, 0), new Vector3(0, 0, -1)) },
+  gramophone: { point: new Vector3(0, -0.06, 0.02), turn: turnHand(new Vector3(0, 0.88, -0.47), new Vector3(-0.35, -0.5, -0.7)) },
+  revolver: { point: new Vector3(0, -0.005, 0.005), turn: turnHand(new Vector3(0, 0.88, -0.47), new Vector3(-0.25, -0.45, -0.85)) },
 };
 /** The right hand with the gauntlet, seen from the eyes: ready, stretched out to attack, and while it is put on. */
 const GAUNTLET_READY = gauntletHold(new Vector3(0.25, -0.24, -0.74), new Vector3(-0.1, 0.5, -1));
@@ -49,12 +75,25 @@ const FOREGRIP: Hold = {
   point: new Vector3(-0.01, -0.03, -0.52),
   turn: turnHand(new Vector3(0, 0, -1), new Vector3(0.8, 0.35, 0)),
 };
-/** The left hand at the end of the hammer's handle. */
+/** The left hand at the end of the hammer's handle, and of the wrench. */
 const HAMMER_END: Hold = { point: new Vector3(0, 0, 0.26), turn: turnHand(new Vector3(0, 0, -1), new Vector3(0.5, -1, 0)) };
+/** The left hand around the grip of the bow. */
+const BOW_GRIP: Hold = { point: new Vector3(0, -0.02, -0.02), turn: turnHand(new Vector3(0, 1, 0), new Vector3(0.35, 0, -1)) };
+/** The left hand around the front grip of the gramophone, which stands upright. */
+const GRAMOPHONE_GRIP_TURN = turnHand(new Vector3(0, 1, 0), new Vector3(0.5, 0, -0.9));
+/** The left hand on the plunger of the bomb launcher. */
+const PLUNGER: Hold = { point: new Vector3(0, 0.36, -0.1), turn: turnHand(new Vector3(1, 0, 0), new Vector3(0.2, 0.3, -1)) };
 /** The left hand around two new shells. */
 const SHELLS_TURN = turnHand(new Vector3(0.7, 0.7, 0), new Vector3(0.2, 0.3, -1));
 /** The left hand around a new battery. */
 const BATTERY_TURN = turnHand(new Vector3(0.64, 0.77, 0), new Vector3(0, 0, -1));
+/** The left hand around six new rounds, seen from the revolver. */
+const ROUNDS_TURN = turnHand(new Vector3(0.75, 0.65, 0.1), new Vector3(0.3, 0.1, -1));
+/** The left hand right after it flicked a coin up, seen from the eyes. */
+const TOSSED: Hold = {
+  point: new Vector3(-0.2, -0.17, -0.78),
+  turn: turnHand(new Vector3(0.35, 0.9, 0.35), new Vector3(0.35, 0.75, -0.6)),
+};
 /** The left hand when it has nothing to do, seen from the eyes. */
 const FREE: Hold = {
   point: new Vector3(-0.42, -0.4, -0.8),
@@ -97,17 +136,33 @@ export interface HeldParts {
   gauntlet: GauntletParts;
   hammer: HammerParts;
   cannon: CannonParts;
+  saws: SawParts;
+  revolver: RevolverParts;
+  thrower: ThrowerParts;
+  bombs: BombParts;
+  wrench: WrenchParts;
+  bow: BowParts;
+  lance: LanceParts;
+  magnet: MagnetParts;
+  fists: FistsParts;
+  gramophone: GramophoneParts;
 }
+
+/** The weapons that you hold with one hand. */
+type OneHanded = 'sword' | 'gauntlet' | 'chain' | 'revolver' | 'umbrella';
+const isOneHanded = (weapon: WeaponId): weapon is OneHanded => weapon === 'sword' || weapon === 'gauntlet' || weapon === 'chain' || weapon === 'revolver' || weapon === 'umbrella';
 
 /** Your own arms in first person. They hold on to the weapon, wherever that moves. */
 export class FirstPersonArms {
   readonly group: Object3D;
+  /** Only the grapple and the gloves are in view. */
+  readonly armor: ArmorParts;
   private readonly rig: PlayerRig;
   /** Shares from 0 to 1: how much the left hand is on a weapon for two hands, and on the rope. */
   private onWeapon = 0;
   private onRope = 0;
   /** The latest weapon that needs both hands. */
-  private twoHanded: 'rifle' | 'hammer' | 'cannon' = 'rifle';
+  private twoHanded: Exclude<WeaponId, OneHanded> = 'rifle';
   /** The same for a potion. */
   private onPotion = 0;
   private readonly bottle: PotionBottle;
@@ -124,8 +179,10 @@ export class FirstPersonArms {
     private readonly weapons: Record<WeaponId, Object3D>,
     private readonly parts: HeldParts,
     potionModel: string,
+    armorTuning: ArmorTuning,
   ) {
     this.rig = new PlayerRig(library);
+    this.armor = new ArmorParts(this.rig, library, armorTuning, ['grapple', 'gloves']);
     const { group, hips, body, arms } = this.rig;
     this.group = group;
     hips.removeFromParent();
@@ -142,13 +199,8 @@ export class FirstPersonArms {
     arms.left.end.add(this.bottle.model);
   }
 
-  applyLook(look: Readonly<CharacterLook>): void {
+  applyLook(look: Readonly<PlayerLook>): void {
     this.rig.applyLook(look);
-  }
-
-  /** Where the rope leaves the left hand, seen from the eyes. */
-  get ropeHand(): Vector3 {
-    return this.rig.arms.left.end.localToWorld(HOLLOW.left.clone());
   }
 
   /**
@@ -157,12 +209,14 @@ export class FirstPersonArms {
    */
   update(seconds: number, hook: Vector3 | null, drink: DrinkPose | null): void {
     const { currentId: weapon, sword } = this.arsenal;
-    const needsBoth = weapon !== 'sword' && weapon !== 'gauntlet';
+    const needsBoth = !isOneHanded(weapon);
     if (needsBoth) this.twoHanded = weapon;
     this.onWeapon = MathUtils.damp(this.onWeapon, Number(needsBoth), CHANGE_SPEED, seconds);
     this.onRope = MathUtils.damp(this.onRope, Number(hook !== null), CHANGE_SPEED, seconds);
     this.shot = hook && !this.hookIsOut ? 1 : this.shot * Math.exp(-SHOT_FADING * seconds);
     this.hookIsOut = hook !== null;
+    this.armor.hookIsOut = this.hookIsOut;
+    this.armor.gauntletOn = weapon === 'gauntlet';
     if (hook) {
       this.hookDirection.copy(hook).normalize();
       this.hookDirection.z = Math.min(this.hookDirection.z, -LEAST_AHEAD);
@@ -176,15 +230,21 @@ export class FirstPersonArms {
     const { windUp, recovery } = swingAt(sword.swingAge, sword.tuning.swing);
     free.point.addScaledVector(OUT_OF_THE_WAY, windUp * (1 - recovery));
     const helping = mix(free, this.helpHold(), this.onWeapon);
-    const working = mix(helping, this.holdRope(), this.onRope);
+    const working = mix(this.serveRevolver(helping), this.holdRope(), this.onRope);
     this.place('left', mix(working, holdPotion(drink), this.onPotion));
     this.group.updateMatrixWorld(true);
   }
 
   private holdWeapon(weapon: Exclude<WeaponId, 'gauntlet'>): Hold {
     const { point, turn } = RIGHT_HOLDS[weapon];
-    const up = weapon === 'hammer' ? this.parts.hammer.slide : 0;
+    if (weapon === 'fists') return this.holdFist('right');
+    if (weapon === 'bow') return onObject(this.weapons.bow, { point: this.parts.bow.nock.clone(), turn });
+    const up = weapon === 'hammer' || weapon === 'wrench' ? this.parts[weapon].motion.slide : 0;
     return onObject(this.weapons[weapon], { point: point.clone().setZ(point.z - up), turn });
+  }
+
+  private holdFist(side: FistSide): Hold {
+    return onObject(this.weapons.fists, onObject(this.parts.fists.part(side), RIGHT_HOLDS.fists));
   }
 
   /** It is worn, so the hand goes by itself. */
@@ -201,13 +261,35 @@ export class FirstPersonArms {
 
   /** The left hand on the weapon, or bringing a battery or shells while you reload. */
   private helpHold(): Hold {
-    const { rifle, cannon } = this.parts;
+    if (this.twoHanded === 'fists') return this.holdFist('left');
+    const { rifle, cannon, saws, thrower, bombs, lance, magnet, gramophone } = this.parts;
     const holds = {
       rifle: () => mix(FOREGRIP, { point: rifle.batteryPlace, turn: BATTERY_TURN }, rifle.raised),
       hammer: () => HAMMER_END,
       cannon: () => mix({ point: cannon.foregrip, turn: FOREGRIP.turn }, { point: cannon.shellPlace, turn: SHELLS_TURN }, cannon.reach),
+      saws: () => ({ point: saws.foregrip, turn: FOREGRIP.turn }),
+      thrower: () => ({ point: thrower.foregrip, turn: FOREGRIP.turn }),
+      // It lets go for a moment to push the plunger.
+      bombs: () => mix({ point: bombs.foregrip, turn: FOREGRIP.turn }, PLUNGER, bombs.push),
+      wrench: () => HAMMER_END,
+      bow: () => BOW_GRIP,
+      lance: () => ({ point: lance.foregrip, turn: FOREGRIP.turn }),
+      magnet: () => ({ point: magnet.foregrip, turn: FOREGRIP.turn }),
+      gramophone: () => ({ point: gramophone.foregrip, turn: GRAMOPHONE_GRIP_TURN }),
     };
     return onObject(this.weapons[this.twoHanded], holds[this.twoHanded]());
+  }
+
+  /** The left hand brings new rounds, and throws the coins. */
+  private serveRevolver(hold: Hold): Hold {
+    const { reach, roundsPlace, toss } = this.parts.revolver;
+    const loading = reach > 0 ? mix(hold, onObject(this.weapons.revolver, { point: roundsPlace, turn: ROUNDS_TURN }), reach) : hold;
+    return toss > 0 ? mix(loading, TOSSED, toss) : loading;
+  }
+
+  /** The middle of the left hand, in the scene of the weapons. */
+  get coinHand(): Vector3 {
+    return this.rig.arms.left.end.localToWorld(HOLLOW.left.clone());
   }
 
   private holdRope(): Hold {

@@ -55,6 +55,27 @@ function surface(name, color, rings, turn, hollow = false) {
   };
 }
 
+/**
+ * A ring around `centre` that you see from the front (axis 'z'), the side ('x') or above ('y'). Its metal is `wide` across
+ * and `deep` along the axis, both from the middle outwards. `oval` makes it higher or lower.
+ */
+export function torus(name, color, axis, centre, radius, wide, deep = wide, { oval = 1, sides = 24 } = {}) {
+  const rings = Array.from({ length: sides + 1 }, (_, i) => {
+    const turn = (i / sides) * Math.PI * 2;
+    return Array.from({ length: 8 }, (_, side) => {
+      const angle = ((side + 0.5) / 8) * Math.PI * 2;
+      const out = radius + Math.cos(angle) * wide;
+      const [a, b, along] = [Math.cos(turn) * out, Math.sin(turn) * out * oval, Math.sin(angle) * deep];
+      const point = { z: [a, b, along], x: [along, b, a], y: [a, along, b] }[axis];
+      return point.map((value, i) => value + centre[i]);
+    });
+  });
+  return surface(name, color, rings);
+}
+
+/** Any closed shape through rings with the same number of points, such as a blade. */
+export const solid = (name, color, rings) => surface(name, color, rings);
+
 /** A point on an ellipse, or on a rounded rectangle when `square` is more than 2. */
 function onOutline(angle, radiusX, radiusZ, square) {
   const bend = (value) => Math.sign(value) * Math.abs(value) ** (2 / square);
@@ -164,10 +185,44 @@ export function strand(name, color, points, sizes, { around = [0, 0], steps = 2,
   return surface(name, color, rings);
 }
 
+/**
+ * Like `loft`, but with straight sides and cut corners, for armor. `cut` is the share of a side that a corner
+ * takes, and with a `keel` the front has an edge in the middle that stands out this far.
+ */
+export function slab(name, color, levels, { x = 0, z = 0, cut = 0.4, keel = 0 } = {}) {
+  const rings = levels.map(([y, w, d = w, moveZ = 0, moveX = 0]) => {
+    const [a, b] = [w * (1 - cut), d * (1 - cut)];
+    const outline = [[a, d], [-a, d], [-w, b], [-w, -b], [-a, -d], [0, -d - keel], [a, -d], [w, -b], [w, b]];
+    return outline.map(([dx, dz]) => [x + moveX + dx, y, z + moveZ + dz]);
+  });
+  return surface(name, color, rings);
+}
+
+/**
+ * A plate of armor with a sloped edge. `points` go around its outside, and it looks towards `out`. It is `thick`
+ * behind them. `inset` is the share that the slope takes, and the middle stands out by `rise`.
+ */
+export function panel(name, color, points, { out = [0, 0, -1], thick = 5, inset = 0.24, rise = 3 } = {}) {
+  const way = normalize(out);
+  const middle = average(points);
+  const back = points.map((point) => point.map((value, axis) => value - way[axis] * thick));
+  const front = points.map((point) => point.map((value, axis) => value + (middle[axis] - value) * inset + way[axis] * rise));
+  return surface(name, color, [back, points, front]);
+}
+
 /** Moves a shape, or a group with everything in it. */
 export function shift(part, move) {
   const by = (point) => point.map((value, axis) => value + move[axis]);
   if (part.boxes) return { ...part, pivot: by(part.pivot), boxes: part.boxes.map((each) => shift(each, move)) };
+  const origin = by(part.origin ?? [0, 0, 0]);
+  if (part.points) return { ...part, origin, points: part.points.map(by) };
+  return { ...part, origin, from: by(part.from), to: by(part.to) };
+}
+
+/** Makes a shape, or a group with everything in it, larger or smaller. `centre` stays where it is. */
+export function resize(part, centre, size) {
+  const by = (point) => point.map((value, axis) => centre[axis] + (value - centre[axis]) * size);
+  if (part.boxes) return { ...part, pivot: by(part.pivot), boxes: part.boxes.map((each) => resize(each, centre, size)) };
   const origin = by(part.origin ?? [0, 0, 0]);
   if (part.points) return { ...part, origin, points: part.points.map(by) };
   return { ...part, origin, from: by(part.from), to: by(part.to) };

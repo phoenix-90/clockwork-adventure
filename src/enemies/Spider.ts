@@ -132,6 +132,10 @@ export class Spider extends Enemy {
     this.reset();
   }
 
+  get attack(): number {
+    return Math.max(this.tuning.bite.damage, this.tuning.leap.damage, this.tuning.steam.damage);
+  }
+
   get middle(): Vector3 {
     return this.position.clone().addScaledVector(this.up, BODY_HEIGHT);
   }
@@ -213,6 +217,13 @@ export class Spider extends Enemy {
     } else {
       this.slide.copy(pushed);
     }
+  }
+
+  /** It gives up everything but a leap, which it cannot steer. */
+  protected override loseSight(): void {
+    this.closeSeconds = 0;
+    if (this.steaming) this.steamWait = this.tuning.steam.wait;
+    if (this.mood === 'rearing' || this.mood === 'crouching' || this.mood === 'venting') this.setMood('stalking');
   }
 
   private behave(dt: number, prey: Prey): void {
@@ -327,7 +338,7 @@ export class Spider extends Enemy {
       if (crawler.position.distanceTo(lair.point) > 0.01) this.settleInLair();
       return;
     }
-    if (this.moodAge > LONGEST_WAY_HOME && !this.canSee(chest)) return this.goHome();
+    if (this.moodAge > LONGEST_WAY_HOME && !this.isInView(chest)) return this.goHome();
     this.walk(lair.point, this.tuning.speed * dt, dt);
   }
 

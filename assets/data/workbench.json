@@ -14,7 +14,7 @@
     },
     {
       "id": "hook", "name": "Longer chain", "for": "Hook",
-      "text": "The hook reaches 5 m further",
+      "text": "The hook reaches 5 m further. You need the grappling hook from the shop for it",
       "prices": [40, 80],
       "changes": [{ "number": "grapple.range", "plus": 5 }]
     },

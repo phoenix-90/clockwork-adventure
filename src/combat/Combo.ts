@@ -29,7 +29,7 @@ export interface ComboTuning {
   ranks: ComboRank[];
 }
 
-/** Hits of the same kind within this many seconds belong to one attack. No weapon attacks this often. */
+/** Hits of the same kind within this many seconds belong to one attack. Only the furnace thrower attacks this often, so its fire is worth little. */
 const ONE_ATTACK_SECONDS = 0.15;
 /** How full the meter is after losing a rank. */
 const FILL_AFTER_LOSS = 0.5;

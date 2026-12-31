@@ -23,6 +23,10 @@ export type MaterialsData = Record<
     glow?: number;
     /** True for lights, which get a soft halo around them. */
     halo?: boolean;
+    /** From 0 (invisible) to 1, for glass that you can look through. */
+    opacity?: number;
+    /** True for beams of light, whose shape says how strong they are at each point. */
+    fades?: boolean;
     /** False for glass and the like, which lets the sun through. */
     castsShadow?: boolean;
   }
@@ -51,6 +55,13 @@ export class MaterialLibrary {
         material.emissive.set(0xffffff);
         material.emissiveMap = texture;
         material.emissiveIntensity = entry.glow;
+      }
+      material.vertexColors = entry.fades ?? false;
+      if (entry.opacity !== undefined) {
+        material.transparent = true;
+        material.opacity = entry.opacity;
+        // Or it would hide the glass and the steam behind it.
+        material.depthWrite = false;
       }
       return [name, material] as const;
     });

@@ -71,6 +71,13 @@ describe('ceilings of the test level', () => {
     }
   });
 
+  /** The doorway from the start to the open field is the only opening. */
+  const leadsToField = (spot: Vector3, direction: Vector3) => {
+    if (direction.x >= 0) return false;
+    const { y, z } = spot.clone().addScaledVector(direction, (-35.5 - spot.x) / direction.x);
+    return y > 0 && y < 5.6 && z > 72 && z < 78;
+  };
+
   it.each(named(highRooms))('%s: has no way out in any direction', (_, space) => {
     const directions = Array.from({ length: 300 }, (_, i) => {
       const y = 1 - (2 * i + 1) / 300;
@@ -80,7 +87,7 @@ describe('ceilings of the test level', () => {
     });
     const spots = [1, 10, 16].flatMap((height) => gridOver(space, height, 8));
     const open = spots.filter((spot) =>
-      directions.some((direction) => !arena.physics.raycast(spot, direction, 200)),
+      directions.some((direction) => !arena.physics.raycast(spot, direction, 200) && !leadsToField(spot, direction)),
     );
     expect(open).toEqual([]);
   });
@@ -100,7 +107,7 @@ describe('ceilings of the test level', () => {
 
   it('are above all cogs, and all chimneys end inside them', () => {
     const planks = room.boxes.filter(({ at, material }) => at[1] === 18 && material === 'planks').map(boxAt);
-    for (const { at, radius } of room.cogs) expect(at[1] + radius).toBeLessThan(18);
+    for (const { at, radius } of room.cogs.filter(inHalls)) expect(at[1] + radius).toBeLessThan(18);
     const chimneys = room.cylinders.filter(inHalls).filter(({ at, height, turn }) => !turn && at[1] + height > 15);
     expect(chimneys).toHaveLength(4);
     for (const { at, radius, height } of chimneys) {

@@ -3,6 +3,7 @@ import type { AimRay } from '../physics/aim';
 import type { CharacterBody, CharacterShape, PhysicsWorld } from '../physics/PhysicsWorld';
 import type { ArmorId, ArmorTuning } from './armor';
 import { Dash } from './Dash';
+import { Glide } from './Glide';
 import type { PotionsTuning } from './Drinking';
 import { GrapplingHook, type GrappleTuning, type HookOwner } from './GrapplingHook';
 import { GroundSlam, type SlamTuning } from './GroundSlam';
@@ -51,8 +52,14 @@ export interface PlayerIntent {
   slowdown: number;
   /** True only in the step the jump key went down. */
   jump: boolean;
+  /** True as long as the jump key is held. The mech flies with it, and you glide with it. Needs the glider wings. */
+  rise?: boolean;
   /** True only in the step the dash key went down. Needs the dash legs. */
   dash?: boolean;
+  /** True only in the step the key for the cloak went down. Needs the shadow cloak. */
+  cloak?: boolean;
+  /** The same for the slow watch. */
+  watch?: boolean;
   /** Held to fire the hook and stay attached. */
   hookFire: boolean;
   /** Held to reel in while attached. */
@@ -79,6 +86,12 @@ export class PlayerController {
   /** The armor that you wear. */
   armor: readonly ArmorId[] = [];
   readonly dash: Dash;
+  readonly glide: Glide;
+
+  /** How far you fell when you last hit the floor with a ground slam, from the highest point of that jump. In metres. */
+  slamHeight = 0;
+  /** The highest point since you left the floor. */
+  private top = 0;
 
   private readonly body: CharacterBody;
   private readonly stance: Stance;
@@ -100,6 +113,7 @@ export class PlayerController {
     this.slam = new GroundSlam(tuning.slam, this.body, physics);
     this.wallImpact = new WallImpact(tuning);
     this.dash = new Dash(tuning.armor.legs);
+    this.glide = new Glide(tuning.armor.wings);
     this.hook = new GrapplingHook(grappleTuning, physics);
   }
 
@@ -148,9 +162,14 @@ export class PlayerController {
     return MathUtils.inverseLerp(eyeHeight, crouchEyeHeight, this.stance.drawEyeHeight(blend));
   }
 
+  /** Without the grapple you have no hook to shoot. */
+  get wearsHook(): boolean {
+    return this.armor.includes('grapple');
+  }
+
   /** True if the hook would reach what the crosshair is on. */
   canHook(aim: AimRay): boolean {
-    return this.hook.ready && this.hook.findTarget(aim, this.hookOwner()) !== null;
+    return this.wearsHook && this.hook.ready && this.hook.findTarget(aim, this.hookOwner()) !== null;
   }
 
   /** Throws the player in a direction, as a bite does. */
@@ -183,6 +202,7 @@ export class PlayerController {
 
   teleport(feet: Vector3): void {
     this.body.teleport(feet);
+    this.top = feet.y;
     this.stance.reset();
     this.previousPosition.copy(feet);
     this.velocity.set(0, 0, 0);
@@ -194,12 +214,14 @@ export class PlayerController {
     this.wallImpact.clear();
     this.slam.cancel();
     this.dash.reset();
+    this.glide.reset();
     this.usedAirJump = false;
   }
 
   step(dt: number, intent: PlayerIntent): void {
     this.previousPosition.copy(this.position);
-    const buttons = { fire: intent.hookFire, reel: intent.hookReel };
+    // Taken off in the air, it lets go and comes back.
+    const buttons = { fire: intent.hookFire && this.wearsHook, reel: intent.hookReel };
     const pulled = this.hook.pullsYouToEnemy;
     this.hook.update(dt, buttons, intent.aim, this.hookOwner());
     if (this.grounded && !pulled && this.hook.pullsYouToEnemy) this.push(new Vector3(0, PULL_HOP, 0));
@@ -208,6 +230,7 @@ export class PlayerController {
     // In a dash you neither crouch nor slam. If you hold the key, that comes right after it.
     const crouch = intent.crouch && !this.dash.active;
     this.slam.update(dt, crouch, this.grounded, this.hook.carriesYou);
+    this.stance.slideLasts = this.armor.includes('skates') ? this.tuning.armor.skates.slide : 1;
     const slowed = intent.slowdown > 0;
     if (slowed) this.stance.stopSliding();
     this.stance.update(dt, {
@@ -218,6 +241,7 @@ export class PlayerController {
       speed: this.speed,
       velocity: this.velocity,
     });
+    this.glide.update(this.canGlide && !crouch && (intent.rise ?? false), this.velocity);
     this.applyWalking(dt, intent);
     this.applyGravity(dt);
     this.applyJump(dt, intent.jump);
@@ -229,6 +253,10 @@ export class PlayerController {
     this.giveWayToEnemies(dt);
     this.move(displacement, dt);
     this.stance.moveEyes(dt);
+  }
+
+  private get canGlide(): boolean {
+    return this.armor.includes('wings') && !this.grounded && !this.hook.carriesYou && !this.slam.falling && !this.dash.active;
   }
 
   private applyDash(dt: number, intent: PlayerIntent): void {
@@ -254,13 +282,16 @@ export class PlayerController {
     const speed = (this.crouched ? tuning.crouchSpeed : upright) * (1 - intent.slowdown);
 
     if (this.grounded && this.sliding) {
-      moveInSlide(this.velocity, direction, tuning.slideSteering, tuning.slideDrag, dt);
+      moveInSlide(this.velocity, direction, tuning.slideSteering, tuning.slideDrag / this.stance.slideLasts, dt);
     } else if (this.grounded && !this.hook.reeling) {
       const wish = direction.multiplyScalar(speed);
       moveOnGround(this.velocity, wish, tuning.groundAcceleration, tuning.groundFriction, dt);
     } else if (this.hook.carriesYou) {
       const { swingAcceleration, swingMaxSpeed } = this.grappleTuning;
       moveInAir(this.velocity, direction, swingAcceleration, swingMaxSpeed, dt);
+    } else if (this.glide.active) {
+      const { steering, speed: glideSpeed } = tuning.armor.wings;
+      moveInAir(this.velocity, direction, steering, Math.max(glideSpeed, upright) * (1 - intent.slowdown), dt);
     } else {
       moveInAir(this.velocity, direction, tuning.airAcceleration, speed, dt);
     }
@@ -273,6 +304,10 @@ export class PlayerController {
     }
     if (this.slam.falling) {
       this.velocity.y = -this.tuning.slam.speed;
+      return;
+    }
+    if (this.glide.active) {
+      this.velocity.y = this.glide.sink(this.velocity.y, this.tuning.gravity, dt);
       return;
     }
     const scale = this.hook.reeling ? this.grappleTuning.reelGravityScale : 1;
@@ -349,6 +384,10 @@ export class PlayerController {
     this.speed = this.position.clone().sub(this.previousPosition).setY(0).length() / dt;
     this.grounded = result.grounded && this.velocity.y <= 0.01;
     this.slam.afterMove(this.grounded, -result.moved.y);
+    const { y } = this.position;
+    if (this.slam.landed) this.slamHeight = this.top - y;
+    // On the rope or with open wings you do not fall.
+    this.top = this.grounded || this.hook.carriesYou || this.glide.active ? y : Math.max(this.top, y);
   }
 
   private hookOwner(): HookOwner {

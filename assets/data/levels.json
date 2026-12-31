@@ -1,4 +1,6 @@
 {
-  "levels": ["factory", "airships", "temple"],
-  "sandbox": "sandbox"
+  "levels": ["factory", "airships", "temple", "bridge", "village", "skyclock", "dial", "express", "colosseum"],
+  "sandbox": "sandbox",
+  "field": "field",
+  "practice": "practice"
 }

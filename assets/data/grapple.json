@@ -1,5 +1,5 @@
 {
-  "range": 32,
+  "range": 16,
   "launchSpeed": 60,
   "hookGravity": 10,
   "returnAcceleration": 250,

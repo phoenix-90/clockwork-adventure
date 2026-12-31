@@ -84,6 +84,6 @@ export class Hammer {
     if (Math.abs(away.x) / this.size.x > Math.abs(away.z) / this.size.z) away.z = 0;
     else away.x = 0;
     if (away.lengthSq() === 0) away.set(0, 0, 1);
-    this.battlefield.hurtPlayer(this.data.damage, away.setLength(PUSH), player.collisionBody.position, center);
+    this.battlefield.hurtPlayer(this.data.damage, away.setLength(PUSH), player.collisionBody.position, center, false);
   }
 }

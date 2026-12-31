@@ -97,6 +97,7 @@ beforeEach(async () => {
   addBox(new Vector3(11.5, 4, -10), new Vector3(20, 8, 0.4));
   addBox(new Vector3(0, 5.5, -10), new Vector3(3, 5, 0.4));
   player = new PlayerController(playerTuning, grapple, physics);
+  player.armor = ['grapple'];
 });
 
 describe('plate', () => {

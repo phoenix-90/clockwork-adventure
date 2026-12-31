@@ -12,6 +12,10 @@ export interface SoundTuning {
 export interface SoundVariation {
   volume?: number;
   pitch?: number;
+  /** Breaks off after this time. Left out, it plays to its end. */
+  seconds?: number;
+  /** You hear it even while everything else is quiet. */
+  aloud?: boolean;
 }
 
 interface Voice {
@@ -25,6 +29,8 @@ const LOOP_SMOOTHING = 0.03;
 /** Plays sounds by name. */
 export class SoundPlayer<Id extends string> {
   private readonly output: GainNode;
+  /** Nearly everything goes through here, so that it can be quiet for a moment. */
+  private readonly world: GainNode;
   private readonly loops = new Map<Id, Voice>();
 
   private constructor(
@@ -34,6 +40,8 @@ export class SoundPlayer<Id extends string> {
   ) {
     this.output = context.createGain();
     this.output.connect(context.destination);
+    this.world = context.createGain();
+    this.world.connect(this.output);
   }
 
   static async load<Id extends string>(
@@ -63,10 +71,19 @@ export class SoundPlayer<Id extends string> {
     this.output.gain.value = (percent / 100) ** 2;
   }
 
+  /** Makes everything quieter that is not played `aloud`, by this share. */
+  quieten(share: number): void {
+    this.world.gain.setTargetAtTime(1 - share, this.context.currentTime, LOOP_SMOOTHING);
+  }
+
   play(id: Id, variation: SoundVariation = {}): void {
     const spread = this.tuning[id].pitchSpread ?? 0;
     const pitch = (variation.pitch ?? 1) * (1 + (Math.random() * 2 - 1) * spread);
-    this.startVoice(id, this.volumeOf(id, variation), pitch, false);
+    const { source, gain } = this.startVoice(id, this.volumeOf(id, variation), pitch, false, variation.aloud);
+    if (variation.seconds === undefined) return;
+    const end = this.context.currentTime + variation.seconds;
+    gain.gain.setTargetAtTime(0, end, LOOP_SMOOTHING);
+    source.stop(end + LOOP_SMOOTHING * 6);
   }
 
   /** Keeps a sound repeating until it is called with null. */
@@ -90,14 +107,14 @@ export class SoundPlayer<Id extends string> {
     return this.tuning[id].volume * volume;
   }
 
-  private startVoice(id: Id, volume: number, pitch: number, loop: boolean): Voice {
+  private startVoice(id: Id, volume: number, pitch: number, loop: boolean, aloud = false): Voice {
     const source = this.context.createBufferSource();
     source.buffer = this.buffers.get(id) ?? null;
     source.playbackRate.value = pitch;
     source.loop = loop;
     const gain = this.context.createGain();
     gain.gain.value = volume;
-    source.connect(gain).connect(this.output);
+    source.connect(gain).connect(aloud ? this.output : this.world);
     source.start();
     return { source, gain };
   }

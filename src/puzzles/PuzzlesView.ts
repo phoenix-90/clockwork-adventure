@@ -8,7 +8,7 @@ import type { Puzzles } from './Puzzles';
 import { SwitchView } from './SwitchView';
 
 /** The models that `PuzzlesView` needs. */
-export const PUZZLE_MODELS = ['floor-plate', 'wall-button', 'door-key'];
+export const PUZZLE_MODELS = ['floor-plate', 'wall-button', 'brake-lever', 'door-key'];
 
 /** Radians per second. */
 const KEY_TURN_SPEED = 1.4;

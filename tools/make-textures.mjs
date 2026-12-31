@@ -183,6 +183,40 @@ function goldLeaf(gold, ink, sun, seed) {
   };
 }
 
+/** Shelves full of books, each with its own colour, width and height. */
+function books(covers, wood, seed) {
+  return (x, y) => {
+    const [row, down] = [Math.floor(y / 8), y % 8];
+    if (down === 7) return shade(wood, 0.8 + noise(x, y, seed) * 0.2);
+    const book = Math.floor((x + row * 5) / 2);
+    const short = noise(book, row, seed) > 0.6 ? 2 : 1;
+    if (down < short) return shade(wood, 0.3);
+    const color = covers[Math.floor(noise(book, row, seed + 1) * covers.length) % covers.length];
+    const band = down === 3 && noise(book, row, seed + 2) > 0.5 ? 1.5 : 1;
+    return shade(color, band * ((x + row * 5) % 2 === 0 ? 0.72 : 0.95));
+  };
+}
+
+/** Wallpaper with wide stripes and small golden diamonds. */
+function wallpaper(color, gold, seed) {
+  return (x, y) => {
+    const [px, py] = [(x % 16) - 8, ((y + (x < 16 ? 0 : 8)) % 16) - 8];
+    const diamond = Math.abs(px) + Math.abs(py);
+    if (diamond === 3 || diamond === 0) return shade(gold, 0.85 + noise(x, y, seed) * 0.15);
+    return shade(color, (Math.floor(x / 8) % 2 === 0 ? 0.9 : 1) * (0.94 + noise(x, y, seed) * 0.1));
+  };
+}
+
+/** Layers of rock on top of each other, each with its own shade. */
+function strata(color, seed) {
+  return (x, y) => {
+    const bent = (y + Math.round(1.6 * Math.sin((x / SIZE) * Math.PI * 2)) + SIZE) % SIZE;
+    const layer = noise(Math.floor(bent / 5), 0, seed);
+    const edge = bent % 5 === 0 ? 0.84 : 1;
+    return shade(color, (0.76 + layer * 0.42) * edge + (noise(x, y, seed + 1) - 0.5) * 0.12);
+  };
+}
+
 const textures = {
   'brass.png': plates([190, 142, 62], 16, 1),
   'iron.png': plates([92, 94, 102], 32, 2),
@@ -229,6 +263,49 @@ const textures = {
   'jade-tiles.png': roofTiles([48, 122, 92], 42),
   'amber-window.png': paperWindow([255, 184, 84], [58, 36, 28], 43),
   'lantern.png': lanternPaper([240, 98, 22], 44),
+  // The village on stilts and the clocktower
+  'drift-wood.png': planks([158, 134, 108], 54),
+  'midnight-plates.png': weathered(plates([58, 72, 112], 16, 55), 56),
+  'gold.png': weathered(plates([232, 184, 88], 32, 57), 58),
+  'clock-glass.png': plain([255, 234, 188], 0.08, 59),
+  'tower-bronze.png': weathered(plates([128, 88, 50], 16, 60), 61),
+  'clock-cream.png': plain([246, 216, 150], 0.1, 62),
+  'dome-glass.png': plain([255, 226, 170], 0.06, 63),
+  'cobbles.png': bricks([112, 100, 90], 64),
+  'books.png': books([[128, 44, 36], [46, 84, 70], [58, 66, 104], [150, 104, 48], [96, 58, 40]], [84, 54, 38], 65),
+  'wallpaper-wine.png': wallpaper([112, 40, 42], [204, 156, 84], 66),
+  'wallpaper-teal.png': wallpaper([44, 86, 84], [204, 156, 84], 67),
+  // The night train
+  'leather.png': plain([134, 82, 46], 0.16, 74),
+  'leather-red.png': plain([126, 48, 42], 0.16, 75),
+  'carpet.png': plain([128, 32, 40], 0.18, 76),
+  // The open field
+  'field-grass.png': plain([112, 113, 84], 0.42, 45),
+  'field-rock.png': plain([112, 104, 98], 0.4, 48),
+  'field-earth.png': plain([112, 86, 64], 0.34, 46),
+  'dead-wood.png': planks([92, 80, 76], 47),
+  'mountain-rock.png': plain([84, 92, 106], 0.36, 53),
+  'snow.png': plain([158, 178, 212], 0.1, 49),
+  'ice.png': plain([142, 188, 212], 0.14, 50),
+  'fir-needles.png': plain([52, 78, 60], 0.42, 51),
+  'ash-rock.png': plain([62, 54, 56], 0.42, 52),
+  // The giants' graveyard, the storm harbor, the glowing forest and the colosseum
+  'desert-sand.png': plain([172, 122, 76], 0.2, 70),
+  'red-rock.png': strata([152, 76, 50], 71),
+  'rust-plates.png': weathered(plates([142, 84, 56], 16, 72), 73),
+  'beach-sand.png': plain([140, 130, 112], 0.26, 74),
+  'wet-stone.png': bricks([98, 106, 114], 75),
+  'night-moss.png': plain([44, 84, 82], 0.5, 76),
+  'mushroom-stem.png': plain([176, 196, 200], 0.2, 77),
+  'cap-teal.png': plain([32, 150, 158], 0.3, 78),
+  'cap-violet.png': plain([132, 74, 188], 0.3, 79),
+  'cap-rose.png': plain([206, 74, 128], 0.3, 80),
+  'crystal-cyan.png': plain([112, 236, 255], 0.24, 81),
+  'crystal-violet.png': plain([196, 132, 255], 0.24, 82),
+  'glow-water.png': plain([48, 178, 196], 0.3, 83),
+  'arena-sand.png': plain([164, 130, 88], 0.22, 84),
+  'sandstone.png': bricks([170, 134, 94], 85),
+  'light-beam.png': plain([255, 240, 200], 0.02, 86),
 };
 
 mkdirSync(outputDir, { recursive: true });

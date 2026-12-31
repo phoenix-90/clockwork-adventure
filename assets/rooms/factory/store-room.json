@@ -1,0 +1,99 @@
+{
+  "end": [0, 0, -37],
+
+  "boxes": [
+    { "note": "store room: walls and ceiling", "at": [-14.5, -8, -18], "size": [1, 22, 36], "material": "brick" },
+    { "at": [-11, 14, -18], "size": [6, 1, 36], "material": "planks" },
+    { "at": [14.5, -8, -18], "size": [1, 22, 36], "material": "brick" },
+    { "at": [11, 14, -18], "size": [6, 1, 36], "material": "planks" },
+    { "at": [0, 14, -1], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -35], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -18], "size": [18, 0.3, 35], "material": "skylight" },
+    { "at": [0, 13.1, -7], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -18], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -29], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "store room: floor", "at": [0, -8, -18], "size": [28, 8, 36], "material": "planks" },
+    { "note": "store room: its last wall", "at": [-8.5, -8, -36.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [8.5, -8, -36.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [0, -8, -36.5], "size": [4, 8, 1], "material": "iron" },
+    { "at": [0, 4, -36.5], "size": [4, 10, 1], "material": "brick" },
+    { "note": "store room: shelves", "at": [-9, 0, -13], "size": [3, 0.24, 14], "material": "iron" },
+    { "at": [-9, 2.4, -13], "size": [3, 0.24, 14], "material": "iron" },
+    { "at": [-9, 4.8, -13], "size": [3, 0.24, 14], "material": "iron" },
+    { "at": [-10.4, 0, -19.85], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [-7.6, 0, -19.85], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [-10.4, 0, -6.15], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [-7.6, 0, -6.15], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [-9, 0.24, -18.04], "size": [1.3, 1.3, 1.3], "material": "copper" },
+    { "at": [-9, 2.64, -7.96], "size": [1.7, 1.2, 1.9], "material": "planks" },
+    { "at": [-9, 0.24, -14.68], "size": [1.6, 1.6, 1.6], "material": "planks" },
+    { "at": [-9, 2.64, -11.32], "size": [1.7, 1.7, 1.9], "material": "brass" },
+    { "at": [-9, 0.24, -11.04], "size": [1.9, 1.9, 1.9], "material": "copper" },
+    { "at": [-9, 2.64, -14.96], "size": [1.7, 1.2, 1.9], "material": "planks" },
+    { "at": [-9, 0.24, -7.68], "size": [1.3, 1.3, 1.3], "material": "planks" },
+    { "at": [-9, 2.64, -18.32], "size": [1.7, 1.7, 1.9], "material": "brass" },
+    { "at": [8.6, 0, -22], "size": [3, 0.24, 16], "material": "iron" },
+    { "at": [8.6, 2.4, -22], "size": [3, 0.24, 16], "material": "iron" },
+    { "at": [8.6, 4.8, -22], "size": [3, 0.24, 16], "material": "iron" },
+    { "at": [7.2, 0, -29.85], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [10, 0, -29.85], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [7.2, 0, -14.15], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [10, 0, -14.15], "size": [0.24, 4.8, 0.24], "material": "brass" },
+    { "at": [8.6, 0.24, -27.76], "size": [1.6, 1.6, 1.6], "material": "copper" },
+    { "at": [8.6, 2.64, -16.24], "size": [1.7, 1.2, 1.9], "material": "planks" },
+    { "at": [8.6, 0.24, -23.92], "size": [1.9, 1.9, 1.9], "material": "planks" },
+    { "at": [8.6, 2.64, -20.08], "size": [1.7, 1.7, 1.9], "material": "brass" },
+    { "at": [8.6, 0.24, -19.76], "size": [1.3, 1.3, 1.3], "material": "copper" },
+    { "at": [8.6, 2.64, -24.24], "size": [1.7, 1.2, 1.9], "material": "planks" },
+    { "at": [8.6, 0.24, -15.92], "size": [1.6, 1.6, 1.6], "material": "planks" },
+    { "at": [8.6, 2.64, -28.08], "size": [1.7, 1.7, 1.9], "material": "brass" },
+    { "note": "store room: crates to climb", "at": [-8.8, 0, -22.6], "size": [2, 1.4, 2], "material": "planks" },
+    { "at": [-9, 0, -20.9], "size": [1.6, 2.8, 1.6], "material": "planks" },
+    { "at": [-6.6, 0, -21], "size": [1.8, 3.9, 1.8], "material": "planks" },
+    { "at": [8.4, 0, -11.4], "size": [2.2, 1.4, 2.2], "material": "planks" },
+    { "at": [10.8, 0, -12.8], "size": [2, 2.9, 2], "material": "planks" },
+    { "at": [7.9, 0, -13], "size": [1.6, 4.1, 1.6], "material": "planks" },
+    { "at": [0, 0, -14], "size": [2.6, 2.6, 2.6], "material": "planks" },
+    { "at": [2.2, 0, -13.2], "size": [1.5, 1.5, 1.5], "material": "copper" },
+    { "at": [-1, 0, -25], "size": [3, 1.5, 3], "material": "planks" },
+    { "at": [-1.4, 0, -25.2], "size": [1.6, 3, 1.6], "material": "planks" },
+    { "at": [11.6, 0, -33], "size": [2.4, 2.4, 2.4], "material": "planks" },
+    { "at": [-11.8, 0, -33.4], "size": [2.2, 2.2, 2.2], "material": "planks" },
+    { "at": [-11.6, 0, -31], "size": [1.5, 1.5, 1.5], "material": "copper" },
+    { "note": "store room: crane", "at": [0, 11.4, -20], "size": [27, 0.8, 1], "material": "hazard" },
+    { "at": [-2, 5.4, -20], "size": [2, 1.6, 2], "material": "planks" }
+  ],
+
+  "cylinders": [
+    { "at": [-13.4, -10.4, -18], "radius": 0.4, "height": 36, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -11.5, -18], "radius": 0.25, "height": 36, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -8.5, -18], "radius": 0.4, "height": 36, "turn": [90, 0, 0], "material": "copper" },
+    { "solid": false, "at": [-2, 7, -20], "radius": 0.06, "height": 4.4, "material": "iron" }
+  ],
+
+  "cogs": [
+    { "at": [13.7, 8, -10], "radius": 2.8, "teeth": 14, "thickness": 0.336, "turn": [0, 90, 0], "spin": 6, "material": "brass" }
+  ],
+
+  "cogPiles": [
+    { "note": "store room: on the shelves, and behind the crates", "at": [-9, 5.6, -8], "cogs": 4 },
+    { "at": [8.6, 5.6, -28], "cogs": 4 },
+    { "at": [12.8, 0.6, -34.6], "cogs": 3 }
+  ],
+
+  "lamps": [
+    { "at": [0, 9, -7], "color": "#ffb45e", "brightness": 2.2, "range": 24 },
+    { "at": [0, 9, -29], "color": "#ffb45e", "brightness": 2.2, "range": 24 },
+    { "at": [-11.6, 3, -17], "color": "#9dffd0", "brightness": 0.8, "range": 14 }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -4], "radius": 5 },
+    { "at": [0, 0, -31], "radius": 4 }
+  ],
+
+  "enemies": [
+    { "note": "store room", "kind": "spider", "at": [-13.6, 6, -25] },
+    { "kind": "spider", "at": [13.6, 6, -30] }
+  ]
+}

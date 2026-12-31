@@ -12,7 +12,7 @@ import type { RewardsTuning } from '../src/rewards/Drops';
 import { Progress } from '../src/rewards/Progress';
 import type { ShopTuning } from '../src/rewards/Shops';
 import { TunedNumbers } from '../src/rewards/TunedNumbers';
-import { Upgrades, type UpgradesData } from '../src/rewards/Upgrades';
+import { helpsWith, Upgrades, type UpgradesData } from '../src/rewards/Upgrades';
 import { completeRoom, type RoomFile } from '../src/world/roomData';
 import { readAsset } from './rooms';
 
@@ -44,7 +44,7 @@ beforeEach(() => {
     enemiesTuning: readAsset<EnemiesTuning>('data/enemies.json'),
     rewardsTuning: readAsset<RewardsTuning>('data/rewards.json'),
     shopTuning: readAsset<ShopTuning>('data/shop.json'),
-    targetsTuning: { dummy: { model: '', size: [0.9, 1.8, 0.6], health: 100, respawnTime: 3 } },
+    targetsTuning: { dummy: { name: 'Dummy', model: '', size: [0.9, 1.8, 0.6], health: 100, respawnTime: 3 } },
   };
   progress = new Progress(tuning.rewardsTuning.levels);
   upgrades = create();
@@ -83,6 +83,18 @@ describe('choosing upgrades', () => {
     for (const upgrade of data.upgrades) expect(upgrades.countOf(upgrade)).toBe(upgrade.most);
     levelUp();
     expect(upgrades.offer).toHaveLength(0);
+  });
+
+  it('offers what helps your weapons, and the hook only while you wear the grapple', () => {
+    const names = (armor: Parameters<typeof helpsWith>[2]) =>
+      data.upgrades.filter((upgrade) => helpsWith(upgrade, ['sword', 'rifle'], armor)).map(({ name }) => name);
+    const hook = data.upgrades.filter((upgrade) => upgrade.for === 'Hook').map(({ name }) => name);
+    expect(hook).toEqual(['Long rope', 'Strong winch']);
+    expect(names(['boots', 'grapple'])).toEqual(expect.arrayContaining(hook));
+    const without = names(['boots', 'legs']);
+    expect(without.filter((name) => hook.includes(name))).toEqual([]);
+    expect(without).toContain('Magnet');
+    expect(data.upgrades.filter((upgrade) => without.includes(upgrade.name) && ['Gauntlet', 'Hammer', 'Cannon'].includes(upgrade.for))).toEqual([]);
   });
 
   it('puts every number back at the end of the round', () => {

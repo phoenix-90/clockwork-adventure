@@ -1,0 +1,10 @@
+{
+  "note": "The last arena as a part of the sandbox. Everything that is not here is as in the level itself",
+  "of": "colosseum",
+  "name": "Practice in the Brass Colosseum",
+  "noCogs": true,
+
+  "portals": [
+    { "note": "at the back of the tunnel, over the old door", "at": [0, 0, 160.2], "turn": 0 }
+  ]
+}

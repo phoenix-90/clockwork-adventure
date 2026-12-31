@@ -18,10 +18,103 @@
       "weapon": "cannon",
       "price": 80,
       "text": "Eight pellets from each barrel, strongest up close. Both at once throw you back, or up."
+    },
+    {
+      "weapon": "saws",
+      "price": 80,
+      "text": "Four saws that bounce off walls and cut everyone in their way. Call them back, and they cut again."
+    },
+    {
+      "weapon": "chain",
+      "price": 80,
+      "text": "A blade on a chain that sweeps far and wide. Throw it to pull small enemies in, or yourself to big ones."
+    },
+    {
+      "weapon": "revolver",
+      "price": 80,
+      "text": "Six shots and a pouch of coins. Shoot a coin in the air, and the bullet finds the nearest enemy."
+    },
+    {
+      "weapon": "thrower",
+      "price": 80,
+      "text": "A stream of fire. Enemies keep burning after it. A blast of steam pushes everyone in front of you back."
+    },
+    {
+      "weapon": "bombs",
+      "price": 80,
+      "text": "Four sticky bombs for walls and enemies. Blow them all up at once. Stand near one, and you fly."
+    },
+    {
+      "weapon": "wrench",
+      "price": 80,
+      "text": "Quick, heavy hits. Build a small turret that shoots for you, and hit it to wind it up again."
+    },
+    {
+      "weapon": "bow",
+      "price": 80,
+      "text": "Hold to draw, let go to shoot. The wire arrow ties three enemies together: hit one, and it hurts them all."
+    },
+    {
+      "weapon": "umbrella",
+      "price": 80,
+      "text": "Quick stabs. Hold it open to stop shots from the front, and close it to blast their power back."
+    },
+    {
+      "weapon": "lance",
+      "price": 80,
+      "text": "The longer the drill stays on an enemy, the more it hurts. Rush ahead and slam a small one into a wall."
+    },
+    {
+      "weapon": "magnet",
+      "price": 80,
+      "text": "Grab a small enemy, and throw it at the others. With nobody to grab, it shoots scrap. It can pull them all into one heap."
+    },
+    {
+      "weapon": "fists",
+      "price": 80,
+      "text": "Very fast punches, and every fourth one hits twice as hard. An uppercut throws small enemies up, where hits hurt more."
+    },
+    {
+      "weapon": "gramophone",
+      "price": 80,
+      "text": "Rings of sound that get wider and go through everyone. Its tune makes a small enemy fight for you, and a big one dance."
+    }
+  ],
+
+  "mechWeapons": [
+    {
+      "weapon": "sword",
+      "price": 0,
+      "text": "Four long blows in a row, or one straight through everyone out of a dash. The Eva always has it."
+    },
+    {
+      "weapon": "missiles",
+      "price": 700,
+      "text": "For the left arm: a salvo that finds its own way. Good while you keep your distance."
+    },
+    {
+      "weapon": "laser",
+      "price": 700,
+      "text": "For the left arm: a beam that burns as long as you hold it on somebody."
+    },
+    {
+      "weapon": "rail",
+      "price": 700,
+      "text": "For the right arm: let it charge, and one shot goes through everything in its way."
+    },
+    {
+      "weapon": "dagger",
+      "price": 1100,
+      "text": "For both hands: quick cuts, and one that opens reality itself."
     }
   ],
 
   "armor": [
+    {
+      "armor": "grapple",
+      "price": 80,
+      "text": "Hold {hookFire} to hook a wall and swing, or an enemy. Add {hookReel} to reel in."
+    },
     {
       "armor": "boots",
       "price": 100,
@@ -31,6 +124,71 @@
       "armor": "legs",
       "price": 80,
       "text": "Press {dash} for a quick burst in the direction you move. Once in the air, until you land."
+    },
+    {
+      "armor": "gloves",
+      "price": 100,
+      "text": "All your attacks do 20% more damage, with every weapon and with the ground slam."
+    },
+    {
+      "armor": "chest",
+      "price": 100,
+      "text": "Everything that hurts you does 20% less damage, even falling into a pit."
+    },
+    {
+      "armor": "wings",
+      "price": 100,
+      "text": "Hold {jump} while you fall to glide slowly and far. You always sink a little."
+    },
+    {
+      "armor": "belt",
+      "price": 80,
+      "text": "Zaps and freezes everyone within 4 m when an enemy hurts you, once every 10 seconds."
+    },
+    {
+      "armor": "ram",
+      "price": 80,
+      "text": "Sprint or dash into enemies to hurt them and knock them away. Big ones only stumble."
+    },
+    {
+      "armor": "heart",
+      "price": 120,
+      "text": "Once in each level, you get back up with 40 health instead of dying."
+    },
+    {
+      "armor": "cloak",
+      "price": 100,
+      "text": "Press {cloak} and enemies cannot see you for 4 seconds, or until you attack. Bosses still can."
+    },
+    {
+      "armor": "watch",
+      "price": 120,
+      "text": "Press {watch} to slow enemies and their shots to a third for 3 seconds. Bosses only slow down a little."
+    },
+    {
+      "armor": "mirrors",
+      "price": 100,
+      "text": "A shot that hits you does no damage and flies back at the shooter, once every 5 seconds."
+    },
+    {
+      "armor": "engine",
+      "price": 100,
+      "text": "The higher your combo rank, the harder you hit: 5% more damage at D, and up to 35% more at S."
+    },
+    {
+      "armor": "owl",
+      "price": 100,
+      "text": "It sits on your shoulder, and flies at the enemy that you hit last. It does 10 damage every second."
+    },
+    {
+      "armor": "skates",
+      "price": 80,
+      "text": "Your slides last twice as long, and leave hot steam behind that burns enemies."
+    },
+    {
+      "armor": "anvil",
+      "price": 100,
+      "text": "The higher you fall from, the harder your ground slam: 15 to 75 damage, and up to 7 metres wide."
     }
   ]
 }

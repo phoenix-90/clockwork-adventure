@@ -58,6 +58,7 @@ function createSign(data: SignData, writing: MeshBasicMaterial): Group {
   sign.add(post, board, text);
   sign.position.set(...data.at);
   sign.rotation.y = MathUtils.degToRad(data.turn);
+  sign.scale.setScalar(data.scale ?? 1);
   return sign;
 }
 

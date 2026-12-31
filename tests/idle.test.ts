@@ -69,6 +69,7 @@ describe('the feet', () => {
     for (const side of SIDES) {
       const x = side === 'left' ? -0.11 : 0.11;
       part(`${side}_foot`, part(`${side}_shin`, part(`${side}_leg`, hips, [x, 0, 0]), [0, -0.35, 0]), [0, -0.35, 0]);
+      for (const place of ['front', 'back']) part(`${side}_coat_${place}`, hips, [x, 0, 0]);
       part(`${side}_hand`, part(`${side}_forearm`, part(`${side}_arm`, body, [2 * x, 0.55, 0]), [0, -0.28, 0]), [0, -0.24, 0]);
     }
     return new PlayerRig({ create: () => group } as unknown as ModelLibrary);

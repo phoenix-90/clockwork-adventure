@@ -89,10 +89,11 @@ export class TeslaGauntlet implements Weapon {
   /** Call this in every step, also while another weapon is in hand. */
   coolDown(dt: number): void {
     const { delay, time } = this.tuning.recharge;
-    this.strikeAge += dt;
-    this.zapAge += dt;
+    const quick = this.battlefield.quicken(dt);
+    this.strikeAge += quick;
+    this.zapAge += quick;
     this.shockWait = Math.max(0, this.shockWait - dt);
-    if (this.zapAge >= delay) this.energy = Math.min(1, this.energy + dt / time);
+    if (this.zapAge >= delay) this.energy = Math.min(1, this.energy + quick / time);
     if (this.energy >= this.tuning.zap.energy * 2) this.drained = false;
   }
 

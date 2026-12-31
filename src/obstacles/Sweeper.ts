@@ -48,7 +48,7 @@ export class Sweeper {
       // Pushes the way it turns.
       const push = new Vector3(along.z, 0, -along.x).multiplyScalar(PUSH * Math.sign(spin));
       const point = nearest.add(this.center);
-      this.battlefield.hurtPlayer(damage, push, point, point.clone().sub(push));
+      this.battlefield.hurtPlayer(damage, push, point, point.clone().sub(push), false);
       return;
     }
   }

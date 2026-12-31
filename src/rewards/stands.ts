@@ -9,11 +9,11 @@ export function standBox({ at, turn = 0 }: StandData, [width, height, depth]: Tr
 }
 
 /** Things of one kind in a room that you use while you stand next to them. */
-export class Stands {
+export class Stands<Place extends StandData = StandData> {
   readonly boxes: readonly Box3[];
 
   constructor(
-    readonly places: readonly StandData[],
+    readonly places: readonly Place[],
     /** Width, height and depth of one that is not turned. */
     size: Triple,
   ) {
@@ -23,5 +23,11 @@ export class Stands {
   /** How far the player is from the nearest one, in metres. */
   distanceTo(playerFeet: Vector3): number {
     return Math.min(...this.boxes.map((box) => distanceToPlayer(box, playerFeet)));
+  }
+
+  /** The one that the player is next to, or undefined if there are none. */
+  nearestTo(playerFeet: Vector3): Place | undefined {
+    const distances = this.boxes.map((box) => distanceToPlayer(box, playerFeet));
+    return this.places[distances.indexOf(Math.min(...distances))];
   }
 }

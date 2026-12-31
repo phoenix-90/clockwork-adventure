@@ -119,7 +119,8 @@ export class SteamRifle implements Weapon {
   }
 
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void {
-    this.lastShot.age += dt;
+    const quick = this.battlefield.quicken(dt);
+    this.lastShot.age += quick;
     const scopeStep = dt / this.tuning.scopeTime;
     const scopeChange = buttons.secondary ? scopeStep : -scopeStep;
     this.scoped = MathUtils.clamp(this.scoped + scopeChange, 0, 1);
@@ -128,8 +129,8 @@ export class SteamRifle implements Weapon {
     if (buttons.attack && !this.attackWasHeld) this.pullTrigger();
     this.attackWasHeld = buttons.attack;
 
-    if (this.reloading) this.reload(dt);
-    if (this.heldFor !== null) this.holdTrigger(this.heldFor, dt, buttons.attack, wielder);
+    if (this.reloading) this.reload(quick);
+    if (this.heldFor !== null) this.holdTrigger(this.heldFor, quick, buttons.attack, wielder);
   }
 
   canHit(wielder: Wielder): boolean {

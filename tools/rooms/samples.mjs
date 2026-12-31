@@ -1,5 +1,9 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three';
 import { airship, cabin, distantShip } from './airship.mjs';
+import { cable, deck, gasLamp, rail, tower, track, trainCar } from './bridgeParts.mjs';
+import { clockFace, HAND, pendulum, turntable } from './clockParts.mjs';
+import { spokedCog } from './towerParts.mjs';
+import { dialFrame } from './dial.mjs';
 import { hall } from './factory.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 import {
@@ -20,16 +24,24 @@ import {
   STOREY,
 } from './templeParts.mjs';
 import { Face, lanternString, paintedFront } from './townParts.mjs';
+import { diningTable } from './trainCars.mjs';
+import { car, carpet, ceilingLamp, coupling, GAP, luggage, trunk } from './trainParts.mjs';
+import { crate, deck as pier, dockLamp, fence, hut, stall, wheelFrame } from './villageParts.mjs';
 
 /** Below everything. The sandbox sends you back when you fall below -6.4. */
 const DEPTH = -7;
 /** The samples begin here in the sandbox, and the gallery in front of them ends here. */
 const ENTRANCE = 108;
 /** Where the doorway of each sample is, from left to right in the sandbox. */
-const DOORS = { factory: -21, temple: 14, airships: 46 };
+const DOORS = { factory: -21, temple: 14, airships: 46, bridge: 105, village: 143, skyclock: 181, dial: 219, express: 257 };
 /** The gallery reaches from here to there. */
 const LEFT = -36;
-const RIGHT = 50;
+const RIGHT = 276;
+/**
+ * Half of the width of the wall between the gallery and the bridge, the village, the clocktower, the dial or the train. They are next to each
+ * other, and the wall of the airships ends at the first one.
+ */
+const BRIDGE_WALL = 19;
 
 /**
  * A short piece of every level, for the sandbox, and the gallery that leads to them. Like the
@@ -39,7 +51,7 @@ const RIGHT = 50;
 export function buildSamples() {
   const sandbox = new RoomBuilder({});
   buildGallery(sandbox);
-  for (const [name, build] of Object.entries({ factory: buildFactorySample, temple: buildTempleSample, airships: buildAirshipSample })) {
+  for (const [name, build] of Object.entries({ bridge: buildBridgeSample, factory: buildFactorySample, temple: buildTempleSample, airships: buildAirshipSample, village: buildVillageSample, skyclock: buildSkyclockSample, dial: buildDialSample, express: buildExpressSample })) {
     const sample = new RoomBuilder({});
     build(sample);
     addTurned(sandbox, sample, DOORS[name]);
@@ -56,9 +68,12 @@ function addTurned(room, sample, x) {
       const turned = { ...part, at: move(part.at) };
       if (part.to) turned.to = move(part.to);
       if (part.perches) turned.perches = part.perches.map(move);
+      if (part.hides) turned.hides = move(part.hides);
       if (part.push) turned.push = [-part.push[0], part.push[1], -part.push[2]];
+      // What goes up on one side goes up on the other one then.
+      if (list === 'wheels') turned.spin = -part.spin;
       if (list === 'belts') turned.speed = part.speed.map((speed) => -speed);
-      if (list === 'signs' || list === 'switches' || (list === 'enemies' && part.turn !== undefined)) turned.turn = part.turn + 180;
+      if (list === 'signs' || list === 'switches' || list === 'clockHands' || list === 'dials' || (list === 'enemies' && part.turn !== undefined)) turned.turn = (part.turn ?? 0) + 180;
       // The other shapes look the same from both sides.
       else if (part.turn || facing.has(list)) turned.turn = turnAround(part.turn);
       room.add(list, turned);
@@ -91,24 +106,184 @@ function buildGallery(room) {
   room.add('shops', { note: 'gallery', at: [-22, 0, 99.7], turn: 180 });
   room.add('workbenches', { note: 'gallery', at: [-19.2, 0, 99.65], turn: 180 });
 
-  const texts = {
-    factory: 'Level 1: The Foundry\nHammers, steam, belts and lava',
-    temple: 'Level 3: The Clockwork Temple\nLaser lantern, gong, rotten planks',
-    airships: 'Level 2: The Sky Fleet\nSide wind, lift and rising wind',
+  /** The number and the name of each level, and what is in its sample. In the order of the levels, as the portal shows them. */
+  const levels = {
+    factory: ['Level 1: The Foundry', 'Hammers, steam, belts and lava'],
+    airships: ['Level 2: The Sky Fleet', 'Side wind, lift and rising wind'],
+    temple: ['Level 3: The Clockwork Temple', 'Laser lantern, gong, rotten planks'],
+    bridge: ['Level 4: The Iron Span', 'The Furnace Colossus!'],
+    village: ['Level 5: The Tidewheel Village', 'Rotten planks, a raft and a water wheel'],
+    skyclock: ['Level 6: The Skyclock', 'Turning cogs, pendulums and a clock'],
+    dial: ['Level 7: The Midnight Dial', 'The Hourkeeper!'],
+    express: ['Level 8: The Midnight Express', 'A ticket inspector, and suitcases that bite'],
+    colosseum: ['Level 9: The Brass Colosseum', 'The last boss! Fight it in the Eva'],
   };
+  for (const [level, [, text]] of Object.entries(levels)) {
+    // The last arena is too big for the sandbox, so it is a room of its own.
+    room.add('destinations', level in DOORS ? { level, text, at: [DOORS[level], 0, 102.4], facing: 180 } : { level, text });
+  }
+  room.add('portals', { note: 'gallery: asks where you want to go', at: [LEFT + 1, 0, 103], turn: -90 });
+  room.sign([LEFT + 3.2, 0, 105.7], 'Portal\nPress {shop} in front of it\nand choose where to go', 118);
+  room.add('portals', { note: 'gallery: to the last boss', at: [RIGHT - 1, 0, 103], turn: 90, to: 'colosseum' });
+  room.sign([RIGHT - 3.2, 0, 105.7], levels.colosseum.join('\n'), 242);
   for (const [name, x] of Object.entries(DOORS)) {
     for (const side of [-1, 1]) room.box([x + side * 2.8, 0, 106.8], [0.5, 4.9, 0.5], name === 'temple' ? 'lacquer' : 'brass');
-    room.sign([x + (name === 'airships' ? -5 : 5), 0, 105.4], texts[name], 180);
+    room.sign([x + (name === 'airships' ? -5 : 5), 0, 105.4], levels[name].join('\n'), 180);
     room.add('checkpoints', { at: [x, 0, 103], radius: 4 });
   }
   room.cog([DOORS.factory, 5.7, 106.7], 0.9, 10, 20, 'brass');
   room.cog([DOORS.temple, 5.7, 106.7], 0.9, 10, 20, 'copper');
   room.cog([DOORS.airships, 5.7, 106.7], 0.9, 10, 20, 'brass');
+  for (const name of ['bridge', 'village', 'skyclock', 'dial', 'express']) room.cog([DOORS[name], 5.7, 106.7], 0.9, 10, 20, 'brass');
+  room.lamp([68, 5.8, 103], '#9dffd0', 1.2, 30);
+  room.lamp([105, 5.8, 103], '#9dffd0', 1.2, 30);
+  room.lamp([143, 5.8, 103], '#9dffd0', 1.2, 30);
+  room.lamp([181, 5.8, 103], '#9dffd0', 1.2, 30);
+  room.lamp([219, 5.8, 103], '#9dffd0', 1.2, 30);
+  room.lamp([257, 5.8, 103], '#9dffd0', 1.2, 30);
   room.lamp([-10, 5.8, 103], '#9dffd0', 1.2, 30);
   room.lamp([31, 5.8, 103], '#9dffd0', 1.2, 30);
 }
 
 const DOORWAY = { width: 5, height: 4.5 };
+
+/** A piece of the bridge, for practising against the boss. */
+function buildBridgeSample(room) {
+  const [half, end] = [15, -62];
+  room.wallWithDoorway(0.5, [-BRIDGE_WALL, BRIDGE_WALL], [-8, 12], DOORWAY, 'bronze plates', { note: 'bridge: its wall to the gallery', step: 'iron' });
+  deck(room, [-half, half], [end, 0], { note: 'bridge: deck' });
+  track(room, [end, -0.4]);
+  tower(room, -30, { legs: 9, width: 3.2, height: 22, foot: -20 }, { note: 'bridge: tower. Let the Colossus run into it' });
+  trainCar(room, [9.6, 0, -14], { turn: 12, body: 'copper' }, { note: 'bridge: wrecks to hide behind' });
+  trainCar(room, [-9.8, 0, -47], { turn: -20, roll: 86, body: 'rose copper' });
+  for (const side of [-1, 1]) {
+    const x = side * (half - 0.12);
+    [[-20, -0.4], [-44, -26], [end + 0.2, -50]].forEach((piece, i) => rail(room, x, piece, i === 0 && side < 0 ? { note: 'bridge: railings with gaps' } : {}));
+    gasLamp(room, [side * 13.8, 0, -4], side < 0);
+    gasLamp(room, [side * 13.8, 0, -56], side > 0);
+    cable(room, side * (half + 0.5), [12, 0], [21, -30], 4.5, side < 0 ? { note: 'bridge: ropes' } : {});
+    cable(room, side * (half + 0.5), [21, -30], [8, end], 5);
+    room.box([side * (half - 1.8), 19.4, -30], [5.4, 1.3, 1.8], 'dark bronze');
+  }
+  room.box([0, 0, end + 0.2], [2 * half - 0.6, 1, 0.2], 'dark bronze');
+  room.sign([4.8, 0, -2.6], 'The Furnace Colossus\nStep aside, jump over the wave\nIts furnace is the weak spot');
+  room.add('checkpoints', { at: [0, 0, -4], radius: 5 });
+  room.add('enemies', { note: 'bridge: the boss', kind: 'colossus', at: [0, 1, -46], turn: 0 });
+}
+
+/** Over the planks and with the raft to the wheel, which takes you up to the mill. */
+function buildVillageSample(room) {
+  const [sea, end, half] = [-4.2, -66, BRIDGE_WALL - 0.5];
+  room.wallWithDoorway(0.5, [-BRIDGE_WALL, BRIDGE_WALL], [-8, 10], DOORWAY, 'drift wood', { note: 'village: its wall to the gallery', step: 'dark wood' });
+  room.add('water', { note: 'village: water', at: [0, sea, end / 2], size: [2 * half, -end], colors: ['#235a66', '#8fd0c4'] });
+  room.box([0, -8, end - 0.5], [2 * BRIDGE_WALL, 5, 1], 'drift wood', { note: 'village: walls around the water' });
+  for (const side of [-1, 1]) room.box([side * (half + 0.2), -8, end / 2], [0.4, 5, -end], 'drift wood');
+
+  pier(room, [-4, 4], [-8, 0], 0, { note: 'village: piers' });
+  for (let i = 0; i < 3; i++) {
+    room.add('crumbling', { ...(i === 0 ? { note: 'village: rotten planks' } : {}), at: [0, -0.3, -9.15 - i * 2.25], size: [2.8, 0.3, 2.2], material: 'planks', holds: 0.7, returns: 4 });
+  }
+  pier(room, [-5, 5], [-22, -14.9], 0);
+  room.add('lifts', { note: 'village: raft', at: [-4, -0.7, -25], to: [4, -0.7, -25], size: [4.2, 0.5, 4], time: 4, pause: 0.9, material: 'planks' });
+  pier(room, [-5, 5], [-36.1, -28], 0);
+  const wheel = [0, 4.4, -41];
+  room.add('wheels', { note: 'village: water wheel', at: wheel, along: 'z', size: [4, 0.4, 2.6], paddles: true, radius: 5.6, floors: 6, spin: 22, material: 'dark wood', floor: 'drift wood' });
+  wheelFrame(room, wheel, 4.3, 'z', { note: 'village: frame of the wheel' });
+  pier(room, [-7, 7], [-60, -48.2], 8.2);
+  fence(room, 8.2, [-6.8, -59.8], [6.8, -59.8]);
+
+  hut(room, [-11, 0, -19], [6.6, 4.2, 7.4], 11, { sea: true, flat: true, paint: 'yellow paint' }, { note: 'village: houses' });
+  hut(room, [11.6, 0, -33], [7, 5.4, 8], 5, { sea: true, paint: 'red paint', smoke: true });
+  hut(room, [-3.6, 8.2, -56.4], [5, 4, 5], 3, { paint: 'teal paint', smoke: true });
+  stall(room, [3.2, 0, -19], 1, 'red canvas', { note: 'village: stall' });
+  crate(room, [-3.8, 0, -34.6], 1.3);
+  dockLamp(room, [3.6, 0, -7.4], true, -1);
+  dockLamp(room, [-4.6, 0, -28.6], true);
+  dockLamp(room, [6.4, 8.2, -48.8], true, -1);
+  room.sign([2.6, 0, -4.4], 'Rotten planks\nKeep going, then take the raft');
+  room.sign([3.6, 0, -31.6], 'Step on the wheel while it goes up\nJump off at the top');
+  room.sign([3.4, 8.2, -57.4], 'End of the sample\nThe way back is the way you came');
+  room.add('checkpoints', { at: [0, 0, -4], radius: 4 });
+  room.add('checkpoints', { at: [0, 0, -18.4], radius: 3.4 });
+  room.add('checkpoints', { at: [0, 0, -32], radius: 3.4 });
+  room.add('checkpoints', { at: [0, 8.2, -52], radius: 3.4 });
+  room.add('enemies', { note: 'village: climbs out of the water', kind: 'diver', at: [-3.4, 1, -19], hides: [-6.4, sea, -19] });
+  room.add('enemies', { kind: 'gull', at: [7, 7, -25] });
+}
+
+/** One car of the night train that stands still, for practising against the inspector and a suitcase. */
+function buildExpressSample(room) {
+  room.wallWithDoorway(0.5, [-BRIDGE_WALL, BRIDGE_WALL], [-8, 10], DOORWAY, 'midnight plates', { note: 'train: its wall to the gallery', step: 'stone' });
+  room.box([0, -0.6, -3], [14, 0.6, 6], 'cobbles', { note: 'train: platform at the door' });
+  const [back, front] = [-6 - GAP, -44];
+  const bridge = new RoomBuilder({});
+  coupling(bridge, 'train');
+  for (const [list, parts] of Object.entries(bridge.lists)) for (const part of parts) room.add(list, { ...part, at: [part.at[0], part.at[1], part.at[2] - 6] });
+  car(room, 'train', back, front, { inside: 'wine wallpaper' });
+  carpet(room, back - 3, front + 3);
+  ceilingLamp(room, [0, -16], 1.3, 18);
+  ceilingLamp(room, [0, -34], 1.3, 18);
+  for (const z of [-14, -20]) for (const side of [-1, 1]) diningTable(room, side * 3.3, z);
+  trunk(room, [-3.2, 0, -27], [2.6, 1.5, 2.2], 'red leather');
+  trunk(room, [3.2, 0, -31], [2.6, 1.2, 2.2]);
+  for (const [x, z, turn] of [[3.6, -26, 15], [-3.6, -31.4, -30], [2, -38.6, 50]]) luggage(room, [x, 0, z], turn);
+  room.sign([3.8, 0, -3.4], 'The Ticket Inspector\nHit it before it can blow its whistle\nLook twice at the luggage');
+  room.add('checkpoints', { at: [0, 0, -3], radius: 4 });
+  room.add('enemies', { note: 'train', kind: 'suitcase', at: [-1.6, 1, -24], turn: 10 });
+  room.add('enemies', { kind: 'inspector', at: [0, 1, -37], turn: 0 });
+}
+
+/** A smaller dial, for practising against the Hourkeeper. */
+function buildDialSample(room) {
+  const middle = -21;
+  room.wallWithDoorway(0.5, [-BRIDGE_WALL, BRIDGE_WALL], [-8, 10], DOORWAY, 'tower bronze', { note: 'dial: its wall to the gallery', step: 'stone' });
+  room.box([0, -0.62, -3], [9, 0.6, 6], 'cobbles', { note: 'dial: floor at the door' });
+  room.add('dials', { note: 'dial: the clock on the floor', at: [0, 0, middle], inner: 6, outer: 16.6, thickness: 1 });
+  dialFrame(room, [0, 0, middle], 16.6, [6], 0);
+  room.sign([3.8, 0, -3.4], 'The Hourkeeper\nHit its heart while its chest is open\nLeave the numbers that glow');
+  room.lamp([0, 9, middle], '#ffe6c8', 1.3, 40);
+  room.add('checkpoints', { at: [0, 0, -3], radius: 4 });
+  room.add('enemies', { note: 'dial: the boss', kind: 'hourkeeper', at: [0, 1, middle], turn: 0 });
+}
+
+/** Over two cogs to a beam under pendulums, and then up on the hand of a clock. Beside the door is a corner with a clock that is an enemy. */
+function buildSkyclockSample(room) {
+  const wall = -44.6;
+  room.wallWithDoorway(0.5, [-BRIDGE_WALL, BRIDGE_WALL], [-8, 10], DOORWAY, 'tower bronze', { note: 'clocktower: its wall to the gallery', step: 'stone' });
+  room.box([0, -0.6, -3], [14, 0.6, 6], 'grate', { note: 'clocktower: floor at the door' });
+  turntable(room, [2, 1, -10.4], 3.2, 32, { note: 'clocktower: turning cogs' });
+  turntable(room, [8.4, 2, -15.6], 3.2, -36);
+  room.box([10, 2.5, -29.5], [2.4, 0.5, 17.6], 'dark bronze', { note: 'clocktower: beam under the pendulums' });
+  pendulum(room, [10, 3, -26.4], 'x', 0, { note: 'clocktower: pendulums' });
+  pendulum(room, [10, 3, -33], 'x', 1.1);
+  for (const z of [-26.4, -33]) {
+    for (const side of [-1, 1]) room.box([10 + side * 7.6, -8, z], [0.8, 20.6, 0.8], 'tower bronze');
+    room.box([10, 12, z], [16, 0.6, 0.9], 'gold');
+  }
+  room.box([0, -8, wall], [30, 22, 1], 'tower bronze', { note: 'clocktower: wall with the clock' });
+  room.box([0, 14, wall], [30.6, 0.6, 1.6], 'gold');
+  clockFace(room, [0, 3, wall + 0.5], 0);
+  for (const [x, y, radius, spin, material] of [[-12.4, 11, 3.6, 12, 'brass'], [12.6, 11.4, 3, -14.4, 'copper']]) spokedCog(room, [x, y, wall + 0.9], radius, spin, material);
+  room.add('clockHands', { note: 'clocktower: the hand of the clock', at: [0, 3, wall + 1.95], ...HAND });
+  room.box([10.8, 2.6, -41.2], [4.8, 0.4, 5.8], 'grate', { note: 'clocktower: ledges at the clock' });
+  room.box([-10.4, 6.6, -42], [5.8, 0.4, 4.2], 'grate');
+  room.lamp([0, 8, -20], '#ffd08a', 2, 34);
+  room.sign([4, 0, -4.6], 'The cogs carry you around\nJump from one to the next');
+  room.sign([12.4, 3, -39.4], 'Wait until the hand is level\nWalk along it, and ride it up');
+  room.sign([-10.8, 7, -42.8], 'End of the sample\nThe way back is the way you came');
+  room.add('checkpoints', { at: [0, 0, -3], radius: 4 });
+  room.add('checkpoints', { at: [10.4, 3, -40.4], radius: 2 });
+  room.add('checkpoints', { at: [-10.4, 7, -42], radius: 2.4 });
+  room.box([-8.5, -0.6, -12], [10, 0.6, 12], 'grate', { note: 'clocktower: corner of the tall clock' });
+  room.box([-8.5, 0, -18.25], [10, 5, 0.5], 'tower bronze');
+  room.box([-8.5, 5, -18.25], [10.4, 0.4, 0.8], 'gold');
+  room.lamp([-8.5, 4.2, -14], '#ffc878', 1.3, 14);
+  room.sign([-4.4, 0, -5], 'Not every clock is only a clock\nLook at its hands');
+  room.add('enemies', { note: 'clocktower', kind: 'tallClock', at: [-8.5, 1, -17], turn: 0 });
+  room.add('enemies', { kind: 'mouse', at: [-11.6, 1, -12], turn: 30 });
+  room.add('enemies', { kind: 'mouse', at: [-5.4, 1, -13.6], turn: -30 });
+  buildClouds(room, [9, 'clocktower']);
+}
 
 function buildFactorySample(room) {
   const end = -70;
@@ -242,7 +417,7 @@ function buildTempleSample(room) {
 
 function buildAirshipSample(room) {
   // To its left is the temple, and to its right the gallery ends.
-  room.wallWithDoorway(0.5, [DOORS.airships - RIGHT, 12], [-1, 8.6], DOORWAY, 'bronze plates', { note: 'airships: their wall to the gallery', step: 'iron' });
+  room.wallWithDoorway(0.5, [DOORS.airships - DOORS.bridge + BRIDGE_WALL, 12], [-1, 8.6], DOORWAY, 'bronze plates', { note: 'airships: their wall to the gallery', step: 'iron' });
   room.box([0, -0.5, -2], [7, 0.5, 4], 'planks', { note: 'airships: dock and plank' });
   for (const side of [-1, 1]) {
     room.box([side * 3.4, 0, -2], [0.16, 1, 4], 'brass');
@@ -285,7 +460,7 @@ function buildAirshipSample(room) {
 
   buildClouds(room);
   distantShip(room, [30, 9, -96], 'bronze', { note: 'airships: ships in the distance' });
-  distantShip(room, [-84, 16, -44], 'amber', {});
+  distantShip(room, [-122, 24, -60], 'amber', {});
   room.lamp([-13, 9, -26], '#ffd08a', 2, 34);
   room.sign([2.4, 0, -3], 'Wind ahead!\nCross when it stops');
   room.sign([-3, 0, -28.6], 'Step on the lift\nIt takes you to the next ship');
@@ -307,11 +482,11 @@ function scatter(i, salt) {
 }
 
 /** You are sent back just when you reach their tops. */
-function buildClouds(room) {
+function buildClouds(room, [right, name] = [2, 'airships']) {
   for (let i = 0; i < 20; i++) {
     const wide = 30 + scatter(i, 1) * 18;
     const high = 8 + scatter(i, 2) * 4;
-    const at = [2 - (i % 4) * 24 + scatter(i, 3) * 8, DEPTH - 0.4 - high / 2 - scatter(i, 4) * 2, -8 - Math.floor(i / 4) * 24 - scatter(i, 5) * 8];
-    room.ball(at, [wide, high, wide * (0.6 + scatter(i, 6) * 0.4)], 'cloud', { ...(i === 0 ? { note: 'airships: clouds' } : {}), solid: false });
+    const at = [right - (i % 4) * (name === 'airships' ? 24 : 9) + scatter(i, 3) * 8, DEPTH - 0.4 - high / 2 - scatter(i, 4) * 2, -8 - Math.floor(i / 4) * 24 - scatter(i, 5) * 8];
+    room.ball(at, [wide, high, wide * (0.6 + scatter(i, 6) * 0.4)], 'cloud', { ...(i === 0 ? { note: `${name}: clouds` } : {}), solid: false });
   }
 }

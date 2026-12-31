@@ -19,6 +19,7 @@ import { readAsset, readRoom } from './rooms';
 const [HALL, DOJO, WORKS, LOFT] = [0, 7, 14, 21];
 const GONGS = ['water gong', 'fire gong', 'wind gong'];
 
+/** With the floors that it has if it is not shuffled. All others are in the tests of the mixes. */
 describe('the way through the temple', () => {
   const room = readRoom('temple');
   let level: Level;
@@ -157,17 +158,17 @@ describe('the way through the temple', () => {
   });
 
   it('works to bell loft: the key is on the highest shelf and opens the stairs', () => {
-    standAt(4.6, WORKS + 0.05, -24.6);
+    standAt(-4.6, WORKS + 0.05, -24.6);
     const [key] = level.puzzles.keys;
-    climb(4.6, -28.4, WORKS + 1.4);
-    climb(8.4, -28.4, WORKS + 2.7);
-    climb(13, -28.4, WORKS + 4);
-    walk(13, -28.4);
+    climb(-4.6, -28.4, WORKS + 1.4);
+    climb(-8.4, -28.4, WORKS + 2.7);
+    climb(-13, -28.4, WORKS + 4);
+    walk(-13, -28.4);
     expect(key.taken).toBe(true);
-    standAt(-17.5, WORKS + 0.05, -21);
+    standAt(17.5, WORKS + 0.05, -21);
     wait(1.5);
-    walk(-17.5, -27.5);
-    walk(-2, -27.5);
+    walk(17.5, -27.5);
+    walk(2, -27.5);
     expect(height()).toBeCloseTo(LOFT, 1);
     unhurt();
   });

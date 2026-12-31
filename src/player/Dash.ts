@@ -43,7 +43,7 @@ export class Dash {
     if (!this.active) return;
     this.timeLeft -= dt;
     // Rounding must not add another step.
-    if (this.timeLeft < dt / 2) this.stop(velocity);
+    if (this.timeLeft < dt / 2) this.finish(velocity);
     else this.drive(velocity);
   }
 
@@ -63,12 +63,7 @@ export class Dash {
 
   /** Ends it early. The speed of the burst does not go on into a jump or a slide. */
   stop(velocity: Vector3): void {
-    if (this.timeLeft <= 0) return;
-    this.timeLeft = 0;
-    const speed = Math.hypot(velocity.x, velocity.z);
-    if (speed <= this.endSpeed) return;
-    velocity.x *= this.endSpeed / speed;
-    velocity.z *= this.endSpeed / speed;
+    if (this.active) this.finish(velocity);
   }
 
   reset(): void {
@@ -76,6 +71,14 @@ export class Dash {
     this.timeLeft = 0;
     this.waitLeft = 0;
     this.usedInAir = false;
+  }
+
+  private finish(velocity: Vector3): void {
+    this.timeLeft = 0;
+    const speed = Math.hypot(velocity.x, velocity.z);
+    if (speed <= this.endSpeed) return;
+    velocity.x *= this.endSpeed / speed;
+    velocity.z *= this.endSpeed / speed;
   }
 
   private drive(velocity: Vector3): void {

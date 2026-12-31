@@ -2,6 +2,7 @@ import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { recoilAt } from '../combat/recoil';
 import { dampTurn } from '../core/angles';
 import type { SettingsData } from '../core/Settings';
+import type { CameraPlace } from '../level/SceneCamera';
 import type { AimRay } from '../physics/aim';
 import type { CharacterBody, PhysicsWorld } from '../physics/PhysicsWorld';
 
@@ -18,6 +19,15 @@ const MAX_SHOULDER_TURN = 0.5;
 const WALL_GAP = 0.2;
 /** Closer than this, the player model would fill the screen. */
 const HIDE_MODEL_DISTANCE = 1;
+/** Nothing is close to the camera of the mech, and with a larger number far things do not flicker. */
+const NEAR = 0.05;
+const NEAR_IN_MECH = 0.4;
+/** Far enough to see from one of the places around the open field to the next. */
+const FAR = 1500;
+/** The view gets wider by up to so many degrees when the mech is fast. */
+const RUSH_DEGREES = 22;
+/** The camera of the mech stays this far above the ground. */
+const LOWEST = 1.6;
 /** Largest turn of the camera when it shakes, in radians. */
 const SHAKE_ANGLE = 0.035;
 
@@ -29,9 +39,20 @@ export interface ScopeView {
   zoom: number;
 }
 
+/** The view from the mech. */
+export interface MechSeat {
+  eyes: Vector3;
+  /** Where the camera is in third person, seen from the eyes. */
+  offset: { back: number; right: number; up: number };
+  /** The height of the ground. */
+  ground: number;
+  /** From 0 to 1: how much further it sees to the sides, because it is so fast. */
+  rush: number;
+}
+
 /** The player's view, in first or third person. */
 export class CameraRig {
-  readonly camera = new PerspectiveCamera(80, 1, 0.05, 500);
+  readonly camera = new PerspectiveCamera(80, 1, NEAR, FAR);
   yaw = 0;
   pitch = 0;
   modelVisible = false;
@@ -108,6 +129,32 @@ export class CameraRig {
     this.camera.updateMatrixWorld();
   }
 
+  /** Moves the view up into the mech. Call after `follow`, with null if you are not in it. */
+  board(seat: MechSeat | null, settings: Readonly<SettingsData>, ignore: CharacterBody): void {
+    const { camera } = this;
+    camera.near = seat ? NEAR_IN_MECH : NEAR;
+    if (!seat) return;
+    camera.position.copy(seat.eyes);
+    camera.fov += RUSH_DEGREES * seat.rush;
+    camera.updateProjectionMatrix();
+    if (settings.view === 'third') {
+      const { back, right, up } = seat.offset;
+      this.slide(new Vector3(right, up, 0).applyAxisAngle(new Vector3(0, 1, 0), this.yaw), ignore);
+      const way = this.direction().multiplyScalar(-back);
+      // Looking up, the camera comes closer instead of going below the ground.
+      const room = camera.position.y - seat.ground - LOWEST;
+      if (way.y < -room) way.multiplyScalar(room / -way.y);
+      this.slide(way, ignore);
+    }
+    camera.updateMatrixWorld();
+  }
+
+  /** Turns the view softly in a direction. */
+  turnTo(yaw: number, pitch: number, seconds: number): void {
+    this.yaw = dampTurn(this.yaw, yaw, 3.5, seconds);
+    this.pitch = MathUtils.damp(this.pitch, pitch, 3.5, seconds);
+  }
+
   /** Turns the picture a little, without changing where you aim. Call after `follow`. */
   shake(amount: number): void {
     const angle = () => (Math.random() * 2 - 1) * SHAKE_ANGLE * amount / this.zoom;
@@ -119,6 +166,19 @@ export class CameraRig {
   nod(angle: number): void {
     this.camera.rotation.x += angle / this.zoom;
     this.camera.updateMatrixWorld();
+  }
+
+  /** Shows the world from another place, for a cut scene. Call after everything else. */
+  film({ position, rotation, fieldOfView, back }: CameraPlace, eyes: Vector3, shake: number): void {
+    const { camera } = this;
+    camera.position.lerpVectors(position, camera.position, back);
+    camera.quaternion.slerpQuaternions(rotation, camera.quaternion.clone(), back);
+    camera.fov = MathUtils.lerp(fieldOfView, camera.fov, back);
+    camera.updateProjectionMatrix();
+    const angle = () => (Math.random() * 2 - 1) * SHAKE_ANGLE * shake;
+    camera.rotateX(angle()).rotateY(angle()).rotateZ(angle());
+    camera.updateMatrixWorld();
+    this.modelVisible = camera.position.distanceTo(eyes) > HIDE_MODEL_DISTANCE;
   }
 
   /** The line from the camera through the crosshair. */

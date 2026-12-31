@@ -5,8 +5,9 @@ import { Combat } from '../src/combat/Combat';
 import { NO_BUTTONS, type Mover, type WeaponButtons } from '../src/combat/Weapon';
 import { STEP_SECONDS } from '../src/core/GameLoop';
 import { Enemies, type EnemiesTuning } from '../src/enemies/Enemies';
+import { Dial } from '../src/obstacles/Dial';
 import { PhysicsWorld, type CharacterBody } from '../src/physics/PhysicsWorld';
-import type { EnemyPlacement, LavaData, SafeZoneData } from '../src/world/roomData';
+import type { DialData, EnemyPlacement, LavaData, SafeZoneData } from '../src/world/roomData';
 import { SafeZones } from '../src/world/SafeZones';
 
 const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
@@ -32,8 +33,11 @@ export class StandingMover implements Mover {
 export class Arena {
   combat!: Combat;
   enemies!: Enemies;
+  dials: Dial[] = [];
   damageTaken = 0;
   mover = new StandingMover();
+  /** What the player looks at. Straight ahead if this is null. */
+  lookAt: (() => Vector3) | null = null;
 
   private constructor(
     readonly physics: PhysicsWorld,
@@ -57,12 +61,19 @@ export class Arena {
     changes: Partial<EnemiesTuning> = {},
     lava: LavaData[] = [],
     safeZones: SafeZoneData[] = [],
+    dials: DialData[] = [],
   ): void {
     this.physics.step();
     this.combat = new Combat(this.physics, arsenal, {}, [], new SafeZones(safeZones));
     const tuning = { ...enemiesTuning, ...changes };
     const room = { enemies: placements, enemiesReturn: true, lava, killHeight: DANGER_HEIGHT };
-    this.enemies = new Enemies(this.combat, tuning, room, PLAYER_WIDTH);
+    for (const dial of this.dials) {
+      dial.drop([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      dial.hurry();
+    }
+    this.dials = dials.map((dial) => new Dial(dial, this.combat.battlefield));
+    if (dials.length > 0) this.physics.step();
+    this.enemies = new Enemies(this.combat, tuning, room, PLAYER_WIDTH, undefined, this.dials);
     this.damageTaken = 0;
     this.mover = new StandingMover();
     this.combat.battlefield.player = {
@@ -82,7 +93,9 @@ export class Arena {
     const chest = player.clone().add(CHEST);
     const aim = { origin: chest.clone(), direction: new Vector3(0, 0, -1) };
     for (let i = 0; i < Math.round(seconds / STEP_SECONDS); i++) {
-      this.enemies.step(STEP_SECONDS, { chest, velocity: new Vector3() });
+      if (this.lookAt) aim.direction = this.lookAt().sub(chest).normalize();
+      for (const dial of this.dials) dial.step(STEP_SECONDS);
+      this.enemies.step(STEP_SECONDS, { chest, velocity: new Vector3(), ahead: aim.direction });
       const you = { body: this.body, eyes: chest.clone(), aim, mover: this.mover };
       this.combat.step(STEP_SECONDS, buttons, you, player);
       if (watch?.()) return;

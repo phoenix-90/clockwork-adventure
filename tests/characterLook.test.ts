@@ -1,32 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { Group, Mesh, MeshLambertMaterial, type Object3D } from 'three';
+import { Mesh, type MeshLambertMaterial, type Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS } from '../src/core/Settings';
+import { DEFAULT_SETTINGS, Settings, type HairStyle, type Hat } from '../src/core/Settings';
 import { applyLook } from '../src/player/characterLook';
 import { CHARACTER_CONTROLS } from '../src/ui/settingControls';
+import { readModel } from './playerParts';
 
-interface Node {
-  name: string;
-  mesh?: number;
-  children?: number[];
-}
-
-/** The groups and boxes of the real model, without their shapes. */
-function readPlayer(): Object3D {
-  const file = readFileSync('assets/models/player.glb');
-  const { nodes, scenes } = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12))) as {
-    nodes: Node[];
-    scenes: { nodes: number[] }[];
-  };
-  const build = (index: number): Object3D => {
-    const { name, mesh, children = [] } = nodes[index];
-    const part = mesh === undefined ? new Group() : new Mesh(undefined, new MeshLambertMaterial());
-    part.name = name;
-    if (children.length > 0) part.add(...children.map(build));
-    return part;
-  };
-  return new Group().add(...scenes[0].nodes.map(build));
-}
+const readPlayer = () => readModel();
 
 /** Names of all groups that start with a word and can be seen. */
 function shown(model: Object3D, kind: string): string[] {
@@ -53,6 +32,70 @@ describe('the look of the player', () => {
       applyLook(model, { ...DEFAULT_SETTINGS, beard: beard as 'full' });
       expect(shown(model, 'beard')).toEqual(beard === 'none' ? [] : [`beard_${beard}`]);
     }
+  });
+
+  it('has a part in the model for every hat in the settings, and starts without one', () => {
+    const model = readPlayer();
+    expect(DEFAULT_SETTINGS.hat).toBe('none');
+    expect(optionsOf('hat')).toHaveLength(17);
+    for (const hat of optionsOf('hat')) {
+      applyLook(model, { ...DEFAULT_SETTINGS, hat: hat as Hat });
+      expect(shown(model, 'hat')).toEqual(hat === 'none' ? [] : [`hat_${hat}`]);
+    }
+  });
+
+  it('hides hair that would stick through a hat, for every hair style', () => {
+    const model = readPlayer();
+    const inStyle = (kind: string, style: string) => shown(model, kind).includes(`${kind}_${style}`);
+    for (const hairStyle of optionsOf('hairStyle') as HairStyle[]) {
+      for (const hat of optionsOf('hat') as Hat[]) {
+        applyLook(model, { ...DEFAULT_SETTINGS, hairStyle, hat });
+        expect(shown(model, 'style')).toEqual(hairStyle === 'bald' ? [] : [`style_${hairStyle}`]);
+        const covered = !['none', 'goggles', 'smalltophat'].includes(hat);
+        expect(inStyle('crown', hairStyle)).toBe(hairStyle !== 'bald' && !covered);
+        // Swept hair has nothing that takes its place.
+        expect(inStyle('tucked', hairStyle)).toBe(['long', 'ponytail', 'curly'].includes(hairStyle) && covered);
+      }
+    }
+  });
+
+  it('makes the goggles smaller on a bald head only', () => {
+    const model = readPlayer();
+    const size = (hairStyle: HairStyle) => {
+      applyLook(model, { ...DEFAULT_SETTINGS, hairStyle, hat: 'goggles' });
+      return model.getObjectByName('hat_goggles')!.scale.x;
+    };
+    expect(size('bald')).toBeLessThan(1);
+    expect(size('curly')).toBe(1);
+  });
+
+  it('colours the cloth of every hat, and leaves the hair and the brass alone', () => {
+    const model = readPlayer();
+    applyLook(model, { ...DEFAULT_SETTINGS, hairColor: '#a5472a', hatColor: '#2f4a38' });
+    for (const hat of optionsOf('hat').filter((id) => id !== 'none')) {
+      const colors = (group: string) => {
+        const found = new Set<string>();
+        for (const part of model.getObjectByName(group)!.children) {
+          if (part instanceof Mesh) found.add((part.material as MeshLambertMaterial).color.getHexString());
+        }
+        return [...found];
+      };
+      expect(colors(`dyed_${hat}`)).toEqual(['2f4a38']);
+      expect(colors(`hat_${hat}`).filter((color) => color !== 'ffffff')).toEqual([]);
+    }
+    expect(((model.getObjectByName('matte_moustache') as Mesh).material as MeshLambertMaterial).color.getHexString()).toBe('a5472a');
+  });
+
+  it('keeps the hat when the gender changes, and remembers it', () => {
+    const gender = CHARACTER_CONTROLS.find(({ key }) => key === 'gender')!;
+    const along = 'also' in gender ? Object.values(gender.also ?? {}) : [];
+    expect(along).toHaveLength(2);
+    for (const others of along) expect(others).not.toHaveProperty('hat');
+
+    const saved = new Map<string, string>();
+    const store = { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => void saved.set(key, value) };
+    new Settings(store).change({ hat: 'bowler', hatColor: '#6e2a26' });
+    expect(new Settings(store).values).toMatchObject({ hat: 'bowler', hatColor: '#6e2a26' });
   });
 
   it('shows the parts of one gender', () => {

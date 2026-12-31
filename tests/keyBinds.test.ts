@@ -21,12 +21,12 @@ describe('key binds', () => {
   it('replace, add and remove keys, and remember them', () => {
     const store = memoryStore();
     const binds = new KeyBinds(DEFAULTS, store);
-    binds.bind('forward', 'KeyT', 'KeyW');
-    expect(binds.values.forward).toEqual(['KeyT', 'ArrowUp']);
+    binds.bind('forward', 'KeyK', 'KeyW');
+    expect(binds.values.forward).toEqual(['KeyK', 'ArrowUp']);
     binds.bind('jump', 'KeyJ');
     expect(binds.values.jump).toEqual(['Space', 'KeyJ']);
     binds.unbind('jump', 'Space');
-    expect(new KeyBinds(DEFAULTS, store).values).toEqual({ ...DEFAULTS, forward: ['KeyT', 'ArrowUp'], jump: ['KeyJ'] });
+    expect(new KeyBinds(DEFAULTS, store).values).toEqual({ ...DEFAULTS, forward: ['KeyK', 'ArrowUp'], jump: ['KeyJ'] });
   });
 
   it('take a key away from the action that had it', () => {
@@ -70,8 +70,8 @@ describe('key binds', () => {
   it('follow changes in controls.json, but never give a chosen key a second meaning', () => {
     const store = memoryStore();
     new KeyBinds(DEFAULTS, store).bind('jump', 'KeyJ', 'Space');
-    const { values } = new KeyBinds({ ...DEFAULTS, reload: ['KeyJ', 'KeyT'], weapon1: ['Digit5'] }, store);
-    expect(values).toMatchObject({ jump: ['KeyJ'], reload: ['KeyT'], weapon1: ['Digit5'] });
+    const { values } = new KeyBinds({ ...DEFAULTS, reload: ['KeyJ', 'KeyK'], weapon1: ['Digit5'] }, store);
+    expect(values).toMatchObject({ jump: ['KeyJ'], reload: ['KeyK'], weapon1: ['Digit5'] });
   });
 });
 
@@ -86,7 +86,7 @@ describe('names of keys', () => {
     expect(fillKeyNames('Hold {sprint} + {jump}', (action) => keyName(DEFAULTS[action as 'jump'][0]))).toBe('Hold Shift + Space');
   });
 
-  it.each(['factory', 'airships', 'temple', 'sandbox', 'title'])('on the signs of %s belong to real actions', (name) => {
+  it.each(['factory', 'airships', 'temple', 'sandbox', 'field', 'colosseum', 'title'])('on the signs of %s belong to real actions', (name) => {
     for (const { text } of readRoom(name).signs) {
       for (const [, action] of text.matchAll(/\{(.*?)\}/g)) expect(Object.keys(DEFAULTS)).toContain(action);
     }

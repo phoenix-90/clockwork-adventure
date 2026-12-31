@@ -12,6 +12,8 @@ export class Input {
     private readonly keyBinds: KeyBinds,
     onCaptureChange: (captured: boolean) => void,
     onKey: (key: string) => void,
+    /** The left button of the mouse. Returns true if the click was for a screen, and not for the game. */
+    onClick: () => boolean,
   ) {
     window.addEventListener('keydown', (event) => {
       if (!this.captured) return;
@@ -25,6 +27,7 @@ export class Input {
       if (!this.captured) return;
       // Otherwise the middle button scrolls.
       event.preventDefault();
+      if (event.button === 0 && onClick()) return;
       this.press(`Mouse${event.button}`);
     });
     window.addEventListener('mouseup', (event) => {

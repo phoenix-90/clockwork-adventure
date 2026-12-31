@@ -1,4 +1,5 @@
 import type { WeaponId } from '../combat/Arsenal';
+import type { MechWeaponId } from '../mech/tuning';
 import type { ArmorId } from '../player/armor';
 import type { Triple } from '../world/roomData';
 
@@ -14,6 +15,14 @@ export interface ArmorForSale {
   /** In cogs. */
   price: number;
   /** `{jump}` and `{dash}` stand for the player's keys. */
+  text: string;
+}
+
+/** Only the stand in front of the last arena has these. */
+export interface MechWeaponForSale {
+  weapon: MechWeaponId;
+  /** In cogs. */
+  price: number;
   text: string;
 }
 
@@ -33,6 +42,7 @@ export interface ShopTuning {
   weapons: WeaponForSale[];
   potion: PotionForSale;
   armor: ArmorForSale[];
+  mechWeapons: MechWeaponForSale[];
 }
 
 /** Width, height and depth of what is solid of a stall that is not turned. The roof reaches further. */

@@ -49,7 +49,7 @@ export class PracticeTargetView {
 
   update({ seconds, cameraRotation, pieces }: TargetPicture): void {
     const { target, group } = this;
-    if (this.wasAlive && !target.alive) scatterPieces(pieces, target.hitBox.center, 36, 7);
+    if (this.wasAlive && target.health.empty) scatterPieces(pieces, target.hitBox.center, 36, 7);
     this.wasAlive = target.alive;
     group.visible = target.alive;
     if (!target.alive) return;

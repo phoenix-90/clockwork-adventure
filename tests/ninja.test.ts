@@ -161,9 +161,9 @@ describe('ninja', () => {
     for (const part of [...both, 'body', 'head', 'fan', 'front_cloth', 'back_cloth']) expect(model).toContain(`"name":"${part}"`);
   });
 
-  it('is in the temple and once in the sandbox', () => {
+  it('is in the temple, the village and once in the sandbox', () => {
     const countIn = (room: string) => readRoom(room).enemies.filter(({ kind }) => kind === 'ninja').length;
-    expect(LEVELS.map(countIn)).toEqual(LEVELS.map((name) => (name === 'temple' ? 3 : 0)));
+    expect(LEVELS.map(countIn)).toEqual(LEVELS.map((name) => ({ temple: 3, village: 2 })[name] ?? 0));
     expect(countIn(SANDBOX)).toBe(1);
   });
 });
@@ -188,6 +188,7 @@ describe('the ninja in the sandbox', () => {
     };
     const enemies = room.enemies.filter(({ kind }) => kind === 'ninja');
     level = new Level({ ...room, enemies, targets: [], lava: [], sweepers: [] }, tuning, new Progress(rewardsTuning.levels));
+    level.player.armor = ['grapple'];
     [scout] = level.enemies.ninjas;
   });
   afterEach(() => level.dispose());

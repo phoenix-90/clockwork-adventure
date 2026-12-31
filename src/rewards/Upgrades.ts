@@ -1,10 +1,12 @@
+import { WEAPON_IDS, type WeaponId } from '../combat/Arsenal';
+import type { ArmorId } from '../player/armor';
 import type { Progress } from './Progress';
 import type { NumberChange, TunedNumbers } from './TunedNumbers';
 
 export interface Upgrade {
   name: string;
   /** What it makes better, to tell the cards apart at a glance. */
-  for: 'Sword' | 'Rifle' | 'Gauntlet' | 'Hammer' | 'Cannon' | 'Body' | 'Hook';
+  for: 'Sword' | 'Rifle' | 'Gauntlet' | 'Hammer' | 'Cannon' | 'Saws' | 'Chain' | 'Revolver' | 'Thrower' | 'Bombs' | 'Wrench' | 'Bow' | 'Umbrella' | 'Lance' | 'Magnet' | 'Fists' | 'Gramophone' | 'Body' | 'Hook';
   text: string;
   /** How often you can take it in one round. */
   most: number;
@@ -19,6 +21,13 @@ export interface UpgradesData {
 }
 
 const FILE = 'assets/data/upgrades.json';
+
+/** Upgrades for a weapon only help while you carry it, and those for the hook while you wear the grapple. */
+export function helpsWith({ for: thing }: Pick<Upgrade, 'for'>, weapons: readonly WeaponId[], armor: readonly ArmorId[]): boolean {
+  if (thing === 'Hook') return armor.includes('grapple');
+  const id = WEAPON_IDS.find((weapon) => weapon === thing.toLowerCase());
+  return !id || weapons.includes(id);
+}
 
 /**
  * The upgrades of this round. They change the numbers of the tuning files in memory, which the

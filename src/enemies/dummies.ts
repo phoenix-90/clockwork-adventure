@@ -5,6 +5,7 @@ import type { EnemiesTuning } from './Enemies';
 
 /** A practice target that takes its model, size and health from an enemy. */
 interface DummyData {
+  name: string;
   looksLike: keyof EnemiesTuning;
   respawnTime: number;
 }
@@ -26,7 +27,7 @@ export function resolveTargets(
 }
 
 function imitate(
-  { looksLike, respawnTime }: DummyData,
+  { name, looksLike, respawnTime }: DummyData,
   enemies: EnemiesTuning,
   playerWidth: number,
 ): TargetTuning {
@@ -39,13 +40,13 @@ function imitate(
     case 'ninja': {
       const { model, hitBox, health } = enemies[looksLike];
       const centered = looksLike === 'drone' || looksLike === 'balloonMine';
-      return { model, looksLike, size: hitBox, health, respawnTime, centered };
+      return { name, model, looksLike, size: hitBox, health, respawnTime, centered };
     }
     case 'fireBlob': {
       const { size, colors } = enemies.fireBlob;
       const width = ((size[0] + size[1]) / 2) * playerWidth;
       // Any hit bursts a fire blob.
-      return { fire: colors, size: [width, width, width], health: 1, respawnTime };
+      return { name, fire: colors, size: [width, width, width], health: 1, respawnTime };
     }
     default:
       throw new AssetError(`Unknown enemy "${looksLike}" in assets/data/targets.json`);

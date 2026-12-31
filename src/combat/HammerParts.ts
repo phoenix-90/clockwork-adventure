@@ -3,8 +3,8 @@ import { makeGlow } from '../render/glow';
 import { findPart } from '../render/ModelLibrary';
 import { Sparks } from '../render/Sparks';
 import type { Arsenal } from './Arsenal';
-import { blowOf, hammerPoseAt, mixPose, type Blow, type HammerPose, type HammerPoses } from './hammerPose';
-import { HammerTrail } from './HammerTrail';
+import { BlowMotion } from './BlowMotion';
+import type { HammerPose, HammerPoses } from './hammerPose';
 import type { SteamHammer } from './SteamHammer';
 
 /** The needle of the gauge points this far to each side, in radians. */
@@ -31,9 +31,7 @@ const LEAKS = 16;
 export class HammerParts {
   /** From 0 to 1: how far it is held up to build up steam. */
   steaming = 0;
-  /** How far the body goes along with a blow, from -1 (raised) to 1 (struck). */
-  effort = 0;
-  readonly trail: HammerTrail;
+  readonly motion: BlowMotion;
   private readonly hammer: SteamHammer;
   private readonly needle: Object3D;
   private readonly lights: { material: MeshBasicMaterial; color: Color }[] = [];
@@ -45,16 +43,11 @@ export class HammerParts {
   );
   private brightness = LIGHT.rest;
   private struck = false;
-  /** Where it was in the latest picture, and when the latest swing began. */
-  private latest: HammerPose | null = null;
-  private start: HammerPose | null = null;
-  private startEffort = 0;
-  private swingAge = Infinity;
   private leak = 0;
 
   constructor(model: Object3D, { hammer }: Arsenal) {
     this.hammer = hammer;
-    this.trail = new HammerTrail(hammer);
+    this.motion = new BlowMotion(hammer, SLIDE);
     this.needle = findPart(model, 'needle', hammer.tuning.model);
     model.traverse((child) => {
       if (!(child instanceof Mesh && child.material instanceof MeshBasicMaterial)) return;
@@ -66,29 +59,7 @@ export class HammerParts {
 
   /** Where it is held now. Call once for every picture. */
   pose(poses: HammerPoses): HammerPose {
-    const { swingAge } = this.hammer;
-    // A swing can begin before the last blow is over.
-    if (swingAge < this.swingAge) {
-      this.start = this.latest;
-      this.startEffort = this.effort;
-    }
-    this.swingAge = swingAge;
-    const calm = mixPose(poses.rest, poses.steaming, this.steaming);
-    const poseOf = (blow: Blow | null) => hammerPoseAt(poses, blow, calm, blow?.rocket ? calm : (this.start ?? calm));
-    this.trail.update((ago, points) => {
-      const { position, turn } = poseOf(blowOf(this.hammer, ago));
-      for (const point of points) point.applyQuaternion(turn).add(position);
-    });
-    const blow = blowOf(this.hammer);
-    this.effort = blow ? effortOf(blow, blow.rocket ? 0 : this.startEffort) : 0;
-    this.latest = poseOf(blow);
-    return this.latest;
-  }
-
-  /** How far the right hand is up the handle, in metres. */
-  get slide(): number {
-    const blow = blowOf(this.hammer);
-    return blow && !blow.rocket ? SLIDE * blow.raise * (1 - blow.strike) : 0;
+    return this.motion.pose(poses, this.steaming);
   }
 
   update(seconds: number): void {
@@ -98,7 +69,7 @@ export class HammerParts {
     const angle = MathUtils.lerp(NEEDLE_ANGLE, -NEEDLE_ANGLE, hammer.leap ? 1 : steam);
     this.needle.rotation.z = MathUtils.damp(this.needle.rotation.z, angle, NEEDLE_SPEED, seconds);
 
-    const strike = blowOf(hammer)?.strike ?? 0;
+    const strike = this.motion.blow?.strike ?? 0;
     const thrusts = strike > 0 && strike < 1;
     const light = hammer.leap || thrusts ? LIGHT.flying : MathUtils.lerp(LIGHT.rest, LIGHT.full, steam);
     this.brightness = MathUtils.damp(this.brightness, light, 12, seconds);
@@ -123,9 +94,4 @@ export class HammerParts {
     const flicker = 0.8 + 0.4 * Math.random();
     flame.scale.set(0.75 + 0.25 * flicker, Math.max(0.01, length * flicker), 0.75 + 0.25 * flicker);
   }
-}
-
-function effortOf({ raise, strike, bounce, recovery }: Blow, start: number): number {
-  if (strike === 0) return MathUtils.lerp(start, -1, raise);
-  return (2 * strike - 0.25 * bounce - 1) * (1 - recovery);
 }

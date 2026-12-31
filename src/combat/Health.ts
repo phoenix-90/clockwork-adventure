@@ -29,6 +29,11 @@ export class Health {
     if (!this.empty) this.current = Math.min(this.max, this.current + amount);
   }
 
+  /** Brings the player back with this much. */
+  revive(amount: number): void {
+    this.current = Math.min(this.max, amount);
+  }
+
   /** Makes room for more health, and fills that room. */
   grow(amount: number): void {
     this.max += amount;

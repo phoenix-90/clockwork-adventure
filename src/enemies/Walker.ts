@@ -1,6 +1,7 @@
 import { MathUtils, Vector3 } from 'three';
 import type { Battlefield } from '../combat/Battlefield';
 import { turnBetween } from '../core/angles';
+import type { RayHit } from '../physics/PhysicsWorld';
 import { Enemy, SAFE_ZONE_DISTANCE, type EnemyTuning } from './Enemy';
 
 export interface WalkerTuning extends EnemyTuning {
@@ -15,6 +16,8 @@ const PUSH_SHARE = 0.6;
 const FRICTION = 14;
 const DOWN = new Vector3(0, -1, 0);
 const UP = new Vector3(0, 1, 0);
+/** If the straight way is blocked, it tries to walk around, this far to the side. */
+const DETOURS = [0, 40, 80].map(MathUtils.degToRad);
 const HOME_DEPTH = 20;
 
 /** An enemy on two legs. It never leaves the floor it stands on, not even when it is pushed. */
@@ -23,6 +26,8 @@ export abstract class Walker extends Enemy {
   walked = 0;
   private yaw = 0;
   private readonly slide = new Vector3();
+  /** The side on which it walks around things: 1 or -1. */
+  private detourSide = 1;
 
   constructor(
     home: Vector3,
@@ -35,7 +40,12 @@ export abstract class Walker extends Enemy {
   }
 
   get middle(): Vector3 {
-    return this.position.clone().setY(this.position.y + MIDDLE_HEIGHT);
+    return this.position.clone().setY(this.position.y + this.middleHeight);
+  }
+
+  /** From its feet to its middle. */
+  protected get middleHeight(): number {
+    return MIDDLE_HEIGHT;
   }
 
   /** The direction in which it looks. */
@@ -64,6 +74,11 @@ export abstract class Walker extends Enemy {
     return turnBetween(this.yaw, Math.atan2(-x, -z));
   }
 
+  /** How far it would have to turn to look as it does at its home, in radians. */
+  protected get turnToHomeView(): number {
+    return turnBetween(this.yaw, Math.PI + MathUtils.degToRad(this.turnAtHome));
+  }
+
   protected turnBy(angle: number): void {
     this.yaw += angle;
     this.rotation.setFromAxisAngle(UP, this.yaw);
@@ -73,6 +88,19 @@ export abstract class Walker extends Enemy {
   protected walkTo(dt: number, target: Vector3): boolean {
     const step = target.clone().sub(this.position).setY(0).clampLength(0, this.tuning.speed * dt);
     return this.walk(step);
+  }
+
+  /** Like `walkTo`, but around whatever is in the way. */
+  protected walkAround(dt: number, target: Vector3): boolean {
+    const step = target.clone().sub(this.position).setY(0).clampLength(0, this.tuning.speed * dt);
+    for (const side of [this.detourSide, -this.detourSide]) {
+      for (const angle of DETOURS) {
+        if (!this.walk(step.clone().applyAxisAngle(UP, angle * side))) continue;
+        this.detourSide = side;
+        return true;
+      }
+    }
+    return false;
   }
 
   protected walk(step: Vector3): boolean {
@@ -93,12 +121,17 @@ export abstract class Walker extends Enemy {
     this.slide.setLength(Math.max(0, speed - FRICTION * dt));
   }
 
+  /** What is in its way, if there is something. */
+  protected wallAhead(ahead: Vector3, distance: number): RayHit | null {
+    return this.battlefield.physics.raycast(this.middle, ahead, distance);
+  }
+
   /** Goes there if there is floor, and nothing in the way. */
   protected move(step: Vector3): boolean {
     if (step.lengthSq() === 0) return false;
     const ahead = step.clone().normalize();
-    const { physics, safeZones } = this.battlefield;
-    if (physics.raycast(this.middle, ahead, step.length() + EDGE_MARGIN)) return false;
+    const { safeZones } = this.battlefield;
+    if (this.wallAhead(ahead, step.length() + EDGE_MARGIN)) return false;
     const next = this.position.clone().add(step);
     if (!this.groundAt(next.clone().addScaledVector(ahead, EDGE_MARGIN))) return false;
     if (safeZones.contains(next, SAFE_ZONE_DISTANCE)) return false;

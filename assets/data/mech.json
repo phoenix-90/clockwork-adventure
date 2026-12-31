@@ -1,0 +1,71 @@
+{
+  "name": "Eva: unit zx",
+  "model": "eva-unit-zx",
+  "missileModel": "eva-missile",
+  "keys": ["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"],
+
+  "bodyRadius": 5.5,
+  "chestHeight": 18,
+  "eyeHeight": 23.2,
+  "kneelDrop": 5.8,
+  "reach": 13,
+
+  "arrival": { "from": 230, "fallTime": 2.4, "riseTime": 2.4, "ahead": 46 },
+  "boarding": { "runSpeed": 11, "hop": 0.8, "knee": 0.36, "flip": 0.95, "settle": 0.4, "rise": 1.3 },
+  "leaving": { "kneel": 1.05, "ready": 0.5, "leap": 1.25, "pose": 1.3, "stand": 0.55 },
+
+  "walkSpeed": 13,
+  "runSpeed": 70,
+  "acceleration": 55,
+  "turnSpeed": 150,
+  "strideLength": [8.5, 32],
+  "leanDegrees": { "start": 38, "run": 14, "dash": 40 },
+  "warp": { "from": 44.5, "full": 125 },
+  "dash": { "speed": 125, "time": 0.36, "wait": 1.5 },
+  "jump": { "windup": 0.22, "speed": 28, "gravity": 34, "airAcceleration": 9 },
+  "fly": {
+    "holdFor": 0.28, "speed": 36, "boost": 96, "acceleration": 44, "climb": 26, "sink": 26, "lift": 46,
+    "clearance": 3, "leanDegrees": 34
+  },
+
+  "landing": { "damage": 300, "radius": 16, "push": 14 },
+  "stomp": { "damage": 300, "radius": 5, "push": 10 },
+  "ram": { "damage": 400, "radius": 7, "push": 20 },
+
+  "camera": { "back": 33, "right": 12, "up": 4.5 },
+  "switchTime": 0.9,
+  "range": 330,
+  "armor": { "health": 1000, "repairs": 2, "repair": 350, "grace": 0.55, "downTime": 3.4 },
+
+  "weapons": {
+    "missiles": {
+      "name": "Missiles", "color": "#ff9a4d",
+      "count": 8, "interval": 0.09, "reload": 2.2, "damage": 120, "radius": 5, "push": 12,
+      "launchSpeed": 34, "topSpeed": 105, "aimDegrees": 34, "lifetime": 7
+    },
+    "laser": { "name": "Laser", "color": "#ff3a40", "warmup": 0.3, "damagePerSecond": 400, "tick": 0.1, "radius": 2.4, "push": 1 },
+    "sword": {
+      "name": "Giant katana", "color": "#ff842c", "push": 22, "reach": 25, "comboTime": 0.45,
+      "cuts": [
+        { "damage": 800, "time": 0.88, "hitMoment": 0.42, "arcDegrees": 170 },
+        { "damage": 800, "time": 0.8, "hitMoment": 0.42, "arcDegrees": 170 },
+        { "damage": 800, "time": 0.84, "hitMoment": 0.42, "arcDegrees": 190 },
+        { "damage": 1200, "time": 1.3, "hitMoment": 0.46, "arcDegrees": 150 }
+      ],
+      "rush": { "damage": 800, "time": 0.7, "hitMoment": 0.2, "arcDegrees": 360, "hitUntil": 0.65 }
+    },
+    "dagger": {
+      "name": "Reality dagger", "color": "#bfe8ff", "push": 12, "reach": 19, "comboTime": 0.3,
+      "cuts": [
+        { "damage": 500, "time": 0.42, "hitMoment": 0.42, "arcDegrees": 150 },
+        { "damage": 500, "time": 0.42, "hitMoment": 0.42, "arcDegrees": 150 },
+        { "damage": 500, "time": 0.5, "hitMoment": 0.42, "arcDegrees": 110 }
+      ],
+      "reality": {
+        "name": "Cut reality", "damage": 2500, "push": 34, "charge": 0.8, "snap": 0.55, "after": 0.5, "reload": 5,
+        "range": 150, "radius": 7, "tiltDegrees": 20
+      }
+    },
+    "rail": { "name": "Rail gun", "color": "#6eceff", "damage": 1500, "push": 26, "charge": 1.1, "reload": 1.4, "radius": 2.2 }
+  }
+}

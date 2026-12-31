@@ -1,6 +1,6 @@
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, type Vector3 } from 'three';
 import type { Attacker, Battlefield, Freeze } from '../combat/Battlefield';
-import type { Prey } from './Enemy';
+import type { EnemyMind, Prey } from './Enemy';
 import { Walker, type WalkerTuning } from './Walker';
 
 export interface SamuraiTuning extends WalkerTuning {
@@ -40,9 +40,6 @@ type Mood = 'ready' | 'winding' | 'slashing' | 'resting' | 'stunned';
 const LOCK_SECONDS = 0.2;
 /** It walks up to you until it is this near. */
 const NEAREST = 1.7;
-/** If the straight way is blocked, it tries to walk around, this far to the side. */
-const DETOURS = [0, 40, 80].map(MathUtils.degToRad);
-const UP = new Vector3(0, 1, 0);
 
 /** A clockwork warrior with two swords. Its guard stops everything from the front, but not after its own slash. */
 export class Samurai extends Walker {
@@ -53,8 +50,6 @@ export class Samurai extends Walker {
   private hasCut = false;
   /** Seconds until it stands up again after its guard broke. */
   private stunnedFor = 0;
-  /** The side on which it walks around things: 1 or -1. */
-  private detourSide = 1;
 
   constructor(
     home: Vector3,
@@ -64,6 +59,14 @@ export class Samurai extends Walker {
   ) {
     super(home, tuning, battlefield, turn);
     this.reset();
+  }
+
+  get attack(): number {
+    return this.tuning.slash.damage;
+  }
+
+  override get mind(): EnemyMind {
+    return super.mind === 'hunting' && this.guarding ? 'guarding' : super.mind;
   }
 
   /** From 0 to 1 while it raises its swords. */
@@ -145,6 +148,11 @@ export class Samurai extends Walker {
     this.become('ready');
   }
 
+  /** It lowers its swords again, but its guard stays up. */
+  protected override loseSight(): void {
+    if (this.mood === 'winding') this.become('ready');
+  }
+
   private become(mood: Mood): void {
     this.mood = mood;
     this.moodAge = 0;
@@ -174,14 +182,7 @@ export class Samurai extends Walker {
     const way = target.clone().sub(this.position).setY(0);
     // At home it goes to the very place, but it does not walk into you.
     if (this.hunting && way.length() < NEAREST) return;
-    const step = way.clampLength(0, this.tuning.speed * dt);
-    for (const side of [this.detourSide, -this.detourSide]) {
-      for (const angle of DETOURS) {
-        if (!this.walk(step.clone().applyAxisAngle(UP, angle * side))) continue;
-        this.detourSide = side;
-        return;
-      }
-    }
+    this.walkAround(dt, target);
   }
 
   private startSlash(): void {

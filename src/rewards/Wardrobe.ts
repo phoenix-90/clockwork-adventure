@@ -1,14 +1,16 @@
-import type { Slot } from '../combat/Arsenal';
-import { ARMOR_IDS, isArmorId, NOTHING_WORN, type ArmorId, type Worn } from '../player/armor';
+import { ARMOR_IDS, ARMOR_SLOTS, isArmorId, type ArmorId, type ArmorSlot, type Worn } from '../player/armor';
 
 type Listener = (wardrobe: Wardrobe) => void;
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 const STORAGE_KEY = 'armor';
+/** Goes up when old saves have to change. Saves from before the first number have none. */
+const SAVE_VERSION = 2;
 
 /**
- * The armor that belongs to the player, and what they wear in the two slots. It works like the
+ * The armor that belongs to the player, and what they wear in the three slots. It works like the
  * weapons in the `Inventory`, except that a slot can be empty: bought once, it is yours forever.
+ * You start without any armor.
  */
 export class Wardrobe {
   /** While it is locked, you cannot change what you wear. Outside of safe zones it is. */
@@ -28,7 +30,7 @@ export class Wardrobe {
     this.wornBefore = this.slots;
   }
 
-  /** What is in each slot. The same piece is never in both. */
+  /** What is in each slot. The same piece is never in two of them. */
   get worn(): Worn {
     return this.slots;
   }
@@ -39,9 +41,8 @@ export class Wardrobe {
   }
 
   /** The first slot with nothing in it, or null. */
-  get freeSlot(): Slot | null {
-    const slot = this.slots.indexOf(null);
-    return slot < 0 ? null : (slot as Slot);
+  get freeSlot(): ArmorSlot | null {
+    return ARMOR_SLOTS.find((slot) => this.slots[slot] === null) ?? null;
   }
 
   get locked(): boolean {
@@ -88,19 +89,20 @@ export class Wardrobe {
     this.changed();
   }
 
-  /** Puts armor in a slot. If it was in the other one, the two swap places. */
-  wear(slot: Slot, id: ArmorId): void {
+  /** Puts armor in a slot. If it was in another one, the two swap places. */
+  wear(slot: ArmorSlot, id: ArmorId): void {
     if (this.isLocked || !this.has(id) || this.slots[slot] === id) return;
-    const other = this.slots[1 - slot];
-    const kept = other === id ? this.slots[slot] : other;
-    this.slots = slot === 0 ? [id, kept] : [kept, id];
+    const replaced = this.slots[slot];
+    this.slots = fillSlots((each) => {
+      if (each === slot) return id;
+      return this.slots[each] === id ? replaced : this.slots[each];
+    });
     this.changed();
   }
 
   takeOff(id: ArmorId): void {
     if (this.isLocked || !this.slots.includes(id)) return;
-    const [first, second] = this.slots;
-    this.slots = [first === id ? null : first, second === id ? null : second];
+    this.slots = fillSlots((slot) => (this.slots[slot] === id ? null : this.slots[slot]));
     this.changed();
   }
 
@@ -118,7 +120,7 @@ export class Wardrobe {
     // A loan must not end up in the next visit.
     const worn = this.wearsLoans ? this.wornBefore : this.slots;
     try {
-      this.store.setItem(STORAGE_KEY, JSON.stringify({ bought: [...this.bought], worn }));
+      this.store.setItem(STORAGE_KEY, JSON.stringify({ version: SAVE_VERSION, bought: [...this.bought], worn }));
     } catch {
       // Storage can be full or blocked. The armor still counts for this visit.
     }
@@ -130,15 +132,30 @@ export class Wardrobe {
   }
 }
 
-/** Keeps only armor that still exists, and only wears what was bought. */
+/** Keeps only armor that still exists, and only wears what is yours. */
 function readSaved(store: Store): { bought: ArmorId[]; worn: Worn } {
+  const saved = parse(store);
+  const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+  // Everybody used to get the grapple for free. Now it has to be bought, so older saves lose it once.
+  const givenForFree = saved.version !== SAVE_VERSION;
+  const bought = ARMOR_IDS.filter((id) => list(saved.bought).includes(id) && !(givenForFree && id === 'grapple'));
+  // Saves from when there were only two slots leave the third one empty.
+  const wornBefore = list(saved.worn);
+  const worn = fillSlots((slot) => {
+    const id = wornBefore[slot];
+    return isArmorId(id) && bought.includes(id) && wornBefore.indexOf(id) === slot ? id : null;
+  });
+  return { bought, worn };
+}
+
+function fillSlots(armorIn: (slot: ArmorSlot) => ArmorId | null): Worn {
+  return [armorIn(0), armorIn(1), armorIn(2)];
+}
+
+function parse(store: Store): Record<string, unknown> {
   try {
-    const saved = (JSON.parse(store.getItem(STORAGE_KEY) ?? '{}') ?? {}) as Record<string, unknown>;
-    const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-    const bought = ARMOR_IDS.filter((id) => list(saved.bought).includes(id));
-    const [first, second] = list(saved.worn).map((id) => (isArmorId(id) && bought.includes(id) ? id : null));
-    return { bought, worn: [first ?? null, second === first ? null : (second ?? null)] };
+    return (JSON.parse(store.getItem(STORAGE_KEY) ?? '{}') ?? {}) as Record<string, unknown>;
   } catch {
-    return { bought: [], worn: NOTHING_WORN };
+    return {};
   }
 }

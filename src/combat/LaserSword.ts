@@ -81,7 +81,8 @@ export class LaserSword implements Weapon, Guard {
   }
 
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void {
-    this.swingAge += dt;
+    const quick = this.battlefield.quicken(dt);
+    this.swingAge += quick;
     this.catchAge += dt;
     // A swing that has begun is finished first. Else a block would be a way to swing faster.
     this.triesToBlock = buttons.secondary && this.blockWait > 0;
@@ -98,7 +99,7 @@ export class LaserSword implements Weapon, Guard {
     }
     const { time, hitMoment } = this.tuning.swing;
     const before = this.progress ?? 0;
-    const after = before + dt / time;
+    const after = before + quick / time;
     if (before < hitMoment && after >= hitMoment) this.hit(wielder);
     this.progress = after >= 1 ? null : after;
   }

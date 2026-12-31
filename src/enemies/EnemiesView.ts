@@ -4,15 +4,25 @@ import { Lightning } from '../render/Lightning';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { HOT_CLOUD, Sparks, STEAM } from '../render/Sparks';
 import { BalloonMineView } from './BalloonMineView';
+import { ColossusView } from './ColossusView';
+import { CrownEngineView } from './CrownEngineView';
+import { DiverView } from './DiverView';
 import { DroneView } from './DroneView';
 import type { Enemies } from './Enemies';
 import type { FireColors } from './FireBlob';
 import { FireBlobView } from './FireBlobView';
+import { GullView } from './GullView';
 import { HarpoonerView } from './HarpoonerView';
+import { HourkeeperView } from './HourkeeperView';
+import { InspectorView } from './InspectorView';
 import { LavaBitsView } from './LavaBitsView';
+import { MouseView } from './MouseView';
 import { NinjaView } from './NinjaView';
+import { NotesView } from './NotesView';
 import { SamuraiView } from './SamuraiView';
 import { SpiderView } from './SpiderView';
+import { SuitcaseView } from './SuitcaseView';
+import { TallClockView } from './TallClockView';
 
 export interface EnemyPicture {
   blend: number;
@@ -25,6 +35,10 @@ export interface EnemyPicture {
   hotCloud: Sparks;
 }
 
+/** Hot steam puffs out of those who hurry, this many times a second. */
+const HURRY_COLORS = ['#ff5a36', '#f4e6d0'];
+const HURRY_PUFFS = 26;
+
 /** Lightning that runs over an enemy while a shock holds it. */
 const SHOCK_COLOR = '#7fd8ff';
 const SHOCK_ARCS = 4;
@@ -35,11 +49,13 @@ export class EnemiesView {
   private readonly sparks = new Sparks();
   private readonly steam = new Sparks(STEAM);
   private readonly hotCloud = new Sparks(HOT_CLOUD);
-  private readonly views: (SpiderView | DroneView | BalloonMineView | HarpoonerView | SamuraiView | NinjaView)[];
+  private readonly views: (SpiderView | DroneView | BalloonMineView | HarpoonerView | SamuraiView | NinjaView | DiverView | GullView | TallClockView | MouseView | InspectorView | SuitcaseView | ColossusView | HourkeeperView | CrownEngineView)[];
   private readonly fireBlobs: FireBlobView[];
   private readonly lavaBits: LavaBitsView;
   private readonly shocks = new Lightning(SHOCK_COLOR, 200);
   private time = 0;
+
+  private readonly notes = new NotesView();
 
   constructor(private readonly enemies: Enemies, library: ModelLibrary, fire: FireColors, scene: Scene) {
     this.views = [
@@ -49,22 +65,46 @@ export class EnemiesView {
       ...enemies.harpooners.map((harpooner) => new HarpoonerView(harpooner, library)),
       ...enemies.samurai.map((samurai) => new SamuraiView(samurai, library)),
       ...enemies.ninjas.map((ninja) => new NinjaView(ninja, library)),
+      ...enemies.divers.map((diver) => new DiverView(diver, library)),
+      ...enemies.gulls.map((gull) => new GullView(gull, library)),
+      ...enemies.tallClocks.map((clock) => new TallClockView(clock, library)),
+      ...enemies.mice.map((mouse) => new MouseView(mouse, library)),
+      ...enemies.inspectors.map((inspector) => new InspectorView(inspector, library)),
+      ...enemies.suitcases.map((suitcase) => new SuitcaseView(suitcase, library)),
+      ...enemies.colossi.map((colossus) => new ColossusView(colossus, library)),
+      ...enemies.hourkeepers.map((hourkeeper) => new HourkeeperView(hourkeeper, library)),
+      ...enemies.crownEngines.map((boss) => new CrownEngineView(boss, library)),
     ];
     const pieces = [this.sparks, this.steam, this.hotCloud].map(({ mesh }) => mesh);
     this.fireBlobs = enemies.fireBlobs.map((blob) => new FireBlobView(blob, fire));
     this.lavaBits = new LavaBitsView(enemies.lavaBits, fire);
     scene.add(makeGlow(this.lavaBits.mesh), ...this.fireBlobs.map(({ group }) => makeGlow(group)));
-    scene.add(this.shocks.mesh, ...pieces, ...this.views.flatMap(({ parts }) => parts));
+    scene.add(this.shocks.mesh, this.notes.mesh, ...pieces, ...this.views.flatMap(({ parts }) => parts));
   }
 
   update(blend: number, seconds: number, cameraRotation: Quaternion): void {
     const { sparks, steam, hotCloud } = this;
     const picture = { blend, seconds, cameraRotation, sparks, steam, hotCloud };
-    for (const view of this.views) view.update(picture);
+    const { pace, bosses } = this.enemies;
+    // The bosses are the last ones.
+    const others = this.views.length - bosses.length;
+    this.views.forEach((view, i) => view.update({ ...picture, seconds: seconds * (i < others ? pace.others : pace.bosses) }));
     for (const blob of this.fireBlobs) blob.update(blend, seconds);
     this.lavaBits.update(blend);
     this.drawShocks(blend, seconds);
+    this.drawHurry(blend, seconds);
     for (const pieces of [sparks, steam, hotCloud]) pieces.update(seconds);
+    this.notes.update(this.enemies.machines, blend, seconds, cameraRotation);
+  }
+
+  private drawHurry(blend: number, seconds: number): void {
+    for (const enemy of this.enemies.machines) {
+      if (!enemy.hurried || Math.random() > HURRY_PUFFS * seconds) continue;
+      const [width, height, depth] = enemy.tuning.hitBox;
+      const place = new Vector3((Math.random() - 0.5) * width, (Math.random() * 0.6 - 0.1) * height, (Math.random() - 0.5) * depth);
+      const color = HURRY_COLORS[Math.floor(Math.random() * HURRY_COLORS.length)];
+      this.steam.burst(place.add(enemy.middle).add(enemy.drawPosition(blend)).sub(enemy.position), color, 1, 1);
+    }
   }
 
   private drawShocks(blend: number, seconds: number): void {

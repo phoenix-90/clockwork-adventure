@@ -70,6 +70,7 @@ describe('on a long floor', () => {
     addBox([10, 1, -40], [6, 3, 40]);
     physics.step();
     player = new PlayerController(tuning, grapple, physics);
+    player.armor = ['grapple'];
     startAt(0, 0);
   });
 
@@ -118,6 +119,7 @@ describe('on a long floor', () => {
     });
 
     it('does not happen while you hang on the rope', () => {
+      startAt(4, -10);
       const aim = { origin: player.eyes, direction: new Vector3(0.55, 0.05, -1).normalize() };
       play(2, { hookFire: true, aim }, () => player.hook.attached);
       expect(player.hook.attached).toBe(true);
@@ -314,6 +316,7 @@ describe('the crawl hall of the test level', () => {
     physics = await PhysicsWorld.create();
     addRoomColliders(room, physics);
     player = new PlayerController(tuning, grapple, physics);
+    player.armor = ['grapple'];
     puzzles = new Puzzles(room, new Combat(physics, arsenal, {}, []).battlefield);
     physics.step();
   });

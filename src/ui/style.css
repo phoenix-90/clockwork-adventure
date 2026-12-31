@@ -43,7 +43,11 @@ body {
 
 /* HUD */
 
+/* `--side`, `--rise` and `--inset` keep everything clear of the border, which is in frame.css. */
 .hud {
+  --side: 24px;
+  --rise: 20px;
+  --inset: 0px;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -133,7 +137,19 @@ body {
 .crosshair[data-shape='arcs'] .aim-arcs,
 .crosshair[data-shape='circle'] .aim-circle,
 .crosshair[data-shape='wedge'] .aim-wedge,
-.crosshair[data-shape='ring'] .aim-ring {
+.crosshair[data-shape='ring'] .aim-ring,
+.crosshair[data-shape='teeth'] .aim-teeth,
+.crosshair[data-shape='sweep'] .aim-sweep,
+.crosshair[data-shape='chambers'] .aim-chambers,
+.crosshair[data-shape='flame'] .aim-flame,
+.crosshair[data-shape='ladder'] .aim-ladder,
+.crosshair[data-shape='jaws'] .aim-jaws,
+.crosshair[data-shape='arrow'] .aim-arrow,
+.crosshair[data-shape='ribs'] .aim-ribs,
+.crosshair[data-shape='spiral'] .aim-spiral,
+.crosshair[data-shape='horseshoe'] .aim-horseshoe,
+.crosshair[data-shape='knuckles'] .aim-knuckles,
+.crosshair[data-shape='waves'] .aim-waves {
   opacity: 1;
 }
 
@@ -168,7 +184,7 @@ body {
   }
 }
 
-[data-enemy='true'] :is(.aim-arcs, .aim-circle, .aim-wedge, .aim-ring) {
+[data-enemy='true'] :is(.aim-arcs, .aim-circle, .aim-wedge, .aim-ring, .aim-teeth, .aim-sweep, .aim-chambers, .aim-flame, .aim-ladder, .aim-jaws, .aim-arrow, .aim-ribs, .aim-spiral, .aim-horseshoe, .aim-knuckles, .aim-waves) {
   transform: scale(0.8);
 }
 
@@ -251,8 +267,8 @@ body {
 .captions {
   position: absolute;
   left: 50%;
-  bottom: 24px;
-  width: calc(100% - 580px);
+  bottom: calc(24px + var(--inset));
+  width: calc(100% - 532px - 2 * var(--side));
   translate: -50% 0;
   display: flex;
   flex-direction: column;
@@ -337,6 +353,18 @@ body {
   animation: fade-out 0.9s ease-out;
 }
 
+/* You came out of a portal. */
+.travel {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle, #e8fbff, #6fdcff 35%, #12475f 80%);
+}
+
+.travel.active {
+  animation: fade-out 0.9s ease-out;
+}
+
 @keyframes fade-out {
   from {
     opacity: 1;
@@ -349,18 +377,18 @@ body {
 .health,
 .weapon {
   position: absolute;
-  bottom: 20px;
+  bottom: var(--rise);
   width: min(220px, 42vw);
   font-size: 20px;
   text-shadow: 0 1px 3px #000;
 }
 
 .health {
-  left: 24px;
+  left: var(--side);
 }
 
 .weapon {
-  right: 24px;
+  right: var(--side);
   width: min(250px, 46vw);
   text-align: right;
 }
@@ -368,9 +396,9 @@ body {
 /* The rank of your combo. `--rank` is its colour. */
 .combo {
   position: absolute;
-  right: 24px;
+  right: calc(24px + var(--inset));
   /* Above the weapon, also in a low window. */
-  top: clamp(12px, 24%, calc(100% - 420px));
+  top: clamp(12px + var(--inset), 24%, calc(100% - 400px - var(--rise)));
   width: 104px;
   text-align: center;
   text-shadow: 0 1px 3px #000;
@@ -501,7 +529,7 @@ body {
   background: linear-gradient(#c4efff, var(--steam) 35%, #3a9cc4);
 }
 
-/* Shells instead of batteries. */
+/* Shells or fuel instead of batteries. */
 .batteries[data-kind='shells'] .liquid {
   background: linear-gradient(#ffd9a8, var(--power) 35%, #b5532a);
 }
@@ -516,6 +544,28 @@ body {
 .batteries:is([data-state='empty'], [data-state='drained']) .battery {
   border-color: #d8452f;
   animation: warn 0.7s ease-in-out infinite alternate;
+}
+
+/* The coins in the pouch of the revolver. The next one fills up from below. */
+.coins {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.coin {
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(to top, #b98a35 calc(var(--filled) * 100%), #0d0806 0);
+  border: 2px solid var(--brass);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+.coin[data-full='true'] {
+  background: radial-gradient(circle at 35% 30%, #fff0bd, #f2bd4e 40%, #a86f22);
+  box-shadow: inset 0 0 0 2px #8a5a1c;
+  opacity: 1;
 }
 
 /* When the sword can block again, the gauntlet can shock, or the hammer can fly. */
@@ -538,8 +588,40 @@ body {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M12 0 3 12h6l-2 10 10-13h-6l3-9Z'/%3E%3C/svg%3E");
 }
 
+.block[data-kind='pull'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M8 0h4v9h5l-7 7-7-7h5ZM2 18h16v4H2Z'/%3E%3C/svg%3E");
+}
+
 .block[data-kind='rocket'] .block-icon {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0c4 3 5 7 5 10l3 4v3l-5-2H7l-5 2v-3l3-4c0-3 1-7 5-10ZM8 17h4l-2 5Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='steam'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M5 18a4 4 0 0 1-1-8 5 5 0 0 1 9-3 4.5 4.5 0 0 1 4 7 3 3 0 0 1-2 4Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='turret'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M5 3h7v2h8v3h-8v3h-2v3l6 8h-3l-4-6-4 6H2l5-8v-3H5Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='wire'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M1 3a4 4 0 0 1 8-1h2a4 4 0 1 1 2 5l-2 7a4 4 0 1 1-3 0L6 7a4 4 0 0 1-5-4Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='rush'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M0 8h9V2l11 9-11 9v-6H0ZM0 3h5v3H0ZM0 16h5v3H0Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='heap'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M1 1h6v4H1ZM13 1h6v4h-6ZM1 7h6v5a3 3 0 0 0 6 0V7h6v5a9 9 0 0 1-18 0Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='uppercut'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0l9 9h-5v5H6V9H1ZM6 16h8v6H6Z'/%3E%3C/svg%3E");
+}
+
+.block[data-kind='tune'] .block-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M7 3 19 0v15a3.5 3.2 0 1 1-2.5-3V6L9.500 7.700V18.500a3.500 3.200 0 1 1-2.500-3Z'/%3E%3C/svg%3E");
 }
 
 .block-bar {
@@ -702,11 +784,17 @@ body {
     center / contain no-repeat;
 }
 
-/* Next to the health. The dash fills up from below, and is bright when it is ready. */
-.dash {
+/* Next to the health: the dash and the shock belt. They fill up from below, and are bright when they are ready. */
+.gadgets {
   position: absolute;
   bottom: 0;
   left: calc(100% + 14px);
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.gadget {
   display: grid;
   justify-items: center;
   gap: 2px;
@@ -723,7 +811,85 @@ body {
     center / contain no-repeat;
 }
 
-.dash[data-ready='false'] {
+.belt-icon {
+  width: 24px;
+  height: 30px;
+  background: linear-gradient(to top, #6fd8ff calc(100% * var(--charge)), #3c4f5c 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24'%3E%3Cpath d='M11 0 1 14h6L5 24l12-15h-7Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.cloak-icon {
+  width: 28px;
+  height: 30px;
+  background: linear-gradient(to top, #c79bff calc(100% * var(--charge)), #4a3f5c 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath fill-rule='evenodd' d='M11 0c5 0 7 4 7 8l4 15-4-2-3 3-4-3-4 3-3-3-4 2L4 8c0-4 2-8 7-8Zm0 4C8 4 7.5 6.5 7.5 9S9 13 11 13s3.5-1.5 3.5-4S14 4 11 4Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.watch-icon {
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(to top, #ffd27a calc(100% * var(--charge)), #5c4d34 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath fill-rule='evenodd' d='M10 0h4v3h-4ZM12 4a11 11 0 1 0 .01 0ZM12 7a8 8 0 1 1-.01 0ZM11 9h2v5.500l4 2.300-1 1.700-5-2.900Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.mirror-icon {
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(to top, #dcefff calc(100% * var(--charge)), #4b545c 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0 23 6v12l-11 6L1 18V6ZM12 3.500 4 8v8l8 4.500 8-4.500V8ZM8 14l6-7h2l-7 9ZM12 16l4-5v2l-3 4Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.engine-icon {
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(to top, #ff9a4a calc(100% * var(--charge)), #5c4434 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 0 .01 0ZM12 4a8 8 0 1 1-.01 0ZM11 14l5-7 1 1-4 7ZM6 11h2v2H6ZM16 11h2v2h-2ZM8 17h8v1.500H8Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.heart-icon {
+  width: 28px;
+  height: 30px;
+  background: #ff5a5a;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M11 21C4 15 1 11 1 7a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 8-10 14Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.gadget[data-ready='false'] .heart-icon {
+  background: #5c4444;
+}
+
+/* While the shadow cloak hides you, the edges of the screen are dark. */
+.shadow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, rgb(38 14 66 / 0.75));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+[data-hidden='true'] > .shadow {
+  opacity: 1;
+}
+
+/* While the slow watch runs, everything has the colour of an old photograph at the edges. */
+.slowness {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgb(150 104 30 / 0.55));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+[data-slow='true'] > .slowness {
+  opacity: 1;
+}
+
+.gadget[data-ready='false'] {
   opacity: 0.65;
 }
 
@@ -735,8 +901,8 @@ body {
 /* On a narrow screen there is no room between them, so the texts go below. */
 @media (max-width: 1000px) {
   .captions {
-    bottom: 10px;
-    width: calc(100% - 32px);
+    bottom: calc(10px + var(--inset));
+    width: calc(100% - 32px - 2 * var(--inset));
     gap: 0;
   }
 
@@ -746,7 +912,7 @@ body {
 
   .health,
   .weapon {
-    bottom: 72px;
+    bottom: calc(72px + var(--inset));
   }
 }
 
@@ -813,6 +979,30 @@ body {
   }
 }
 
+.upgrade-card[data-for='Bow'] {
+  --kind: #ffe08a;
+}
+
+.upgrade-card[data-for='Umbrella'] {
+  --kind: #ffb14a;
+}
+
+.upgrade-card[data-for='Lance'] {
+  --kind: #ffa04a;
+}
+
+.upgrade-card[data-for='Magnet'] {
+  --kind: #8fc8ff;
+}
+
+.upgrade-card[data-for='Fists'] {
+  --kind: #ff8a5c;
+}
+
+.upgrade-card[data-for='Gramophone'] {
+  --kind: #ffb0dc;
+}
+
 .upgrade-card[data-for='Rifle'] {
   --kind: #ff8fdc;
 }
@@ -827,6 +1017,14 @@ body {
 
 .upgrade-card[data-for='Cannon'] {
   --kind: #ff8a5c;
+}
+
+.upgrade-card[data-for='Saws'] {
+  --kind: #ffc65a;
+}
+
+.upgrade-card[data-for='Chain'] {
+  --kind: #ff7f6a;
 }
 
 .upgrade-card[data-for='Body'] {
@@ -968,6 +1166,75 @@ body {
   color: #8df0c4;
 }
 
+/* What is for sale: a picture, a name and a price. */
+.shop-offer h2 {
+  margin: 0 0 10px;
+}
+
+.shop-offer .silhouette {
+  margin-top: 0;
+}
+
+/* Some of them are as high as they are long. */
+.shop-offer .silhouette {
+  max-width: 100%;
+}
+
+/* All of one height, so that the names stand in one line. */
+.shop-offer:not([data-kind='Armor']) .silhouette {
+  height: 84px;
+}
+
+.shop-offer.pointed {
+  background: linear-gradient(#4a3423, #2a1b12);
+  border-color: #ffe7a8;
+  border-top-color: var(--kind);
+}
+
+
+/* In a low window the pictures are smaller, so that all rows fit. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .shop-screen .shop-offer.shop-offer.shop-offer .silhouette {
+    height: 30px;
+    margin-bottom: 2px;
+  }
+}
+
+/* Free space for three lines, in which the description goes to the card that you point at. */
+.shop-details {
+  position: relative;
+  top: 0;
+  flex: none;
+  width: 100%;
+  height: 92px;
+}
+
+.shop-description {
+  position: absolute;
+  top: 0;
+  width: min(440px, 100%);
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 17px;
+  line-height: 1.35;
+  background: #1a110c;
+  border: 2px solid var(--brass);
+  border-radius: 4px;
+}
+
+/* The game keeps the mouse, so the shop draws its own pointer. The tip is its top left corner. */
+.shop-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 28px;
+  background: linear-gradient(120deg, #fff3c7, var(--brass));
+  clip-path: polygon(0 0, 100% 68%, 58% 70%, 80% 96%, 60% 100%, 40% 76%, 0 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
 /* The shop and the workbench. The cards get narrower to stay next to each other, because you cannot
    scroll while the game has the mouse. */
 @media (min-width: 761px) {
@@ -981,9 +1248,91 @@ body {
     min-width: 0;
   }
 
+  /* There is so much for sale that it takes three rows of six. */
+  .shop-screen:not([data-asks='place'], .workbench-screen) .upgrade-cards {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    max-width: 1240px;
+  }
+
+  .shop-screen .shop-offer {
+    flex: 0 1 calc((100% - 5 * 14px) / 6);
+    padding: 8px 8px 7px;
+  }
+
+  .shop-offer h2 {
+    margin-bottom: 3px;
+    font-size: 17px;
+  }
+
+  .shop-offer:is([data-kind='Armor'], :not([data-kind='Armor'])) .silhouette {
+    height: 54px;
+    margin-bottom: 4px;
+  }
+
   .workbench-screen .shop-card {
     flex: 0 1 226px;
     min-width: 0;
+  }
+}
+
+/* The places of a portal are in rows of five, and small enough for two rows in a low window. */
+.shop-screen[data-asks='place'] .shop-card {
+  --kind: #6fdcff;
+  --power: #6fdcff;
+  padding: 10px 12px;
+}
+
+@media (min-width: 761px) {
+  .shop-screen[data-asks='place'] .upgrade-cards {
+    flex-wrap: wrap;
+    gap: 14px;
+    max-width: 1180px;
+  }
+
+  .shop-screen[data-asks='place'] .shop-card {
+    flex: 0 1 calc((100% - 4 * 14px) / 5);
+  }
+
+  .shop-screen[data-asks='place'] .silhouette {
+    height: 70px;
+    margin: 8px 0;
+  }
+
+  .shop-screen[data-asks='place'] h2 {
+    margin-bottom: 4px;
+    font-size: 20px;
+  }
+
+  .shop-screen[data-asks='place'] .shop-card p {
+    margin-bottom: 4px;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+}
+
+/* In a low window everything still fits, also what you read below the cards. */
+@media (min-width: 761px) and (max-height: 720px) {
+  .shop-screen[data-asks='place'] > p {
+    margin-bottom: 10px;
+  }
+
+  .shop-screen[data-asks='place'] .upgrade-cards {
+    gap: 10px 14px;
+    margin-bottom: 8px;
+  }
+
+  .shop-screen[data-asks='place'] .shop-card {
+    padding: 4px 10px 6px;
+  }
+
+  .shop-screen[data-asks='place'] .upgrade-for {
+    margin-top: 2px;
+  }
+
+  .shop-screen[data-asks='place'] .silhouette {
+    height: 52px;
+    margin: 4px 0;
   }
 }
 
@@ -1041,6 +1390,39 @@ body {
 
   .upgrade-card p {
     margin-bottom: 4px;
+  }
+
+  /* The texts are above the list, because below it they would be off the screen. */
+  .shop-screen:not(.workbench-screen) .upgrade-cards {
+    order: 1;
+    margin-bottom: auto;
+  }
+
+  .shop-screen:not(.workbench-screen) > p {
+    margin-bottom: 8px !important;
+  }
+
+  /* It stays there while the list scrolls. */
+  .shop-details {
+    position: sticky;
+    z-index: 1;
+  }
+
+  /* Without a key, the picture is at the left. */
+  .shop-screen .shop-offer {
+    grid-template-columns: 90px 1fr;
+  }
+
+  .shop-screen .shop-offer > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .shop-screen .shop-offer .silhouette {
+    grid-area: 1 / 1 / span 4;
+    align-self: center;
+    width: 90px;
+    height: 48px;
   }
 
   /* What you have and the price are at the right, so that all five fit below each other. */
@@ -1313,7 +1695,7 @@ button.primary {
   border-color: var(--line) var(--line) var(--panel);
 }
 
-/* The inventory: a slot on each side of your character, and all weapons below. */
+/* The inventory: a weapon on each side of your character, the three armor slots below, and then everything you have. */
 
 .inventory-character {
   display: grid;
@@ -1346,14 +1728,13 @@ button.primary {
   box-shadow: 0 0 14px #d9a44160;
 }
 
-.slot-label {
-  color: var(--brass);
+/* The three in a row are equally high, also when a name takes two lines. */
+.armor-slot {
+  align-self: stretch;
 }
 
-.slot-column {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
+.slot-label {
+  color: var(--brass);
 }
 
 .weapon-cards + h2 {
@@ -1421,13 +1802,23 @@ button.primary {
 
 @media (max-width: 700px) {
   .inventory-character {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
   }
 
   .inventory-character .character-preview {
     grid-row: 1;
-    grid-column: span 2;
+    grid-column: span 6;
     justify-self: center;
+  }
+
+  .inventory-character .slot {
+    grid-column: span 3;
+  }
+
+  .inventory-character .armor-slot {
+    grid-column: span 2;
+    padding: 10px 6px;
   }
 }
 
@@ -1615,4 +2006,461 @@ button.primary {
   text-align: center;
   font-size: 18px;
   background: #1a110c;
+}
+
+/* The controls of the mech. They take the place of your own health and weapon. */
+
+.hud[data-mech='true'] :is(.health, .weapon, .combo) {
+  visibility: hidden;
+}
+
+/* Messages go above the name of the mech, or they would cover it, or be hidden by the arms. */
+.hud[data-mech='true'] .captions {
+  bottom: calc(var(--rise) + 132px);
+}
+
+.mech-panel {
+  position: absolute;
+  inset: 0;
+}
+
+.mech-arm,
+.mech-middle {
+  transition: opacity 0.4s;
+}
+
+.mech-panel[data-driven='false'] :is(.mech-arm, .mech-middle) {
+  opacity: 0;
+}
+
+.mech-arm {
+  position: absolute;
+  bottom: var(--rise);
+  width: min(270px, 34vw);
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  background: #1a110cd9;
+  border: 2px solid var(--brass);
+  border-radius: 6px;
+  box-shadow: inset 0 0 18px #000a;
+}
+
+.mech-left {
+  left: var(--side);
+}
+
+.mech-right {
+  right: var(--side);
+}
+
+.mech-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mech-weapon {
+  font-size: 22px;
+  font-weight: bold;
+  white-space: nowrap;
+  color: var(--power);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--power) 60%, transparent);
+}
+
+.mech-other {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.mech-key {
+  flex: none;
+  padding: 2px 7px;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.mech-arm .fill {
+  background: var(--power);
+  transform-origin: left;
+}
+
+.mech-arm[data-state='busy'] .fill {
+  opacity: 0.5;
+}
+
+.mech-arm[data-state='charging'] .fill {
+  box-shadow: 0 0 12px var(--power);
+}
+
+.mech-middle {
+  position: absolute;
+  left: 50%;
+  bottom: var(--rise);
+  translate: -50% 0;
+  text-align: center;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
+}
+
+/* Only in the last arena: above the arms, across the middle. */
+.mech-armor {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--rise) + 176px);
+  width: min(440px, 44vw);
+  translate: -50% 0;
+  display: grid;
+  gap: 5px;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
+}
+
+.mech-armor .bar {
+  position: relative;
+  height: 13px;
+}
+
+.mech-armor .fill {
+  position: relative;
+  background: linear-gradient(#9ff2ff, #35b3cf);
+  transform-origin: left;
+}
+
+.mech-armor[data-state='low'] .fill {
+  background: linear-gradient(#ffb27a, #e0552c);
+}
+
+.mech-armor[data-state='hit'] .bar {
+  box-shadow: 0 0 18px #ff5a3c;
+}
+
+.mech-armor[data-state='repaired'] .bar {
+  box-shadow: 0 0 18px #8df0c4;
+}
+
+.mech-armor-number {
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.mech-repairs {
+  display: flex;
+  gap: 5px;
+}
+
+.mech-repair {
+  padding: 1px 6px;
+  font-size: 13px;
+  color: #8df0c4;
+  background: #1a110cd9;
+  border: 1px solid #8df0c4;
+  border-radius: 4px;
+}
+
+.mech-repair[data-left='false'] {
+  color: var(--muted);
+  border-color: var(--line);
+  opacity: 0.5;
+}
+
+/* Messages must not cover the armor. */
+.hud:has(.mech-armor:not([hidden]))[data-mech='true'] .captions {
+  bottom: calc(var(--rise) + 236px);
+}
+
+/* Both hands hold the dagger, so there is nothing else to change to. */
+.mech-arm[data-both='true'] .mech-other {
+  visibility: hidden;
+}
+
+.mech-arm[data-both='true'] .mech-weapon {
+  font-size: 19px;
+}
+
+.mech-dagger {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #bfe8ff;
+}
+
+.mech-dagger[data-out='true'] {
+  color: var(--muted);
+}
+
+/* The icon fills up again after a dash. */
+.mech-dash {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mech-dash[data-ready='false'] {
+  opacity: 0.6;
+}
+
+.mech-name {
+  font-size: 20px;
+  letter-spacing: 0.12em;
+}
+
+.mech-keys {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+/* The names of the places that it can fly to, where they are. */
+.signpost {
+  position: absolute;
+  translate: -50% -100%;
+  display: grid;
+  justify-items: center;
+  padding: 3px 10px 4px;
+  font-size: 15px;
+  white-space: nowrap;
+  background: #1a110c99;
+  border-bottom: 2px solid var(--brass);
+  border-radius: 4px;
+  text-shadow: 0 1px 3px #000;
+  opacity: 0.85;
+}
+
+.signpost[hidden] {
+  display: none;
+}
+
+.signpost small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The trial of the colosseum: the wave, the time and the best time. */
+.trial {
+  position: absolute;
+  top: calc(var(--rise, 0px) + 62px);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 26px 10px;
+  background: #1a110cb8;
+  border: 2px solid var(--brass);
+  border-radius: 6px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.trial[hidden],
+.trial [hidden] {
+  display: none;
+}
+
+.trial-title {
+  font-size: 19px;
+}
+
+.trial-time {
+  font-size: 34px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.trial-best {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* In a narrow window the names would not fit between the arms. */
+@media (max-width: 1000px) {
+  .mech-middle {
+    bottom: calc(var(--rise) + 118px);
+    width: 90vw;
+  }
+
+  .hud[data-mech='true'] .captions {
+    bottom: calc(var(--rise) + 250px);
+  }
+}
+
+/* The edges of the window in its head. */
+.mech-cockpit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background:
+    linear-gradient(102deg, #120c0a 0 7%, #4a2119 7.2% 8.2%, transparent 8.6%),
+    linear-gradient(-102deg, #120c0a 0 7%, #4a2119 7.2% 8.2%, transparent 8.6%),
+    radial-gradient(ellipse 74% 78% at 50% 50%, transparent 82%, #120c0aee 100%);
+}
+
+.mech-cockpit[data-inside='true'] {
+  opacity: 1;
+}
+
+.mech-visor {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#0000 0 3px, #ffb06a0a 3px 4px);
+}
+
+/* The things from quests in the inventory. */
+.keepsake {
+  --power: #ffd27a;
+  text-align: center;
+}
+
+.keepsake[data-empty='true'] {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.keepsake[data-empty='true'] .silhouette {
+  opacity: 0.18;
+}
+
+.keepsake-text {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* What you have to do for the people around the open field. */
+.quests {
+  position: absolute;
+  top: calc(var(--rise, 0px) + 62px);
+  right: calc(24px + var(--inset));
+  display: grid;
+  gap: 8px;
+  width: min(290px, 34vw);
+}
+
+.quests[hidden] {
+  display: none;
+}
+
+.quest {
+  padding: 8px 14px 10px;
+  background: #1a110cb8;
+  border: 2px solid var(--line);
+  border-left-color: var(--brass);
+  border-radius: 6px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.quest[data-ready='true'] {
+  border-color: #8df0c4;
+}
+
+.quest-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--brass);
+}
+
+.quest-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quest[data-ready='true'] .quest-count {
+  color: #8df0c4;
+}
+
+.quest-task {
+  font-size: 15px;
+}
+
+/* What somebody says. */
+.talk {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--rise, 0px) + 40px);
+  translate: -50% 0;
+  display: grid;
+  gap: 8px;
+  width: min(720px, 88vw);
+  padding: 16px 26px 14px;
+  background: linear-gradient(#2e2017f2, #1a110cf2);
+  border: 3px solid var(--brass);
+  border-radius: 8px;
+  box-shadow: 0 6px 30px #000a;
+}
+
+.talk[hidden],
+.talk [hidden] {
+  display: none;
+}
+
+.talk-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.talk-name {
+  font-size: 23px;
+  color: var(--brass);
+}
+
+.talk-job {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.talk-text {
+  min-height: 3.9em;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.talk-unsaid {
+  visibility: hidden;
+}
+
+.talk-gift {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 78px;
+}
+
+.talk-gift > div:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.talk-gift strong {
+  font-size: 23px;
+  color: #ffd27a;
+}
+
+.talk-picture {
+  --power: #ffd27a;
+  width: 74px;
+}
+
+.talk-picture .silhouette {
+  width: 74px;
+  margin: 0;
+}
+
+.talk-keys {
+  justify-self: end;
+  font-size: 16px;
+  color: var(--steam);
+  white-space: pre;
+}
+
+/* Only the talk counts now. */
+.hud[data-talk='true'] :is(.captions, .health, .weapon, .combo, .crosshair, .enemy-plate) {
+  visibility: hidden;
 }

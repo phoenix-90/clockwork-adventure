@@ -69,7 +69,8 @@ export class SteamHammer implements Weapon {
   }
 
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void {
-    this.swingAge += dt;
+    const quick = this.battlefield.quicken(dt);
+    this.swingAge += quick;
     this.landAge += dt;
     this.triesToLaunch = buttons.secondary && this.wait > 0 && !this.leap;
     if (this.leap) {
@@ -81,7 +82,7 @@ export class SteamHammer implements Weapon {
       else if (buttons.attack) this.begin();
     }
     if (this.steam !== null) this.build(this.steam, dt, buttons.secondary, wielder);
-    if (this.progress !== null) this.swing(this.progress, dt, wielder);
+    if (this.progress !== null) this.swing(this.progress, quick, wielder);
   }
 
   canHit(wielder: Wielder): boolean {

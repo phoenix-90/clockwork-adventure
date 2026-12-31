@@ -7,7 +7,7 @@ import { HookMotion } from './HookMotion';
 
 export interface RopePicture {
   phase: HookPhase;
-  /** The hand that holds the rope. */
+  /** The mouth of the launcher. */
   from: Vector3;
   /** The tip of the hook. */
   to: Vector3;
@@ -28,13 +28,14 @@ const CLAW_GROWTH_PER_METRE = 0.07;
 /** Metres of rope for one turn of the coil, and how far that is from the middle. */
 const COIL_LENGTH = 2.6;
 const COIL_RADIUS = 0.3;
-/** Near the hand and the claw the coil gets narrow, over this many metres. */
+/** Near the launcher and the claw the coil gets narrow, over this many metres. */
 const COIL_TAPER = 3;
 const TREMBLE_WIDTH = 0.16;
 
 /** Small puffs, because they are right in front of your eyes. */
 const LAUNCH_STEAM: SparkStyle = { size: 0.05, lifetime: 0.4, gravity: -1.5 };
-const LAUNCH_STEAM_DISTANCE = 0.35;
+/** From the mouth of the launcher, or its rim would hide the steam. */
+const LAUNCH_STEAM_DISTANCE = 0.25;
 /** So deep are the tips of the claw in the wall. */
 const BITE_DEPTH = 0.05;
 
@@ -87,10 +88,10 @@ export class RopeView {
     if (happened === 'bite') sparks.burst(to, '#ffb347', 14, 4.5);
   }
 
-  /** Finds the direction of the rope, and returns the distance from the hand to the tip. */
+  /** Finds the direction of the rope, and returns the distance from the launcher to the tip. */
   private aim({ phase, from, to, velocity }: RopePicture): number {
     const along = to.clone().sub(from);
-    // The hook starts in your chest. Until it passes your hand, it looks as if it is in there.
+    // The hook starts in your chest. Until it passes the launcher, it looks as if it is in there.
     if (phase === 'flying' && along.dot(velocity) <= 0) {
       this.direction.copy(velocity).normalize();
       return 0;

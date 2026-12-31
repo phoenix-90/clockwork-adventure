@@ -90,7 +90,7 @@ describe('the workbench', () => {
     }
     expect(workbench.complete).toBe(true);
     const { playerTuning: player, grappleTuning: grapple, rewardsTuning: rewards } = tuning;
-    expect([player.maxHealth, player.potions.most, grapple.range, rewards.startingCogs]).toEqual([130, 4, 42, 20]);
+    expect([player.maxHealth, player.potions.most, grapple.range, rewards.startingCogs]).toEqual([130, 4, 26, 20]);
     expect(player.wallGrip).toBeCloseTo(0.91);
   });
 
@@ -99,7 +99,7 @@ describe('the workbench', () => {
     build('hook');
     comeBack();
     expect(tuning.playerTuning.maxHealth).toBe(110);
-    expect(tuning.grappleTuning.range).toBe(37);
+    expect(tuning.grappleTuning.range).toBe(21);
     expect(workbench.priceOf(find('health'))).toBe(60);
   });
 

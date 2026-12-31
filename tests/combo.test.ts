@@ -131,6 +131,7 @@ describe('a combo in a level', () => {
     const floor = { at: [0, -1, 0], size: [80, 1, 80], material: 'iron' };
     const room = { name: 'Test', spawn: { at: [0, 0, 0], facing: 0 }, killHeight: -8, boxes: [floor], ...more };
     level = new Level(completeRoom(room as unknown as RoomFile), tuning, new Progress(tuning.rewardsTuning.levels));
+    level.player.armor = ['grapple'];
     moves = [];
     const { combo } = level;
     const landed = combo.landed.bind(combo);
@@ -160,6 +161,10 @@ describe('a combo in a level', () => {
     ['hammer', 'smash', { attack: true }, 0.6],
     ['cannon', 'oneBarrel', { attack: true }, 0.05],
     ['cannon', 'bothBarrels', { secondary: true }, 0.05],
+    ['saws', 'saw', { attack: true }, 0.05],
+    ['chain', 'chain', { attack: true }, 0.4],
+    ['chain', 'chainPull', { secondary: true }, 0.05],
+    ['revolver', 'revolver', { attack: true }, 0.05],
   ] as const)('knows the %s by its attack "%s"', (weapon, move, buttons, seconds) => {
     setUp({ enemies: [spider] });
     level.combat.arsenal.carried = [weapon, weapon === 'sword' ? 'rifle' : 'sword'];

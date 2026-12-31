@@ -14,6 +14,7 @@ import { Progress } from '../src/rewards/Progress';
 import type { ShopTuning } from '../src/rewards/Shops';
 import type { Triple } from '../src/world/roomData';
 import { LEVELS, readAsset, readRoom, SANDBOX } from './rooms';
+import { Walker } from './walker';
 
 const room = readRoom(SANDBOX);
 const { abs } = Math;
@@ -76,7 +77,7 @@ describe('the samples of the levels in the sandbox', () => {
     go({ forward: 1 }, 5, (at) => at.z > 103);
     go({ right: -1, sprint: true }, 10, (at) => at.x > 46);
     go({ forward: 1 }, 2, (at) => at.z > 109 && onFloor(0)(at));
-    for (const x of [-21, 14]) {
+    for (const x of [-21, 14, 143, 181]) {
       standAt([x, 0.05, 103]);
       go({ forward: 1 }, 2, (at) => at.z > 109 && onFloor(0)(at));
     }
@@ -127,5 +128,54 @@ describe('the samples of the levels in the sandbox', () => {
     go({}, 1, onFloor(0));
     standAt([50, 0, 118]);
     go({}, 4, (at) => at.z < 111 && onFloor(0)(at));
+  });
+});
+
+describe('the samples of the village and the clocktower', () => {
+  let you: Walker;
+  beforeAll(() => PhysicsWorld.prepare());
+  beforeEach(() => void (you = new Walker(room)));
+  afterEach(() => you.dispose());
+
+  it('village: leads over the planks and with the raft to the wheel, which takes you up', () => {
+    you.standAt(143, 0.05, 112);
+    you.walk(143, 126);
+    const [raft] = you.level.obstacles.lifts.filter(({ data }) => data.at[2] === 133);
+    you.go({}, 12, () => Math.abs(raft.center.x - 143) < 1.5);
+    you.go({ to: () => [raft.center.x, 133] }, 3, ({ z }) => z > 132);
+    you.go({ to: () => [raft.center.x, 133] }, 8, ({ x }) => Math.abs(x - 143) < 2);
+    you.go({ to: [143, 140], jump: ({ z }) => z > 134 }, 3, ({ y, z }) => z > 137 && Math.abs(y) < 0.1);
+    you.walk(143, 143.4);
+    const [wheel] = you.level.obstacles.wheels.filter(({ data }) => data.at[0] === 143);
+    you.rideWheel(wheel, 0, 9.4);
+    you.go({ to: [143, 160], jump: () => true }, 3, ({ y, z }) => z > 156.5 && Math.abs(y - 8.2) < 0.1);
+    expect(you.lostHealth).toBe(0);
+  });
+
+  it('clocktower: leads over the cogs and under the pendulums to the clock, and up with its hand', () => {
+    you.standAt(181, 0.05, 112);
+    you.leap(179, 118.4, 1, ({ z }) => z > 113);
+    you.leap(172.6, 123.6, 2, ({ x }) => x < 177.4);
+    you.go({ to: [171, 131], jump: ({ z }) => z > 125 }, 3, ({ y, z }) => z > 129.2 && Math.abs(y - 3) < 0.1);
+    for (const gate of [134.4, 141]) {
+      const pendulum = you.level.obstacles.pendulums.find(({ data }) => Math.abs(data.at[2] - gate) < 0.1)!;
+      you.walk(171, gate - 1.9);
+      you.go({}, 5, () => Math.abs(pendulum.drawAngle(0)) < 0.3 && Math.abs(pendulum.drawAngle(1)) > 0.3);
+      you.go({ to: [171, gate + 2.6] }, 1, ({ z }) => z > gate + 1.5);
+    }
+    you.walk(171, 149.6);
+    expect(you.at.y).toBeCloseTo(3, 1);
+    expect(you.lostHealth).toBe(0);
+    const hand = you.level.obstacles.clockHands.find(({ data }) => data.at[0] === 181)!;
+    const slope = () => {
+      const forward = new Vector3(1, 0, 0).applyQuaternion(hand.drawRotation(1));
+      const right = new Vector3(1, 0, 0).applyAxisAngle(new Vector3(0, 1, 0), Math.PI);
+      return ((Math.atan2(forward.y, forward.dot(right)) * 180) / Math.PI + 360) % 180;
+    };
+    you.go({}, 14, () => slope() > 1 && slope() < 14);
+    you.go({}, 3, () => slope() < 1 || slope() > 179);
+    you.go({ to: [187.6, 150.6] }, 6, ({ y }) => y > 6.3);
+    you.go({ to: [190.8, 150.4], jump: ({ y }) => y < 6.9 }, 3, ({ y }) => you.level.player.grounded && Math.abs(y - 7) < 0.1);
+    expect(you.lostHealth).toBe(0);
   });
 });

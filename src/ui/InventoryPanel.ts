@@ -1,11 +1,13 @@
 import { SLOTS, WEAPON_IDS, type ArsenalTuning, type Slot, type WeaponId } from '../combat/Arsenal';
 import type { KeyBinds } from '../core/KeyBinds';
-import { ARMOR_IDS, type ArmorId, type ArmorTuning } from '../player/armor';
+import { ARMOR_IDS, ARMOR_SLOTS, type ArmorId, type ArmorSlot, type ArmorTuning } from '../player/armor';
+import type { Quests } from '../people/Quests';
 import type { Inventory } from '../rewards/Inventory';
 import type { ShopTuning } from '../rewards/Shops';
 import type { Wardrobe } from '../rewards/Wardrobe';
 import { ARMOR_ICONS } from './armorIcons';
 import { element } from './dom';
+import { createKeepsakes } from './keepsakesPanel';
 import { keyName } from './keyName';
 import { createSilhouette } from './ShopScreen';
 import type { Silhouette } from './silhouette';
@@ -19,22 +21,26 @@ export interface InventoryLook {
   character: HTMLElement;
 }
 
-/** Your slots around your character, the weapons above the armor, and everything that can go in them. */
-export function createInventoryPanel(inventory: Inventory, wardrobe: Wardrobe, keyBinds: KeyBinds, look: InventoryLook): HTMLElement {
+/** Your weapons on both sides of your character, the armor below, and everything that can go in the slots. */
+export function createInventoryPanel(inventory: Inventory, wardrobe: Wardrobe, quests: Quests, keyBinds: KeyBinds, look: InventoryLook): HTMLElement {
   const weapons = createWeapons(inventory, keyBinds, look);
   const armor = createArmor(wardrobe, look);
-  const column = (slot: Slot) => element('div', 'slot-column', '', weapons.slots[slot], armor.slots[slot]);
+  const keepsakes = createKeepsakes(quests);
+  const [firstWeapon, secondWeapon] = weapons.slots;
   return element(
     'div',
     'inventory',
     '',
-    element('div', 'inventory-character', '', column(0), look.character, column(1)),
+    element('div', 'inventory-character', '', firstWeapon, look.character, secondWeapon, ...armor.slots),
     element('h2', '', 'Your weapons'),
     weapons.help,
     weapons.cards,
     element('h2', '', 'Your armor'),
     armor.help,
     armor.cards,
+    element('h2', '', 'Your keepsakes'),
+    keepsakes.help,
+    keepsakes.cards,
   );
 }
 
@@ -115,9 +121,9 @@ function createWeapons(inventory: Inventory, keyBinds: KeyBinds, { arsenal, shop
 
 /** Click armor to put it on, and again to take it off. */
 function createArmor(wardrobe: Wardrobe, { armor, shop }: InventoryLook): Section {
-  let chosen: Slot = wardrobe.freeSlot ?? 0;
+  let chosen: ArmorSlot = wardrobe.freeSlot ?? 0;
 
-  const slots = SLOTS.map((slot) => ({
+  const slots = ARMOR_SLOTS.map((slot) => ({
     ...createSlot(`Armor ${slot + 1}`, () => {
       chosen = slot;
       refresh();
@@ -131,11 +137,12 @@ function createArmor(wardrobe: Wardrobe, { armor, shop }: InventoryLook): Sectio
       return;
     }
     const slot = chosen;
-    // The next piece goes in the other slot, if that is empty.
-    chosen = wardrobe.worn[1 - slot] === null ? ((1 - slot) as Slot) : slot;
+    // The next piece goes in another slot, if one is empty.
+    chosen = ARMOR_SLOTS.find((other) => other !== slot && wardrobe.worn[other] === null) ?? slot;
     wardrobe.wear(slot, id);
   };
   const pieces = ARMOR_IDS.map((id) => ({ id, ...createCard(ARMOR_ICONS[id], armor[id].name, () => toggle(id)) }));
+  for (const { button } of slots) button.classList.add('armor-slot');
   for (const { button } of [...slots, ...pieces]) button.style.setProperty('--power', '#ffb27a');
 
   const help = element('p', 'key-help');

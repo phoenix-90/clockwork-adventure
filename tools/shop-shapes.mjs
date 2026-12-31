@@ -2,6 +2,7 @@
 // Measurements are in Blockbench units: 16 units are 1 metre.
 import { blob, drum, gear, loft, strand } from './round-shapes.mjs';
 import { box, cloth, group, rod } from './shapes.mjs';
+import { band, toothed, turned } from './weapon-shapes.mjs';
 
 /** A ring around the arm. */
 const cuffRing = (name, color, y, radius, half) =>
@@ -17,16 +18,26 @@ const FINGERS = [-0.78, -0.27, 0.27, 0.78];
  */
 export function gauntletParts() {
   return [
-    loft('cuff', 'swordCopper', [[-0.35, 1.5, 1.6], [-0.55, 2, 2.1], [-1.1, 2.1, 2.2], [-2.4, 1.82, 1.92], [-3.1, 1.6, 1.7], [-3.35, 1.3, 1.4]], { sides: 16 }),
-    cuffRing('cuff_rim', 'swordGold', -0.62, 2.28, 0.24),
-    cuffRing('cuff_rim', 'swordGold', -2.38, 2.02, 0.16),
+    // Three plates that lie over each other, over a dark sleeve.
+    loft('sleeve', 'gunmetal', [[-0.4, 1.5, 1.6], [-0.6, 1.86, 1.96], [-2.9, 1.52, 1.62], [-3.35, 1.3, 1.4]], { sides: 16 }),
+    loft('cuff', 'swordCopper', [[-0.5, 1.9, 2], [-0.7, 2.14, 2.24], [-1.2, 2.06, 2.16], [-1.34, 1.86, 1.96]], { sides: 18 }),
+    loft('cuff', 'swordCopper', [[-1.16, 1.84, 1.94], [-1.32, 2, 2.1], [-1.86, 1.92, 2.02], [-2, 1.7, 1.8]], { sides: 18 }),
+    loft('cuff', 'swordCopper', [[-1.84, 1.7, 1.8], [-2, 1.86, 1.96], [-2.5, 1.76, 1.86], [-2.64, 1.56, 1.66]], { sides: 18 }),
+    cuffRing('cuff_rim', 'swordGold', -0.56, 2.28, 0.17),
+    cuffRing('cuff_rim', 'swordGold', -2.6, 1.84, 0.12),
+    ...Array.from({ length: 10 }, (_, i) => {
+      const angle = ((i + 0.5) / 10) * Math.PI * 2;
+      return blob('rivet', 'swordCopper', [Math.cos(angle) * 2.24, -0.56, Math.sin(angle) * 2.34], 0.12, undefined, 6);
+    }),
 
     // A small tesla coil stands on the back of the arm.
-    drum('coil_foot', 'swordGold', 'x', [2.15, -1.5, 0], 0.95, 0.5),
-    drum('coil_core', 'gunmetal', 'x', [2.8, -1.5, 0], 0.5, 1.3),
-    ...[2.5, 2.8, 3.1].map((x) => drum('coil_wire', 'copper', 'x', [x, -1.5, 0], 0.7, 0.2)),
-    drum('coil_head', 'swordGold', 'x', [3.5, -1.5, 0], 1, 0.4),
-    blob('glow_head', 'gauntletGlow', [3.85, -1.5, 0], [0.38, 0.6, 0.6]),
+    turned('coil_foot', 'swordGold', 'x', [-1.5, 0], [[1.7, 1.06], [1.98, 1.06], [2.16, 0.84], [2.3, 0.6]], { sides: 16 }),
+    ...[0.25, 0.75, 1.25, 1.75].map((turn) => blob('coil_bolt', 'gunmetal', [2.02, -1.5 + Math.sin(turn * Math.PI) * 0.86, Math.cos(turn * Math.PI) * 0.86], 0.14, undefined, 6)),
+    turned('coil_core', 'gunmetal', 'x', [-1.5, 0], [[2.2, 0.46], [3.4, 0.36]], { sides: 12 }),
+    ...[2.36, 2.56, 2.76, 2.96, 3.16].map((x, i) => band('coil_wire', 'copper', 'x', [-1.5, 0], x, 0.08, 0.7 - i * 0.04, undefined, { sides: 14 })),
+    // The head is a golden ring around the light.
+    turned('coil_head', 'swordGold', 'x', [-1.5, 0], [[3.42, 0.56], [3.3, 0.8], [3.36, 1], [3.54, 1.08], [3.72, 1], [3.78, 0.8], [3.66, 0.6]], { sides: 18 }),
+    blob('glow_head', 'gauntletGlow', [3.72, -1.5, 0], [0.36, 0.54, 0.54]),
 
     // Two tubes of light along the arm, on the side of the thumb and on the other one.
     ...[-1, 1].flatMap((side) =>
@@ -36,7 +47,8 @@ export function gauntletParts() {
         drum('tube_cap', 'swordGold', 'y', [x, -2.08, side * 2.18], 0.38, 0.26),
       ]),
     ),
-    ...gear('swordGold', [-2.05, -1.5, 0], 0.95, 0.3, 10, 'x'),
+    ...toothed('swordGold', 'gunmetal', 'x', [-2.02, -1.5, 0], 0.95, 0.26, 10),
+    blob('glow_hub', 'gauntletGlow', [-2.26, -1.5, 0], [0.12, 0.2, 0.2], undefined, 8),
 
     // This ring spins around the wrist.
     group('coil', [0, -2.95, 0], [

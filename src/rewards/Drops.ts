@@ -40,6 +40,8 @@ export interface Drop {
   resting: boolean;
   /** Is on its way to the player. */
   coming: boolean;
+  /** Was lying around in the room from the start. It only comes to whoever finds it. */
+  hidden: boolean;
 }
 
 const GRAVITY = 16;
@@ -57,6 +59,8 @@ const COMING_SPEED = 6;
 /** They get faster until they reach you, so nobody can outrun them. */
 const COMING_ACCELERATION = 40;
 const TAKE_DISTANCE = 0.5;
+/** Hidden cogs only come to somebody who is this near, and not up from the floor below them. */
+const FIND_DISTANCE = 2.6;
 
 /** The cogs and EXP that enemies leave behind, until the player has them. */
 export class Drops {
@@ -76,6 +80,15 @@ export class Drops {
     for (let i = 0; i < exp; i++) this.lying.push(this.throwOut('exp', from));
   }
 
+  /** Puts down cogs that the player has to find. */
+  hide(at: Vector3, cogs: number): void {
+    for (let i = 0; i < cogs; i++) {
+      const drop = this.throwOut('cog', at);
+      drop.velocity.multiplyScalar(0.3);
+      this.lying.push({ ...drop, hidden: true });
+    }
+  }
+
   step(dt: number, chest: Vector3): void {
     for (const drop of this.lying) {
       drop.age += dt;
@@ -90,9 +103,9 @@ export class Drops {
     for (const drop of taken) this.take(drop);
   }
 
-  /** Gives everything to the player at once, for when they leave the room. */
+  /** Gives everything that enemies left to the player at once, for when they leave the room. */
   takeAll(): void {
-    const taken = this.lying;
+    const taken = this.lying.filter(({ hidden }) => !hidden);
     this.lying = [];
     for (const drop of taken) this.take(drop);
   }
@@ -125,13 +138,14 @@ export class Drops {
       age: 0,
       resting: false,
       coming: false,
+      hidden: false,
     };
   }
 
-  private shouldCome({ age, position }: Drop, chest: Vector3): boolean {
+  private shouldCome({ age, position, hidden }: Drop, chest: Vector3): boolean {
     const { pullRange, comesAfter } = this.tuning;
-    if (age >= comesAfter || position.y < this.killHeight) return true;
-    return age >= SHOW_SECONDS && position.distanceTo(chest) <= pullRange;
+    if (!hidden && (age >= comesAfter || position.y < this.killHeight)) return true;
+    return age >= SHOW_SECONDS && position.distanceTo(chest) <= (hidden ? FIND_DISTANCE : pullRange);
   }
 
   private fall(drop: Drop, dt: number): void {

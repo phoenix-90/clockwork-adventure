@@ -29,6 +29,7 @@ async function createPlayer(playerTuning: PlayerTuning): Promise<void> {
   physics = await PhysicsWorld.create();
   addRoomColliders(room, physics);
   player = new PlayerController(playerTuning, grapple, physics);
+  player.armor = ['grapple'];
 }
 
 /** Plays for some seconds. `target` is the point the crosshair is on. */
@@ -248,6 +249,25 @@ describe('wall jump', () => {
 
 describe('grappling hook', () => {
   const HOLD = { hookFire: true };
+
+  it('stays away while you do not wear it', () => {
+    standAt(0, 0, 27);
+    const aim = { origin: player.eyes, direction: new Vector3(0, -1, -1).normalize() };
+    expect(player.canHook(aim)).toBe(true);
+    player.armor = ['boots', 'legs'];
+    expect(player.canHook(aim)).toBe(false);
+    play(0.5, HOLD, new Vector3(0, -0.1, 23));
+    expect(player.hook.phase).toBe('stowed');
+  });
+
+  it('lets go and comes back when you take it off', () => {
+    standAt(0, 0, 27);
+    play(0.5, HOLD, new Vector3(0, -0.1, 23));
+    expect(player.hook.attached).toBe(true);
+    player.armor = [];
+    play(1, HOLD, new Vector3(0, -0.1, 23));
+    expect(player.hook.phase).toBe('stowed');
+  });
   const REEL = { hookFire: true, hookReel: true };
   const startBeam = new Vector3(0, 14.5, 16.7);
 

@@ -1,11 +1,13 @@
 {
   "dummy": {
+    "name": "Practice dummy",
     "model": "target-dummy",
     "size": [0.9, 1.8, 0.6],
     "health": 100,
     "respawnTime": 3
   },
   "disc": {
+    "name": "Practice disc",
     "model": "target-disc",
     "centered": true,
     "size": [1.15, 1.15, 0.4],
@@ -13,11 +15,19 @@
     "respawnTime": 3
   },
 
-  "spider-dummy": { "looksLike": "spider", "respawnTime": 3 },
-  "drone-dummy": { "looksLike": "drone", "respawnTime": 3 },
-  "fire-blob-dummy": { "looksLike": "fireBlob", "respawnTime": 3 },
-  "balloon-mine-dummy": { "looksLike": "balloonMine", "respawnTime": 3 },
-  "harpooner-dummy": { "looksLike": "harpooner", "respawnTime": 3 },
-  "samurai-dummy": { "looksLike": "samurai", "respawnTime": 3 },
-  "ninja-dummy": { "looksLike": "ninja", "respawnTime": 3 }
+  "giant-dummy": {
+    "name": "Giant dummy",
+    "model": "giant-dummy",
+    "size": [5, 11, 4],
+    "health": 3000,
+    "respawnTime": 5
+  },
+
+  "spider-dummy": { "name": "Spider dummy", "looksLike": "spider", "respawnTime": 3 },
+  "drone-dummy": { "name": "Drone dummy", "looksLike": "drone", "respawnTime": 3 },
+  "fire-blob-dummy": { "name": "Fire blob dummy", "looksLike": "fireBlob", "respawnTime": 3 },
+  "balloon-mine-dummy": { "name": "Balloon mine dummy", "looksLike": "balloonMine", "respawnTime": 3 },
+  "harpooner-dummy": { "name": "Harpooner dummy", "looksLike": "harpooner", "respawnTime": 3 },
+  "samurai-dummy": { "name": "Samurai dummy", "looksLike": "samurai", "respawnTime": 3 },
+  "ninja-dummy": { "name": "Ninja dummy", "looksLike": "ninja", "respawnTime": 3 }
 }

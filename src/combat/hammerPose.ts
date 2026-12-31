@@ -1,5 +1,5 @@
 import { CatmullRomCurve3, MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
-import type { SteamHammer } from './SteamHammer';
+import type { SwordAttack } from './LaserSword';
 
 /** Where the hammer is held, and how it is turned. */
 export interface HammerPose {
@@ -23,7 +23,14 @@ export interface HammerPoses {
 }
 
 /** What the timing of a blow depends on. */
-export type HammerState = Pick<SteamHammer, 'swingAge' | 'leap' | 'landAge' | 'tuning'>;
+export interface HammerState {
+  readonly swingAge: number;
+  /** The rocket is on its way. */
+  readonly leap: { age: number; strength?: number } | null;
+  /** Seconds since the rocket landed. */
+  readonly landAge: number;
+  readonly tuning: { color: string; swing: SwordAttack };
+}
 
 /**
  * Shares of the time of a swing: when it comes down, how long after the moment that it hits it is

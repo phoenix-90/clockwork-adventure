@@ -17,7 +17,10 @@ export function createCharacterPreview(models: ModelLibrary, settings: Settings)
   const rig = new PlayerRig(models);
   const motion = new BodyMotion(rig);
   settings.watch((values) => rig.applyLook(values));
-  return createTurntable(rig.group, { width: 200, height: 280, distance: 4.3 }, (seconds) => motion.update({ ...STANDING, seconds }, 0));
+  return createTurntable(rig.group, { width: 200, height: 280, distance: 4.6 }, (seconds) => {
+    motion.update({ ...STANDING, seconds }, 0);
+    rig.swingCoat(seconds, 0);
+  });
 }
 
 /** What the character in the inventory has on. */
@@ -34,7 +37,10 @@ export function createArmedPreview(models: ModelLibrary, settings: Settings, { i
   const pose = new RestingPose(rig, models, arsenal);
   const parts = new ArmorParts(rig, models, armor);
   settings.watch((values) => rig.applyLook(values));
-  inventory.watch(({ equipped }) => pose.equip(equipped));
+  inventory.watch(({ equipped }) => {
+    pose.equip(equipped);
+    parts.gauntletOn = equipped.includes('gauntlet');
+  });
   wardrobe.watch(({ worn }) => parts.wear(worn));
   return createTurntable(rig.group, { width: 260, height: 320, distance: 5.5 }, (seconds) => pose.update(seconds));
 }

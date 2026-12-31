@@ -43,8 +43,8 @@ export class RoomBuilder {
   }
 
   /** `turn` 0 can be read by somebody who walks towards -Z. */
-  sign(at, text, turn = 0) {
-    this.add('signs', { at, turn, text });
+  sign(at, text, turn = 0, scale = undefined) {
+    this.add('signs', { at, turn, scale, text });
   }
 
   /**
@@ -65,6 +65,13 @@ export class RoomBuilder {
     piece(doorRight, right, bottom, top, material);
     piece(doorLeft, doorRight, bottom, floor, step);
     piece(doorLeft, doorRight, floor + height, top, material);
+  }
+
+  /** The wall around the door in front of the exit. The door slides into it. See src/level/ExitDoor.ts. */
+  exitWall(span, heights, material, more = {}) {
+    const { at: [x, floor, z], size: [width, height], turn = 0 } = this.basics.exit;
+    const doorway = { x, width, height, floor };
+    this.wallWithDoorway(z + (turn === 180 ? -0.7 : 0.7), span, heights, doorway, material, { ...more, thickness: 0.6 });
   }
 
   /** A part of a room as it is written in the file. */

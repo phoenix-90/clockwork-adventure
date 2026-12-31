@@ -51,6 +51,7 @@ export class TitleScene {
   /** Your character shows the weapons that you carry. */
   equip(carried: Carried): void {
     this.pose.equip(carried);
+    this.armor.gauntletOn = carried.includes('gauntlet');
   }
 
   /** It also shows the armor that you wear. */

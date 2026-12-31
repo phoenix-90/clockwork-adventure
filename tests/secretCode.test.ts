@@ -19,7 +19,7 @@ function enter(code: SecretCode, keys: string[]): number {
 
 describe('the secret code', () => {
   it('is up, up, down, down, left, right, left, right, A, B, Enter', () => {
-    expect(data).toEqual({ keys: KEYS, health: 999, damage: 999 });
+    expect(data).toEqual({ keys: KEYS, health: 999, damage: 999, attackSpeed: 3, mechDamage: 333333 });
     const code = new SecretCode(data.keys);
     expect(enter(code, KEYS.slice(0, -1))).toBe(0);
     expect(code.enter('Enter')).toBe(true);

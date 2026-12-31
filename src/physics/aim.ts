@@ -1,5 +1,5 @@
 import type { Vector3 } from 'three';
-import type { CharacterBody, HitShape, PhysicsWorld, RaySight } from './PhysicsWorld';
+import type { CharacterBody, HitShape, PhysicsWorld, RayHit, RaySight } from './PhysicsWorld';
 
 /** The line from the camera through the crosshair. */
 export interface AimRay {
@@ -8,10 +8,10 @@ export interface AimRay {
 }
 
 /**
- * The point the crosshair is on, or null if nothing is within range.
+ * What the crosshair is on, or null if nothing is within range.
  * In third person this skips everything between the camera and `from`.
  */
-export function crosshairPoint(
+export function crosshairHit(
   physics: PhysicsWorld,
   aim: AimRay,
   from: Vector3,
@@ -19,10 +19,15 @@ export function crosshairPoint(
   body: CharacterBody,
   sight: RaySight = 'level',
   stopsAt?: (hitBox: HitShape) => boolean,
-): Vector3 | null {
+): RayHit | null {
   const skip = Math.max(0, from.clone().sub(aim.origin).dot(aim.direction));
   const start = aim.origin.clone().addScaledVector(aim.direction, skip);
-  return physics.raycast(start, aim.direction, range, body, sight, stopsAt)?.point ?? null;
+  return physics.raycast(start, aim.direction, range, body, sight, stopsAt);
+}
+
+/** The point the crosshair is on, or null if nothing is within range. */
+export function crosshairPoint(...sight: Parameters<typeof crosshairHit>): Vector3 | null {
+  return crosshairHit(...sight)?.point ?? null;
 }
 
 /** Direction from `from` to what the crosshair is on. */

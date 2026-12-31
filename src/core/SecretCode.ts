@@ -1,11 +1,19 @@
-/** The format of assets/data/secret-code.json. */
-export interface SecretCodeData {
-  /** The keys to press one after another, by their names in the browser. */
-  keys: string[];
+/** What the secret code gives you until the round ends. */
+export interface Strength {
   /** Health of the player afterwards. */
   health: number;
-  /** Damage of every weapon afterwards. */
+  /** Damage of every weapon in your own hands afterwards. */
   damage: number;
+  /** How many times as fast you attack and reload on foot afterwards. 3 is a boost of 200%. */
+  attackSpeed: number;
+  /** Damage of every hit of the mech afterwards. */
+  mechDamage: number;
+}
+
+/** The format of assets/data/secret-code.json. */
+export interface SecretCodeData extends Strength {
+  /** The keys to press one after another, by their names in the browser. */
+  keys: string[];
 }
 
 /** Notices when some keys are pressed in the right order. */

@@ -4,6 +4,8 @@ import {
   HalfFloatType,
   NearestFilter,
   ShaderMaterial,
+  Vector2,
+  Vector4,
   WebGLRenderer,
   WebGLRenderTarget,
   type PerspectiveCamera,
@@ -13,6 +15,8 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import type { ImpactFrame } from '../combat/ImpactEffects';
 import type { SettingsData } from '../core/Settings';
 import { GlowEffect, SCREEN_VERTEX_SHADER } from './glow';
+import { REALITY_CUT_SHADER, type RealityCut } from './realityCut';
+import { WARP_SHADER, type Warp } from './speedWarp';
 
 /** How bright the tight and the wide halo around light are. */
 const HALO_STRENGTHS = [1.8, 1.4];
@@ -25,11 +29,18 @@ const FINAL_FRAGMENT_SHADER = `
   uniform vec2 strengths;
   const float BRIGHTEST = 0.32;
   varying vec2 place;
+  vec2 spot;
+  ${WARP_SHADER}
+  ${REALITY_CUT_SHADER}
   void main() {
-    vec3 color = texture2D(picture, place).rgb;
-    vec3 halo = texture2D(tightHalo, place).rgb * strengths.x;
-    halo += texture2D(wideHalo, place).rgb * strengths.y;
+    spot = cutShape.z > 0.0 ? cutAt(place) : place;
+    vec3 color = warp > 0.0 ? warped() : texture2D(picture, spot).rgb;
+    vec3 halo = texture2D(tightHalo, spot).rgb * strengths.x;
+    halo += texture2D(wideHalo, spot).rgb * strengths.y;
     color += BRIGHTEST * (1.0 - exp(-halo / BRIGHTEST));
+    if (warp > 0.0) color += streaks();
+    if (cutHush > 0.0) color = quiet(color);
+    color = cutLight(color) + vec3(0.8, 0.92, 1.0) * cutBurst;
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
   }
@@ -76,6 +87,15 @@ export class Screen {
         tightHalo: { value: tightHalo },
         wideHalo: { value: wideHalo },
         strengths: { value: HALO_STRENGTHS },
+        warp: { value: 0 },
+        warpCenter: { value: new Vector2(0.5, 0.5) },
+        warpWay: { value: 0 },
+        aspect: { value: 1 },
+        cutHush: { value: 0 },
+        cutCenter: { value: new Vector2(0.5, 0.5) },
+        cutWay: { value: new Vector2(1, 0) },
+        cutShape: { value: new Vector4() },
+        cutBurst: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -95,8 +115,8 @@ export class Screen {
     return Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
   }
 
-  /** Draws the world, and the overlay in front of everything in it. */
-  draw(world: View, overlay?: View): void {
+  /** Draws the world, and the overlay in front of everything in it. `warp` is for great speed. */
+  draw(world: View, overlay?: View, warp: Warp | null = null, cut: RealityCut | null = null): void {
     const { renderer, picture, glow } = this;
     for (const camera of [world.camera, overlay?.camera]) {
       if (!camera) continue;
@@ -124,7 +144,20 @@ export class Screen {
     }
     if (glowing) glow.finish();
 
-    this.finalMaterial.uniforms.strengths.value = glowing ? HALO_STRENGTHS : [0, 0];
+    const { uniforms } = this.finalMaterial;
+    uniforms.warp.value = warp?.strength ?? 0;
+    if (warp) uniforms.warpCenter.value.set(warp.center.x, warp.center.y);
+    uniforms.warpWay.value = warp?.way ?? 0;
+    uniforms.aspect.value = this.aspect;
+    const line = cut?.line ?? null;
+    uniforms.cutHush.value = cut?.hush ?? 0;
+    uniforms.cutBurst.value = line?.burst ?? 0;
+    if (line) {
+      uniforms.cutCenter.value.set(line.center.x, line.center.y);
+      uniforms.cutWay.value.set(line.way.x, line.way.y);
+      uniforms.cutShape.value.set(line.spread, line.light, line.slide, line.gap);
+    } else uniforms.cutShape.value.set(0, 0, 0, 0);
+    uniforms.strengths.value = glowing ? HALO_STRENGTHS : [0, 0];
     renderer.setRenderTarget(null);
     this.finalQuad.render(renderer);
   }

@@ -14,7 +14,10 @@ import type { ShopTuning } from '../src/rewards/Shops';
 import type { Triple } from '../src/world/roomData';
 import { readAsset, readRoom } from './rooms';
 
-/** The ships have engines, chimneys and pipes on their sides. None of them may block the way. */
+/**
+ * The ships have engines, chimneys and pipes on their sides. None of them may block the way. These are the ships that
+ * the level has if it is not shuffled. All others are in airshipsMixes.test.ts.
+ */
 describe('the way through the sky fleet', () => {
   let level: Level;
 
@@ -56,37 +59,37 @@ describe('the way through the sky fleet', () => {
   });
 
   it('goes up with the lift to the second ship', () => {
-    standAt([8, 0.05, 18]);
-    go({}, 8, (at) => at.x > 19.9);
-    go({ right: 1 }, 2, (at) => at.x > 23 && onDeck(5)(at));
+    standAt([0, 0.05, 4.1]);
+    go({}, 8, (at) => at.x > 11.9);
+    go({ right: 1 }, 2, (at) => at.x > 15 && onDeck(5)(at));
   });
 
   it('goes up with the wind to the third ship', () => {
-    standAt([28, 5.05, 0]);
-    go({ forward: 1 }, 6, (at) => at.z < -14 && onDeck(15)(at));
+    standAt([20, 5.05, -13.9]);
+    go({ forward: 1 }, 6, (at) => at.z < -27.9 && onDeck(15)(at));
   });
 
   it('goes down from the last raft to the flagship', () => {
-    standAt([13, 12.3, -51]);
+    standAt([5, 12.3, -64.9]);
     go({}, 1, () => level.player.grounded);
-    go({ right: -1, sprint: true, jump: true }, 3, (at) => at.x < 7.5 && onDeck(8)(at));
+    go({ right: -1, sprint: true, jump: true }, 3, (at) => at.x < -0.5 && onDeck(8)(at));
   });
 
   it('goes with the lift to the engine ship and back', () => {
-    standAt([-10.2, 8.05, -62]);
-    go({}, 8, (at) => at.x < -23.3);
-    go({ right: -1 }, 2, (at) => at.x < -26.5 && onDeck(10)(at));
-    standAt([-23.4, 10.05, -62]);
-    go({}, 12, (at) => at.x > -10.3);
-    go({ right: 1 }, 2, (at) => at.x > -6.5 && onDeck(8)(at));
+    standAt([-18.2, 8.05, -75.9]);
+    go({}, 8, (at) => at.x < -31.3);
+    go({ right: -1 }, 2, (at) => at.x < -34.5 && onDeck(10)(at));
+    standAt([-31.4, 10.05, -75.9]);
+    go({}, 12, (at) => at.x > -18.3);
+    go({ right: 1 }, 2, (at) => at.x > -14.5 && onDeck(8)(at));
   });
 
   it('goes up with the wind to the crane platform', () => {
     // Already in the wind, just beside the deck.
-    standAt([10.5, 8.5, -72]);
+    standAt([2.5, 8.5, -85.9]);
     go({}, 5, (at) => at.y > 16.5);
     // Turns back in the air, to land in the middle.
-    go({ right: 1 }, 6, (at) => at.x > 14);
+    go({ right: 1 }, 6, (at) => at.x > 6);
     go({ right: -1 }, 3, onDeck(15.5));
   });
 
@@ -94,8 +97,8 @@ describe('the way through the sky fleet', () => {
   const PLACES = Array.from({ length: 24 }, (_, i) => i / 24);
 
   it.each([
-    ['first', 0, [8, 0.05, 18], 1, 23],
-    ['second', 1, [-10.2, 8.05, -62], -1, -26.5],
+    ['first', 0, [0, 0.05, 4.1], 1, 15],
+    ['second', 1, [-18.2, 8.05, -75.9], -1, -34.5],
   ] as const)('never holds you on the %s lift or at its edge', (_, index, [x, y, z], right, goal) => {
     // The other lifts in between are the rafts.
     const lift = level.obstacles.lifts.filter(({ data }) => data.material === 'brass')[index];
@@ -117,11 +120,11 @@ describe('the way through the sky fleet', () => {
     const hanging: number[] = [];
     for (const place of PLACES) {
       level.restart();
-      standAt([10.5, 8.5, -72]);
+      standAt([2.5, 8.5, -85.9]);
       go({}, 5, (at) => at.y > 15.6 + 3.4 * place);
       try {
         // Lands on the platform or on top of the button.
-        go({ right: 1 }, 4, (at) => at.x > 14 && level.player.grounded);
+        go({ right: 1 }, 4, (at) => at.x > 6 && level.player.grounded);
       } catch {
         hanging.push(level.player.position.y);
       }

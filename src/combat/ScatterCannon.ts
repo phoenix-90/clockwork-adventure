@@ -71,7 +71,8 @@ export class ScatterCannon implements Weapon {
   }
 
   update(dt: number, buttons: Readonly<WeaponButtons>, wielder: Wielder): void {
-    this.lastShot.age += dt;
+    const quick = this.battlefield.quicken(dt);
+    this.lastShot.age += quick;
     if (wielder.mover.grounded) this.kicked = false;
     const fires = buttons.attack && !this.attackWasHeld;
     const firesBoth = buttons.secondary && !this.secondaryWasHeld;
@@ -84,7 +85,7 @@ export class ScatterCannon implements Weapon {
     if (this.reload === null && rested && (wantsToReload || isEmpty)) this.startReload();
 
     if ((fires || firesBoth) && rested && this.loaded > 0) this.shoot(firesBoth ? this.loaded : 1, firesBoth, wielder);
-    if (this.reload !== null) this.goOnReloading(this.reload + dt / this.tuning.reloadTime);
+    if (this.reload !== null) this.goOnReloading(this.reload + quick / this.tuning.reloadTime);
   }
 
   canHit(wielder: Wielder): boolean {

@@ -33,6 +33,8 @@ export class BalloonMine extends Enemy {
   /** Seconds it has been ticking, or null if it is not. */
   private litFor: number | null = null;
   private nextTick = 0;
+  /** A hit lit it, so it also explodes without seeing you. */
+  private litByHit = false;
   /** A hit sent it flying, so it no longer steers. */
   private adrift = false;
   private readonly velocity = new Vector3();
@@ -44,6 +46,10 @@ export class BalloonMine extends Enemy {
   ) {
     super(home, tuning, battlefield);
     this.reset();
+  }
+
+  get attack(): number {
+    return this.tuning.blast.damage;
   }
 
   get middle(): Vector3 {
@@ -59,8 +65,12 @@ export class BalloonMine extends Enemy {
   override takeHit(damage: number, push: Vector3, attacker?: Attacker): void {
     if (!this.alive) return;
     super.takeHit(damage, push, attacker);
-    if (this.alive) this.light();
-    else this.explode();
+    if (!this.alive) {
+      this.explode();
+      return;
+    }
+    this.light();
+    this.litByHit = true;
   }
 
   protected act(dt: number, { chest }: Prey): void {
@@ -82,6 +92,11 @@ export class BalloonMine extends Enemy {
     this.watch(dt, chest);
   }
 
+  /** The fuse goes out, unless a hit lit it. */
+  protected override loseSight(): void {
+    if (!this.litByHit) this.litFor = null;
+  }
+
   /** Starts to tick when you are near, and explodes in the end. */
   private watch(dt: number, chest: Vector3): void {
     if (this.hunting && this.position.distanceTo(chest) < this.tuning.triggerRange && this.canSee(chest)) this.light();
@@ -93,6 +108,7 @@ export class BalloonMine extends Enemy {
     this.velocity.set(0, 0, 0);
     this.rotation.identity();
     this.litFor = null;
+    this.litByHit = false;
     this.adrift = false;
   }
 

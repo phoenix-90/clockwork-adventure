@@ -44,6 +44,8 @@ const UP = new Vector3(0, 1, 0);
 export class Stance {
   crouched = false;
   sliding = false;
+  /** Slides last this many times as long, and lose their speed so much more slowly. */
+  slideLasts = 1;
   private eyes: number;
   private previousEyes: number;
   private slideAge = 0;
@@ -141,6 +143,6 @@ export class Stance {
     this.slideAge += dt;
     this.boostPause = this.tuning.slideBoostPause;
     const { slideTime, crouchSpeed } = this.tuning;
-    if (this.slideAge >= slideTime || speed <= crouchSpeed) this.sliding = false;
+    if (this.slideAge >= slideTime * this.slideLasts || speed <= crouchSpeed) this.sliding = false;
   }
 }

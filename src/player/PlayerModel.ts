@@ -1,25 +1,42 @@
 import { Euler, MathUtils, Quaternion, Vector3, type Object3D } from 'three';
 import { WEAPON_IDS, type Arsenal, type WeaponId } from '../combat/Arsenal';
+import { BombParts } from '../combat/BombParts';
+import { BowParts } from '../combat/BowParts';
 import { CannonParts } from '../combat/CannonParts';
+import { ChainParts } from '../combat/ChainParts';
+import { FistsParts, type FistPoses } from '../combat/FistsParts';
 import { GauntletParts } from '../combat/GauntletParts';
+import { GramophoneParts } from '../combat/GramophoneParts';
 import { turnSword } from '../combat/guardPose';
 import { HammerParts } from '../combat/HammerParts';
-import { hammerAt, mixPose, type HammerPoses } from '../combat/hammerPose';
+import type { BlowMotion } from '../combat/BlowMotion';
+import { hammerAt, mixPose, type HammerPose, type HammerPoses } from '../combat/hammerPose';
 import { recoilAt } from '../combat/recoil';
+import { RevolverParts } from '../combat/RevolverParts';
 import { RifleParts } from '../combat/RifleParts';
+import { SawParts } from '../combat/SawParts';
 import { isFullPower } from '../combat/SteamRifle';
 import { swingAt, swingSide } from '../combat/swing';
 import { SwordParts } from '../combat/SwordParts';
 import { SwordShield } from '../combat/SwordShield';
 import { SwordTrail } from '../combat/SwordTrail';
+import { ThrowerParts } from '../combat/ThrowerParts';
+import { LanceParts } from '../combat/LanceParts';
+import { MagnetParts } from '../combat/MagnetParts';
+import { UmbrellaParts } from '../combat/UmbrellaParts';
+import { WrenchParts } from '../combat/WrenchParts';
+import { heldAt, mixHeld, turnOf, type HeldPose } from '../render/heldPose';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import type { ArmorTuning } from './armor';
 import { ArmorParts } from './ArmorParts';
 import { BodyMotion, type Movement } from './BodyMotion';
-import type { CharacterLook } from './characterLook';
+import type { PlayerLook } from './outfitLook';
 import type { DrinkPose } from './drinkPose';
 import { HAND, PlayerRig } from './PlayerRig';
+import { CoinPouch } from './CoinPouch';
 import { PotionBottle } from './PotionBottle';
+import { placeStunt, poseStunt } from './stunts';
+import type { Stunt } from '../mech/PilotPath';
 
 /**
  * How far the body leans when it is low, in radians. Forward to crawl, backward to slide. With
@@ -80,6 +97,29 @@ const FOREGRIP = new Vector3(-0.02, -0.01, -0.27);
 const BELT = new Vector3(-0.16, 0.05, -0.2);
 /** A single barrel of the cannon kicks this much, in radians. */
 const CANNON_KICK = 0.3;
+/** Each saw kicks this much, in radians, for so many seconds. */
+const SAW_KICK = 0.16;
+const SAW_KICK_SECONDS = 0.25;
+/**
+ * Where the hand with the chain blade is, seen from the middle of the shoulders: ready, at ease, on both sides
+ * of a sweep, and after a throw. `pitch` and `yaw` are how the handle is turned, in radians.
+ */
+const CHAIN_READY = { place: new Vector3(0.34, -0.34, -0.28), pitch: 0.35, yaw: 0.2 };
+const CHAIN_EASE = { place: new Vector3(0.36, -0.5, -0.06), pitch: -0.75, yaw: 0 };
+const CHAIN_RIGHT = { place: new Vector3(0.56, -0.06, -0.22), pitch: 0.05, yaw: -1.1 };
+const CHAIN_LEFT = { place: new Vector3(-0.14, -0.12, -0.5), pitch: 0, yaw: 1.1 };
+const CHAIN_THROWN = { place: new Vector3(0.2, -0.04, -0.58), pitch: 0, yaw: 0 };
+/** How far the body turns along with a sweep of the chain, in radians. */
+const CHAIN_TWIST = 0.45;
+/** Where the hand with the revolver is, seen from the middle of the shoulders: aimed, at ease, and while you reload. */
+const REVOLVER_AIMED = { place: new Vector3(0.2, -0.1, -0.5), pitch: 0, yaw: 0, roll: 0 };
+const REVOLVER_EASE = { place: new Vector3(0.34, -0.44, -0.2), pitch: -0.55, yaw: 0.1, roll: 0 };
+const REVOLVER_RELOAD = { place: new Vector3(0.14, -0.26, -0.34), pitch: 0.45, yaw: 0.45, roll: -0.35 };
+const REVOLVER_KICK = 0.45;
+/** With the revolver, the right shoulder is turned a little ahead. In radians. */
+const REVOLVER_STANCE = 0.3;
+/** The left hand right after it flicked a coin up, seen from the middle of the shoulders. */
+const COIN_TOSSED = new Vector3(-0.2, 0.02, -0.42);
 /** Where the hammer is held, seen from the middle of the shoulders, with its head and where it strikes. */
 const HAMMER: HammerPoses = {
   rest: hammerAt(new Vector3(0.16, -0.36, -0.3), new Vector3(0.3, 0.8, -0.35), new Vector3(-0.3, -0.2, -1)),
@@ -93,6 +133,34 @@ const HAMMER: HammerPoses = {
 /** At ease its head is up at the shoulder, and when you are low it points ahead. */
 const HAMMER_EASE = hammerAt(new Vector3(0.18, -0.34, -0.24), new Vector3(0.25, 0.85, 0.42), new Vector3(0.1, -0.4, 1));
 const HAMMER_LOW = hammerAt(new Vector3(0.14, 0.05, -0.36), new Vector3(0.05, 0.12, -1), new Vector3(-0.2, -1, 0));
+/** The wrench is swung in the same way, and goes to the floor to build. */
+const WRENCH: HammerPoses = { ...HAMMER, steaming: hammerAt(new Vector3(0.1, -0.42, -0.36), new Vector3(-0.05, -0.66, -0.75), new Vector3(-0.3, -0.8, 0.5)) };
+/** A bomb kicks this much, in radians, for so many seconds. The steam and the fire of the thrower do, too. */
+const BOMB_KICK = 0.25;
+const BOMB_KICK_SECONDS = 0.3;
+const STEAM_KICK = 0.25;
+const FIRE_KICK = 0.03;
+/**
+ * One hand holds the umbrella, seen from the middle of the shoulders: ready, at ease with its tip down, stretched out,
+ * and open.
+ */
+const UMBRELLA = { ready: heldAt(0.32, -0.36, -0.28, 0.3, 0.25), ease: heldAt(0.36, -0.44, -0.14, -0.78, 0.1), thrust: heldAt(0.14, -0.08, -0.62), open: heldAt(0.14, -0.2, -0.36, 0.05, 0.05) };
+/** The left hand holds the bow: drawn or ready, and at ease. */
+const BOW = { ready: heldAt(-0.04, -0.05, -0.52, 0, 0, -0.18), ease: heldAt(-0.34, -0.5, -0.2, -0.75, 0.25, -0.3) };
+const DRILL_KICK = 0.05;
+/** These kick so much, in radians. */
+const MAGNET_KICK = 0.2;
+const GRAMOPHONE_KICK = 0.1;
+/** Both fists are up in front of the chest, seen from the middle of the shoulders. At ease they hang down. */
+const FISTS: FistPoses & { ease: HeldPose } = {
+  guard: heldAt(0.2, -0.14, -0.36, 0.5, 0.25, -0.15),
+  ease: heldAt(0.36, -0.52, -0.1, -0.9, 0.05, 0.05),
+  out: heldAt(0.08, -0.02, -0.68, 0, 0.05, -0.9),
+  low: heldAt(0.24, -0.44, -0.24, -0.3, 0.1, 0.1),
+  up: heldAt(0.1, 0.26, -0.5, 1.2, 0.05, 0),
+};
+/** How far the body turns along with a punch, in radians. */
+const PUNCH_TWIST = 0.42;
 /** Where the left hand holds it, seen from its grip. */
 const HAMMER_END = new Vector3(0, 0, 0.26);
 /**
@@ -134,6 +202,8 @@ export interface PlayerPose extends Movement {
   pitch: number;
   /** Null while you are not drinking. */
   drink: DrinkPose | null;
+  /** What you do on the way into the mech or out of it. Your weapon is put away then. */
+  stunt?: Stunt | null;
 }
 
 /** Your character as seen in third person. */
@@ -148,6 +218,19 @@ export class PlayerModel {
   private readonly gauntletParts: GauntletParts;
   private readonly hammerParts: HammerParts;
   private readonly cannonParts: CannonParts;
+  private readonly sawParts: SawParts;
+  private readonly chainParts: ChainParts;
+  private readonly revolverParts: RevolverParts;
+  private readonly throwerParts: ThrowerParts;
+  private readonly bombParts: BombParts;
+  private readonly wrenchParts: WrenchParts;
+  private readonly bowParts: BowParts;
+  private readonly umbrellaParts: UmbrellaParts;
+  private readonly lanceParts: LanceParts;
+  private readonly magnetParts: MagnetParts;
+  private readonly fistsParts: FistsParts;
+  private readonly gramophoneParts: GramophoneParts;
+  private readonly pouch: CoinPouch;
   /** From 0 (at rest) to 1 (stretched out to attack). */
   private striking = 0;
   private readonly trail: SwordTrail;
@@ -179,50 +262,64 @@ export class PlayerModel {
     this.group = this.rig.group;
     this.group.rotation.order = 'YXZ';
 
-    this.weapons = {
-      sword: library.create(arsenal.sword.tuning.model),
-      rifle: library.create(arsenal.rifle.tuning.model),
-      gauntlet: library.create(arsenal.gauntlet.tuning.model),
-      hammer: library.create(arsenal.hammer.tuning.model),
-      cannon: library.create(arsenal.cannon.tuning.model),
-    };
+    this.weapons = Object.fromEntries(WEAPON_IDS.map((id) => [id, library.create(arsenal[id].tuning.model)])) as Record<WeaponId, Object3D>;
     this.swordParts = new SwordParts(this.weapons.sword, arsenal);
     this.rifleParts = new RifleParts(this.weapons.rifle, arsenal);
     this.gauntletParts = new GauntletParts(this.weapons.gauntlet, arsenal.gauntlet.tuning, arsenal.gauntlet);
     this.hammerParts = new HammerParts(this.weapons.hammer, arsenal);
     this.cannonParts = new CannonParts(this.weapons.cannon, arsenal);
+    this.sawParts = new SawParts(this.weapons.saws, arsenal);
+    this.chainParts = new ChainParts(this.weapons.chain, arsenal);
+    this.revolverParts = new RevolverParts(this.weapons.revolver, arsenal);
+    this.throwerParts = new ThrowerParts(this.weapons.thrower, arsenal);
+    this.bombParts = new BombParts(this.weapons.bombs, arsenal);
+    this.wrenchParts = new WrenchParts(this.weapons.wrench, arsenal);
+    this.bowParts = new BowParts(this.weapons.bow, arsenal);
+    this.umbrellaParts = new UmbrellaParts(this.weapons.umbrella, arsenal);
+    this.lanceParts = new LanceParts(this.weapons.lance, arsenal);
+    this.magnetParts = new MagnetParts(this.weapons.magnet, arsenal);
+    this.fistsParts = new FistsParts(this.weapons.fists, arsenal);
+    this.gramophoneParts = new GramophoneParts(this.weapons.gramophone, arsenal);
+    this.pouch = new CoinPouch(library, arsenal.revolver.tuning.coin.pouch, this.rig);
     this.trail = new SwordTrail(arsenal.sword);
     this.shield = new SwordShield(arsenal.sword.tuning.color, SHIELD_SIZE);
-    this.group.add(this.trail.mesh, this.shield.mesh, this.hammerParts.trail.mesh);
+    this.group.add(this.trail.mesh, this.shield.mesh, this.hammerParts.motion.trail.mesh, this.wrenchParts.motion.trail.mesh);
     // The sword moves with the hand. The guns follow your aim, and the hands follow them and the hammer.
     this.weapons.sword.position.copy(HAND);
     this.rig.arms.right.lower.add(this.weapons.sword, this.weapons.gauntlet);
-    this.group.add(this.weapons.rifle, this.weapons.hammer, this.weapons.cannon);
+    const { sword, gauntlet, ...others } = this.weapons;
+    this.group.add(...Object.values(others));
     this.bottle = new PotionBottle(library, potionModel);
     this.group.add(this.bottle.model);
   }
 
-  applySettings(look: Readonly<CharacterLook>): void {
+  applySettings(look: Readonly<PlayerLook>): void {
     this.rig.applyLook(look);
-  }
-
-  /** Where the rope leaves the left hand, in world space. */
-  get hand(): Vector3 {
-    return this.rig.hand('left');
   }
 
   /** Where bolts and lightning come out, in world space. */
   get muzzle(): Vector3 {
-    if (this.arsenal.currentId === 'gauntlet') return this.gauntletParts.muzzle;
-    const gun = this.arsenal.currentId === 'cannon' ? 'cannon' : 'rifle';
+    const { currentId } = this.arsenal;
+    if (currentId === 'gauntlet') return this.gauntletParts.muzzle;
+    const gun = currentId === 'sword' || currentId === 'hammer' || currentId === 'wrench' || currentId === 'fists' ? 'rifle' : currentId;
     return this.weapons[gun].localToWorld(new Vector3(...this.arsenal[gun].tuning.muzzle));
+  }
+
+  /** The middle of the hand that throws the coins, in world space. */
+  get coinHand(): Vector3 {
+    return this.rig.hand('left');
   }
 
   update(pose: PlayerPose): void {
     const { rig, motion } = this;
+    this.pouch.update(this.arsenal.carried.includes('revolver'), this.arsenal.revolver.pouch);
+    if (pose.stunt) {
+      this.perform(pose, pose.stunt);
+      return;
+    }
     const { currentId } = this.arsenal;
     const lean = this.lean(pose);
-    const hasGun = currentId === 'rifle' || currentId === 'cannon';
+    const hasGun = currentId === 'rifle' || currentId === 'cannon' || currentId === 'saws' || currentId === 'thrower' || currentId === 'bombs' || currentId === 'bow' || currentId === 'lance' || currentId === 'magnet' || currentId === 'gramophone';
     this.gunHold = MathUtils.damp(this.gunHold, Number(hasGun), STANCE_SPEED, pose.seconds);
     motion.update({ ...pose, busy: pose.busy || this.handlesWeapon(pose) }, this.gunHold);
     rig.body.rotation.y += RIFLE_STANCE * this.gunHold * (1 - 0.7 * pose.crouch) * (1 - 0.4 * motion.idle.ease);
@@ -230,20 +327,66 @@ export class PlayerModel {
     for (const id of WEAPON_IDS) this.weapons[id].visible = id === currentId;
     this.swordParts.update(pose.seconds);
     this.gauntletParts.update(pose.seconds, currentId === 'gauntlet');
+    this.armor.gauntletOn = currentId === 'gauntlet';
     this.hammerParts.update(pose.seconds);
     this.cannonParts.update(pose.seconds);
-    this.trail.mesh.visible = false;
-    this.hammerParts.trail.mesh.visible = false;
+    this.sawParts.update(pose.seconds);
+    this.chainParts.update(pose.seconds);
+    this.revolverParts.update(pose.seconds);
+    this.throwerParts.update(pose.seconds);
+    this.bombParts.update(pose.seconds);
+    this.wrenchParts.update(pose.seconds);
+    this.bowParts.update(pose.seconds);
+    this.umbrellaParts.update(pose.seconds);
+    this.lanceParts.update(pose.seconds);
+    this.magnetParts.update(pose.seconds);
+    this.gramophoneParts.update(pose.seconds);
+    this.hideTrails();
     this.shield.update(this.swordParts);
     let twist = 0;
     if (currentId === 'sword') twist = this.holdSword(pose.crouch, lean);
     else if (currentId === 'rifle') this.holdRifle(pose, lean);
     else if (currentId === 'cannon') this.holdCannon(pose, lean);
-    else if (currentId === 'hammer') this.holdHammer(pose, lean);
+    else if (currentId === 'hammer') this.holdHeavy(pose, lean, this.weapons.hammer, this.hammerParts, HAMMER);
+    else if (currentId === 'wrench') this.holdHeavy(pose, lean, this.weapons.wrench, this.wrenchParts, WRENCH);
+    else if (currentId === 'thrower') this.holdThrower(pose, lean);
+    else if (currentId === 'bombs') this.holdBombs(pose, lean);
+    else if (currentId === 'saws') this.holdSaws(pose, lean);
+    else if (currentId === 'chain') this.holdChain(pose, lean);
+    else if (currentId === 'revolver') this.holdRevolver(pose, lean);
+    else if (currentId === 'bow') this.holdBow(pose, lean);
+    else if (currentId === 'umbrella') this.holdUmbrella(pose, lean);
+    else if (currentId === 'lance') this.holdLance(pose, lean);
+    else if (currentId === 'magnet') this.holdMagnet(pose, lean);
+    else if (currentId === 'fists') this.holdFists(pose, lean);
+    else if (currentId === 'gramophone') this.holdGramophone(pose, lean);
     else this.holdGauntlet(pose, lean);
     this.lookAhead(pose, lean, twist);
+    rig.swingCoat(pose.seconds, Math.hypot(pose.right, pose.forward) * (1 - pose.crouch), pose.crouch);
     this.group.updateMatrixWorld();
     this.holdPotion(pose);
+  }
+
+  private hideTrails(): void {
+    for (const { mesh } of [this.trail, this.hammerParts.motion.trail, this.wrenchParts.motion.trail]) mesh.visible = false;
+  }
+
+  /** Runs, hops, somersaults and lands, with empty hands. */
+  private perform(pose: PlayerPose, stunt: Stunt): void {
+    const { rig, motion, armor } = this;
+    this.gunHold = 0;
+    const running = { right: 0, forward: stunt.speed, climbing: 0, grounded: true, crouch: 0, sliding: false };
+    motion.update({ ...pose, ...running, busy: true }, 0);
+    for (const id of WEAPON_IDS) this.weapons[id].visible = false;
+    armor.gauntletOn = false;
+    this.hideTrails();
+    this.bottle.update(null);
+    this.swordParts.update(pose.seconds);
+    this.shield.update(this.swordParts);
+    poseStunt(rig, stunt);
+    rig.swingCoat(pose.seconds, stunt.speed);
+    placeStunt(rig, stunt);
+    this.group.updateMatrixWorld();
   }
 
   /** The left hand takes a potion from the belt to the mouth, and puts the empty bottle back. */
@@ -280,7 +423,7 @@ export class PlayerModel {
     this.lastYaw = yaw;
     this.lastPitch = pitch;
     const { currentId } = this.arsenal;
-    const reloads = (currentId === 'rifle' && this.rifleParts.raised > 0.01) || (currentId === 'cannon' && this.cannonParts.raised > 0.01);
+    const reloads = (currentId === 'rifle' && this.rifleParts.raised > 0.01) || (currentId === 'cannon' && this.cannonParts.raised > 0.01) || (currentId === 'revolver' && this.revolverParts.raised > 0.01);
     return turned > CALM_TURN * seconds || reloads || this.arsenal.drawn < 1;
   }
 
@@ -436,14 +579,14 @@ export class PlayerModel {
     rig.reach('right', rest.lerp(strike, this.striking).add(shoulders), ELBOWS.right);
   }
 
-  /** Both hands swing the hammer, and the body turns along. */
-  private holdHammer({ crouch }: PlayerPose, lean: number): void {
-    const { rig, hammerParts } = this;
+  /** Both hands swing the hammer or the wrench, and the body turns along. */
+  private holdHeavy({ crouch }: PlayerPose, lean: number, model: Object3D, parts: { motion: BlowMotion; pose(poses: HammerPoses): HammerPose }, all: HammerPoses): void {
+    const { rig } = this;
     const { body } = rig;
     const { ease, breath } = this.motion.idle;
-    const poses = { ...HAMMER, rest: mixPose(HAMMER.rest, HAMMER_EASE, ease) };
-    const { position, turn } = mixPose(hammerParts.pose(poses), HAMMER_LOW, 0.8 * crouch);
-    const { effort, slide, trail } = hammerParts;
+    const poses = { ...all, rest: mixPose(all.rest, HAMMER_EASE, ease) };
+    const { position, turn } = mixPose(parts.pose(poses), HAMMER_LOW, 0.8 * crouch);
+    const { effort, slide, trail } = parts.motion;
     const share = ([raised, struck]: readonly [number, number]) => (effort < 0 ? -effort * raised : effort * struck) * (1 - crouch);
     this.motion.brace(share(HAMMER_DROP), share(HAMMER_AHEAD));
     body.rotation.y += share(HAMMER_TWIST);
@@ -453,7 +596,6 @@ export class PlayerModel {
     position.y += 0.012 * breath * ease;
     position.z -= 0.05 * this.motion.sway;
     const upright = new Quaternion().setFromEuler(new Euler(-lean, 0, 0));
-    const model = this.weapons.hammer;
     model.position.copy(position.applyQuaternion(upright)).add(shoulders);
     model.quaternion.copy(upright).multiply(turn);
     model.updateMatrix();
@@ -478,6 +620,157 @@ export class PlayerModel {
     const kick = CANNON_KICK * barrels * recoilAt(age, this.arsenal.cannon.tuning.recoil.time);
     const { raised, reach, foregrip, shellPlace } = this.cannonParts;
     this.holdGun(pose, lean, { model: this.weapons.cannon, kick, raised, foregrip: foregrip.lerp(shellPlace, reach), atBelt: 0 });
+  }
+
+  private holdSaws(pose: PlayerPose, lean: number): void {
+    const kick = SAW_KICK * Math.max(0, 1 - this.arsenal.saws.shotAge / SAW_KICK_SECONDS) ** 2;
+    this.holdGun(pose, lean, { model: this.weapons.saws, kick, raised: 0, foregrip: this.sawParts.foregrip, atBelt: 0 });
+  }
+
+  private holdThrower(pose: PlayerPose, lean: number): void {
+    const { roar, jolt, foregrip } = this.throwerParts;
+    this.holdGun(pose, lean, { model: this.weapons.thrower, kick: STEAM_KICK * jolt + FIRE_KICK * roar * Math.random(), raised: 0, foregrip, atBelt: 0 });
+  }
+
+  private holdBombs(pose: PlayerPose, lean: number): void {
+    const kick = BOMB_KICK * recoilAt(this.arsenal.bombs.shotAge, BOMB_KICK_SECONDS);
+    this.holdGun(pose, lean, { model: this.weapons.bombs, kick, raised: 0, foregrip: this.bombParts.foregrip, atBelt: 0 });
+  }
+
+  private holdLance(pose: PlayerPose, lean: number): void {
+    const { biting, turning, foregrip } = this.lanceParts;
+    this.holdGun(pose, lean, { model: this.weapons.lance, kick: DRILL_KICK * (biting + 0.3 * turning) * (Math.random() - 0.5), raised: 0, foregrip, atBelt: 0 });
+  }
+
+  private holdMagnet(pose: PlayerPose, lean: number): void {
+    const { jolt, foregrip } = this.magnetParts;
+    this.holdGun(pose, lean, { model: this.weapons.magnet, kick: MAGNET_KICK * jolt, raised: 0, foregrip, atBelt: 0 });
+  }
+
+  private holdGramophone(pose: PlayerPose, lean: number): void {
+    const { pulse, foregrip } = this.gramophoneParts;
+    this.holdGun(pose, lean, { model: this.weapons.gramophone, kick: GRAMOPHONE_KICK * pulse, raised: 0, foregrip, atBelt: 0 });
+  }
+
+  /** One fist in each hand. The body turns along with every punch. */
+  private holdFists(pose: PlayerPose, lean: number): void {
+    const { rig, fistsParts } = this;
+    const { ease, breath } = this.motion.idle;
+    const { crouch, pitch } = pose;
+    const guard = mixHeld(FISTS.guard, FISTS.ease, ease * (1 - crouch));
+    guard.place.y += 0.015 * breath + 0.2 * crouch;
+    fistsParts.update(pose.seconds, { ...FISTS, guard });
+    rig.body.rotation.y += PUNCH_TWIST * fistsParts.twist * (1 - crouch);
+    const { body } = rig;
+    body.updateMatrix();
+    const model = this.weapons.fists;
+    model.position.set(0, SHOULDER_HEIGHT, 0).applyMatrix4(body.matrix);
+    model.quaternion.setFromEuler(new Euler(pitch * Math.max(fistsParts.busy, 1 - ease) - lean, 0, 0));
+    model.updateMatrix();
+    for (const side of ['left', 'right'] as const) rig.reach(side, fistsParts.part(side).position.clone().applyMatrix4(model.matrix), ELBOWS[side]);
+  }
+
+  /** One hand stabs, or holds the umbrella open ahead. */
+  private holdUmbrella(pose: PlayerPose, lean: number): void {
+    const { thrust, open, jolt, kick } = this.umbrellaParts;
+    const attack = mixHeld(UMBRELLA.thrust, UMBRELLA.open, open);
+    attack.place.z += 0.08 * jolt + 0.14 * kick;
+    this.rig.body.rotation.y += 0.45 * thrust * (1 - pose.crouch);
+    const { model } = this.holdAt(pose, lean, this.weapons.umbrella, UMBRELLA, attack, Math.max(thrust, open));
+    this.rig.reach('right', model.position, ELBOWS.right);
+  }
+
+  /** The left hand holds the bow, and the right one the string. At ease the bow hangs beside the leg. */
+  private holdBow(pose: PlayerPose, lean: number): void {
+    const { rig, bowParts } = this;
+    const { model } = this.holdAt(pose, lean, this.weapons.bow, BOW, BOW.ready, Math.min(1, bowParts.drawn * 4));
+    rig.reach('left', model.position, ELBOWS.left);
+    const ready = 1 - this.motion.idle.ease;
+    if (ready < 0.01) return;
+    this.group.updateMatrixWorld();
+    const rest = this.group.worldToLocal(rig.hand('right'));
+    rig.reach('right', rest.lerp(bowParts.nock.clone().applyMatrix4(model.matrix), ready), ELBOWS.right);
+  }
+
+  /** Puts something between its poses. The closer it is to the attack, the more it goes with your aim. */
+  private holdAt({ pitch, crouch }: PlayerPose, lean: number, model: Object3D, { ready, ease: relaxed }: { ready: HeldPose; ease: HeldPose }, attack: HeldPose, share: number): { model: Object3D; aim: Quaternion; shoulders: Vector3 } {
+    const { body } = this.rig;
+    body.updateMatrix();
+    const shoulders = new Vector3(0, SHOULDER_HEIGHT, 0).applyMatrix4(body.matrix);
+    const { ease, breath } = this.motion.idle;
+    const calm = ease * (1 - crouch);
+    const rest = mixHeld(ready, relaxed, calm);
+    // Higher when you are low, to keep it off the floor.
+    rest.place.y += 0.02 * breath * ease + 0.35 * crouch;
+    rest.place.z -= 0.1 * this.motion.sway;
+    const held = mixHeld(rest, attack, share);
+    const aim = new Quaternion().setFromEuler(new Euler(pitch * Math.max(share, 1 - calm) - lean, 0, 0));
+    model.position.copy(held.place.applyQuaternion(aim)).add(shoulders);
+    model.quaternion.copy(aim).multiply(turnOf(held));
+    model.updateMatrix();
+    return { model, aim, shoulders };
+  }
+
+  /** One hand swings the chain from side to side, and the body turns along. */
+  private holdChain({ pitch, crouch }: PlayerPose, lean: number): void {
+    const { rig, chainParts } = this;
+    const { body } = rig;
+    const { ease, breath } = this.motion.idle;
+    const { swing: { raised, across }, reaching } = chainParts;
+    body.rotation.y -= CHAIN_TWIST * across * raised * (1 - crouch);
+    body.updateMatrix();
+    const shoulders = new Vector3(0, SHOULDER_HEIGHT, 0).applyMatrix4(body.matrix);
+    const mix = (from: typeof CHAIN_READY, to: typeof CHAIN_READY, share: number) => ({
+      place: from.place.clone().lerp(to.place, share),
+      pitch: MathUtils.lerp(from.pitch, to.pitch, share),
+      yaw: MathUtils.lerp(from.yaw, to.yaw, share),
+    });
+    const rest = mix(CHAIN_READY, CHAIN_EASE, ease * (1 - crouch));
+    rest.place.y += 0.02 * breath * ease + 0.35 * crouch;
+    rest.place.z -= 0.1 * this.motion.sway;
+    const attack = mix(mix(CHAIN_LEFT, CHAIN_RIGHT, (across + 1) / 2), CHAIN_THROWN, reaching);
+    const share = Math.max(raised, reaching);
+    const held = mix(rest, attack, share);
+    const aim = new Quaternion().setFromEuler(new Euler(pitch * share - lean, 0, 0));
+    const model = this.weapons.chain;
+    model.position.copy(held.place.applyQuaternion(aim)).add(shoulders);
+    model.quaternion.copy(aim).multiply(new Quaternion().setFromEuler(new Euler(held.pitch, held.yaw, 0, 'YXZ')));
+    model.updateMatrix();
+    rig.reach('right', model.position, ELBOWS.right);
+  }
+
+  /** One hand aims, and the other one brings new rounds and throws the coins. */
+  private holdRevolver({ pitch, crouch }: PlayerPose, lean: number): void {
+    const { rig, revolverParts } = this;
+    const { body } = rig;
+    const { ease, breath } = this.motion.idle;
+    const { raised, reach, roundsPlace, toss } = revolverParts;
+    body.rotation.y += REVOLVER_STANCE * (1 - ease) * (1 - crouch);
+    body.updateMatrix();
+    const shoulders = new Vector3(0, SHOULDER_HEIGHT, 0).applyMatrix4(body.matrix);
+    const mix = (from: typeof REVOLVER_AIMED, to: typeof REVOLVER_AIMED, share: number) => ({
+      place: from.place.clone().lerp(to.place, share),
+      pitch: MathUtils.lerp(from.pitch, to.pitch, share),
+      yaw: MathUtils.lerp(from.yaw, to.yaw, share),
+      roll: MathUtils.lerp(from.roll, to.roll, share),
+    });
+    const calm = ease * (1 - crouch) * (1 - raised);
+    const held = mix(mix(REVOLVER_AIMED, REVOLVER_EASE, calm), REVOLVER_RELOAD, raised);
+    held.place.y += 0.02 * breath * ease + 0.2 * crouch;
+    const kick = REVOLVER_KICK * recoilAt(this.arsenal.revolver.shotAge, this.arsenal.revolver.tuning.recoil.time);
+    const aim = new Quaternion().setFromEuler(new Euler(pitch * (1 - calm) - lean, 0, 0));
+    const model = this.weapons.revolver;
+    model.position.copy(held.place.applyQuaternion(aim)).add(shoulders);
+    model.quaternion.copy(aim).multiply(new Quaternion().setFromEuler(new Euler(held.pitch + kick, held.yaw, held.roll, 'YXZ')));
+    model.updateMatrix();
+    rig.reach('right', model.position, ELBOWS.right);
+    const busy = Math.max(reach, toss);
+    if (busy < 0.01) return;
+    this.group.updateMatrixWorld();
+    const rest = this.group.worldToLocal(rig.hand('left'));
+    const loading = rest.lerp(roundsPlace.applyMatrix4(model.matrix), reach);
+    const tossed = COIN_TOSSED.clone().applyQuaternion(aim).add(shoulders);
+    rig.reach('left', loading.lerp(tossed, toss), ELBOWS.left);
   }
 
   /**

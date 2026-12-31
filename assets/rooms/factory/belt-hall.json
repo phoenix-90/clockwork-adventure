@@ -1,0 +1,90 @@
+{
+  "end": [0, 0, -65],
+
+  "boxes": [
+    { "note": "molten metal under everything", "at": [0, -8, -32.5], "size": [30, 1, 65], "material": "molten" },
+    { "note": "belt hall: walls and ceiling", "at": [-14.5, -8, -29], "size": [1, 22, 58], "material": "brick" },
+    { "at": [-11, 14, -29], "size": [6, 1, 58], "material": "planks" },
+    { "at": [14.5, -8, -29], "size": [1, 22, 58], "material": "brick" },
+    { "at": [11, 14, -29], "size": [6, 1, 58], "material": "planks" },
+    { "at": [0, 14, -1], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -57], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -29], "size": [18, 0.3, 57], "material": "skylight" },
+    { "at": [0, 13.1, -8], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -20], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -32], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -45], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "belt hall: floors at both ends", "at": [0, -6, -3], "size": [28, 6, 6], "material": "grate" },
+    { "at": [0, -6, -55], "size": [28, 6, 6], "material": "grate" },
+    { "note": "islands between the belts", "at": [0, -6, -23], "size": [6, 6, 6], "material": "brass" },
+    { "at": [-8, -6, -34], "size": [5, 6, 4], "material": "brass" },
+    { "note": "posts at the corners of the belts", "at": [-2.6, -7, -6.6], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [2.6, -7, -6.6], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-2.6, -7, -19.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [2.6, -7, -19.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-10.6, -7, -41.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-5.4, -7, -41.4], "size": [0.6, 7.5, 0.6], "material": "hazard" },
+    { "at": [-4, -7, -10], "size": [1, 9.4, 1.2], "material": "copper" },
+    { "at": [4, -7, -16.5], "size": [1, 9.4, 1.2], "material": "copper" },
+    { "at": [-3.4, 11, -29], "size": [1.4, 1.2, 10], "material": "brass" },
+    { "at": [-3.4, -7, -24.4], "size": [0.8, 18, 0.8], "material": "brass" },
+    { "at": [-3.4, -7, -33.6], "size": [0.8, 18, 0.8], "material": "brass" },
+    { "note": "air duct, 1 m high: everything above it, next to it and below it", "at": [0, 1, -61.5], "size": [30, 13, 7], "material": "copper" },
+    { "at": [-7.9, 0, -61.5], "size": [13.8, 1, 7], "material": "copper" },
+    { "at": [7.9, 0, -61.5], "size": [13.8, 1, 7], "material": "copper" },
+    { "at": [0, -8, -61.5], "size": [30, 8, 7], "material": "iron" },
+    { "at": [0, 14, -61.5], "size": [30, 1, 7], "material": "planks" }
+  ],
+
+  "cylinders": [
+    { "at": [-13.4, -21.4, -29], "radius": 0.4, "height": 58, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -22.5, -29], "radius": 0.25, "height": 58, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -19.5, -29], "radius": 0.4, "height": 58, "turn": [90, 0, 0], "material": "copper" }
+  ],
+
+  "belts": [
+    { "note": "against you", "at": [0, -0.6, -13], "size": [4.4, 0.6, 14], "speed": [0, 6], "material": "rubber" },
+    { "note": "to the side, away from the next island", "at": [0, -0.6, -29], "size": [22, 0.6, 6], "speed": [6, 0], "material": "rubber" },
+    { "note": "with you, for a long jump", "at": [-8, -0.6, -39], "size": [4.4, 0.6, 6], "speed": [0, -8], "material": "rubber" }
+  ],
+
+  "jets": [
+    { "note": "steam across the first belt", "kind": "steam", "at": [0, 0, -10], "size": [7, 2.2, 1.3], "push": [6, 1.5, 0], "damage": 12, "on": 1.3, "off": 1.9, "delay": 0 },
+    { "kind": "steam", "at": [0, 0, -16.5], "size": [7, 2.2, 1.3], "push": [-6, 1.5, 0], "damage": 12, "on": 1.3, "off": 1.9, "delay": 1.5 },
+    { "note": "steam in the middle of the duct", "kind": "steam", "at": [0, 0, -61.5], "size": [2, 1, 1.2], "push": [0, 1, 3], "damage": 10, "on": 1, "off": 2.6 }
+  ],
+
+  "hammers": [
+    { "note": "over the second belt", "at": [-3.4, 0, -29], "size": [2.8, 2.6, 5.4], "material": "iron", "rise": 5.4, "every": 3, "damage": 30 }
+  ],
+
+  "lava": [
+    { "note": "belt hall", "at": [0, -7, -29], "size": [26, 40], "blobs": 8 }
+  ],
+
+  "lamps": [
+    { "at": [0, -5.5, -26], "color": "#ff6a1e", "brightness": 3, "range": 26 },
+    { "at": [-4, -5.5, -46], "color": "#ff6a1e", "brightness": 2, "range": 22 },
+    { "at": [0, 10, -6], "color": "#6fd8ff", "brightness": 1.4, "range": 20 },
+    { "at": [0, 10, -54], "color": "#ffb45e", "brightness": 2, "range": 22 }
+  ],
+
+  "cogs": [
+    { "at": [-13.7, 4, -18], "radius": 2.8, "teeth": 14, "thickness": 0.336, "turn": [0, 90, 0], "spin": 14, "material": "copper" },
+    { "at": [13.7, 5, -42], "radius": 3.4, "teeth": 16, "thickness": 0.408, "turn": [0, 90, 0], "spin": 12, "material": "brass" },
+    { "at": [-6, 6.5, -57.7], "radius": 3.2, "teeth": 14, "thickness": 0.384, "turn": [0, 0, 0], "spin": 14, "material": "brass" },
+    { "at": [-0.75, 8.3, -57.7], "radius": 2.2, "teeth": 10, "thickness": 0.264, "turn": [0, 0, 0], "spin": -20, "material": "copper" }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -3], "radius": 4 },
+    { "at": [0, 0, -23], "radius": 3 },
+    { "at": [-8, 0, -34], "radius": 2.5 },
+    { "at": [0, 0, -55], "radius": 6 }
+  ],
+
+  "enemies": [
+    { "note": "belt hall", "kind": "drone", "at": [9, 5, -22] },
+    { "kind": "drone", "at": [4, 6, -48] }
+  ]
+}

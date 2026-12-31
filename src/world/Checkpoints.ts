@@ -18,14 +18,19 @@ export class Checkpoints {
     return MathUtils.degToRad(this.room.spawn.facing);
   }
 
-  /** Call every step. Returns where to respawn if the player fell, else null. */
-  update(position: Vector3): Vector3 | null {
-    if (position.y < this.room.killHeight) return this.current.clone();
+  /** Call every step. Returns where to respawn if the player fell or burns, else null. */
+  update(position: Vector3, burns = false): Vector3 | null {
+    if (burns || position.y < this.room.killHeight) return this.current.clone();
     for (const checkpoint of this.room.checkpoints) {
       const place = toVector(checkpoint.at);
       if (place.distanceTo(position) < checkpoint.radius) this.current = place;
     }
     return null;
+  }
+
+  /** Sets the place without the player having been there. */
+  moveTo(place: Vector3): void {
+    this.current = place;
   }
 
   reset(): void {

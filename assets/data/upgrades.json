@@ -91,6 +91,210 @@
     },
 
     {
+      "name": "Sharper teeth", "for": "Saws", "most": 4,
+      "text": "The saws do 25% more damage, also on their way back",
+      "changes": [
+        { "number": "weapons.saws.saw.damage", "times": 1.25 },
+        { "number": "weapons.saws.comeBack.damage", "times": 1.25 }
+      ]
+    },
+    {
+      "name": "Spare saw", "for": "Saws", "most": 2,
+      "text": "You have one more saw",
+      "changes": [{ "number": "weapons.saws.count", "plus": 1 }]
+    },
+    {
+      "name": "Rubber teeth", "for": "Saws", "most": 2,
+      "text": "The saws bounce off 2 more walls",
+      "changes": [{ "number": "weapons.saws.saw.bounces", "plus": 2 }]
+    },
+
+    {
+      "name": "Whetstone", "for": "Chain", "most": 4,
+      "text": "A sweep of the chain blade does 25% more damage",
+      "changes": [{ "number": "weapons.chain.swing.damage", "times": 1.25 }]
+    },
+    {
+      "name": "More links", "for": "Chain", "most": 2,
+      "text": "The chain blade reaches 20% further, also when you throw it",
+      "changes": [
+        { "number": "weapons.chain.swing.reach", "times": 1.2 },
+        { "number": "weapons.chain.pull.reach", "times": 1.2 }
+      ]
+    },
+    {
+      "name": "Quick reel", "for": "Chain", "most": 3,
+      "text": "You can throw the chain blade again 25% sooner",
+      "changes": [{ "number": "weapons.chain.pull.cooldown", "times": 0.75 }]
+    },
+
+    {
+      "name": "Hot powder", "for": "Revolver", "most": 4,
+      "text": "The revolver does 25% more damage, also off coins",
+      "changes": [{ "number": "weapons.revolver.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Greased cylinder", "for": "Revolver", "most": 3,
+      "text": "Reloading the revolver takes 25% less time",
+      "changes": [{ "number": "weapons.revolver.reloadTime", "times": 0.75 }]
+    },
+    {
+      "name": "Deep pouch", "for": "Revolver", "most": 2,
+      "text": "The pouch holds one more coin",
+      "changes": [{ "number": "weapons.revolver.coin.count", "plus": 1 }]
+    },
+
+    {
+      "name": "Hotter coals", "for": "Thrower", "most": 3,
+      "text": "The fire does 25% more damage, also while enemies burn on",
+      "changes": [
+        { "number": "weapons.thrower.flame.damage", "times": 1.25 },
+        { "number": "weapons.thrower.burn.damage", "times": 1.25 }
+      ]
+    },
+    {
+      "name": "Bigger tank", "for": "Thrower", "most": 2,
+      "text": "The fire lasts 40% longer until the tank is empty",
+      "changes": [{ "number": "weapons.thrower.fuel.lasts", "times": 1.4 }]
+    },
+    {
+      "name": "Long nozzle", "for": "Thrower", "most": 2,
+      "text": "The fire and the steam reach 20% further",
+      "changes": [
+        { "number": "weapons.thrower.flame.range", "times": 1.2 },
+        { "number": "weapons.thrower.steam.reach", "times": 1.2 }
+      ]
+    },
+
+    {
+      "name": "More powder", "for": "Bombs", "most": 3,
+      "text": "Bombs do 25% more damage",
+      "changes": [{ "number": "weapons.bombs.blast.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Extra bombs", "for": "Bombs", "most": 2,
+      "text": "You carry one more bomb",
+      "changes": [{ "number": "weapons.bombs.count", "plus": 1 }]
+    },
+    {
+      "name": "Wide blast", "for": "Bombs", "most": 2,
+      "text": "Bombs reach 20% further when they explode",
+      "changes": [{ "number": "weapons.bombs.blast.radius", "times": 1.2 }]
+    },
+
+    {
+      "name": "Heavy jaw", "for": "Wrench", "most": 3,
+      "text": "The wrench does 25% more damage",
+      "changes": [{ "number": "weapons.wrench.swing.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Longer spring", "for": "Wrench", "most": 2,
+      "text": "The turret runs 5 seconds longer",
+      "changes": [{ "number": "weapons.wrench.turret.time", "plus": 5 }]
+    },
+    {
+      "name": "Rapid turret", "for": "Wrench", "most": 3,
+      "text": "The turret shoots 25% faster",
+      "changes": [{ "number": "weapons.wrench.turret.shotInterval", "times": 0.8 }]
+    },
+
+    {
+      "name": "Strong spring", "for": "Bow", "most": 3,
+      "text": "Arrows do 25% more damage",
+      "changes": [{ "number": "weapons.bow.arrow.damage.0", "times": 1.25 }, { "number": "weapons.bow.arrow.damage.1", "times": 1.25 }]
+    },
+    {
+      "name": "Quick winder", "for": "Bow", "most": 2,
+      "text": "You draw the string 20% faster",
+      "changes": [{ "number": "weapons.bow.drawTime", "times": 0.8 }]
+    },
+    {
+      "name": "Longer wire", "for": "Bow", "most": 2,
+      "text": "The wire ties one more enemy, and holds 2 seconds longer",
+      "changes": [{ "number": "weapons.bow.wire.most", "plus": 1 }, { "number": "weapons.bow.wire.time", "plus": 2 }]
+    },
+
+    {
+      "name": "Sharp spike", "for": "Umbrella", "most": 3,
+      "text": "Stabs do 25% more damage",
+      "changes": [{ "number": "weapons.umbrella.stab.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Deep pockets", "for": "Umbrella", "most": 2,
+      "text": "It stores 50% more damage",
+      "changes": [{ "number": "weapons.umbrella.shield.most", "times": 1.5 }]
+    },
+    {
+      "name": "Loud closing", "for": "Umbrella", "most": 3,
+      "text": "The blast gives back 25% more",
+      "changes": [{ "number": "weapons.umbrella.blast.times", "times": 1.25 }]
+    },
+
+    {
+      "name": "Hard tip", "for": "Lance", "most": 3,
+      "text": "The drill does 20% more damage",
+      "changes": [{ "number": "weapons.lance.drill.damage.0", "times": 1.2 }, { "number": "weapons.lance.drill.damage.1", "times": 1.2 }]
+    },
+    {
+      "name": "Quick start", "for": "Lance", "most": 2,
+      "text": "The drill reaches full power 30% sooner",
+      "changes": [{ "number": "weapons.lance.drill.climbTime", "times": 0.7 }]
+    },
+    {
+      "name": "Hot boiler", "for": "Lance", "most": 3,
+      "text": "You can rush again 20% sooner",
+      "changes": [{ "number": "weapons.lance.rush.cooldown", "times": 0.8 }]
+    },
+
+    {
+      "name": "Heavy landing", "for": "Magnet", "most": 3,
+      "text": "Enemies that you throw do 25% more damage",
+      "changes": [{ "number": "weapons.magnet.throw.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Sharp scrap", "for": "Magnet", "most": 3,
+      "text": "Scrap does 25% more damage",
+      "changes": [{ "number": "weapons.magnet.scrap.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Bigger coil", "for": "Magnet", "most": 2,
+      "text": "The heap reaches 3 metres further, and is ready 20% sooner",
+      "changes": [{ "number": "weapons.magnet.heap.reach", "plus": 3 }, { "number": "weapons.magnet.heap.cooldown", "times": 0.8 }]
+    },
+
+    {
+      "name": "Iron knuckles", "for": "Fists", "most": 3,
+      "text": "Punches do 20% more damage",
+      "changes": [{ "number": "weapons.fists.punch.damage", "times": 1.2 }]
+    },
+    {
+      "name": "Hard finish", "for": "Fists", "most": 2,
+      "text": "Every fourth punch hits half as hard again",
+      "changes": [{ "number": "weapons.fists.punch.times", "times": 1.5 }]
+    },
+    {
+      "name": "Long flight", "for": "Fists", "most": 2,
+      "text": "Enemies stay in the air 1 second longer",
+      "changes": [{ "number": "weapons.fists.uppercut.airTime", "plus": 1 }, { "number": "weapons.fists.uppercut.most", "plus": 1 }]
+    },
+
+    {
+      "name": "Louder horn", "for": "Gramophone", "most": 3,
+      "text": "Sound waves do 25% more damage",
+      "changes": [{ "number": "weapons.gramophone.wave.damage", "times": 1.25 }]
+    },
+    {
+      "name": "Wide horn", "for": "Gramophone", "most": 2,
+      "text": "Sound waves get 30% wider",
+      "changes": [{ "number": "weapons.gramophone.wave.radius.0", "times": 1.3 }, { "number": "weapons.gramophone.wave.radius.1", "times": 1.3 }]
+    },
+    {
+      "name": "Second verse", "for": "Gramophone", "most": 2,
+      "text": "Enemies fight for you 3 seconds longer, and dance 1 second longer",
+      "changes": [{ "number": "weapons.gramophone.tune.charm", "plus": 3 }, { "number": "weapons.gramophone.tune.dance", "plus": 1 }]
+    },
+
+    {
       "name": "Iron heart", "for": "Body", "most": 4,
       "text": "25 more health, at once and for the rest of the round",
       "changes": [{ "number": "player.maxHealth", "plus": 25 }]

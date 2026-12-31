@@ -42,6 +42,7 @@ describe('healing potions', () => {
     ];
     const room = { name: 'Test', spawn: { at: [0, 0, 0], yaw: 0 }, killHeight: -8, boxes, ...more };
     level = new Level(completeRoom(room as unknown as RoomFile), tuning, progress);
+    level.player.armor = ['grapple'];
   };
   beforeEach(() => {
     progress = new Progress(tuning.rewardsTuning.levels, () => ({ potions: most, cogs: 0 }));
@@ -110,7 +111,7 @@ describe('healing potions', () => {
     const { arsenal, events } = level.combat;
     arsenal.carried = ['sword', weapon === 'sword' ? 'rifle' : weapon];
     arsenal.currentId = weapon;
-    const attacks = () => events.take().filter(({ type }) => ['swing', 'shot', 'lightning', 'hammerSwings', 'blast'].includes(type)).length;
+    const attacks = () => events.take().filter(({ type }) => ['swing', 'shot', 'lightning', 'hammerSwings', 'blast', 'sawFlies', 'chainSwings', 'bulletFlies', 'bombFlies', 'wrenchSwings', 'steamBlasts', 'arrowFlies', 'umbrellaStabs', 'drillStarts', 'scrapFlies', 'punches', 'waveFlies'].includes(type)).length + Number(arsenal.thrower.fuel < 1);
     // A tap, because the rifle shoots when you let go.
     const attack = () => {
       wait(0.2, ATTACK);

@@ -1,0 +1,520 @@
+/* The border around the screen while you play, and the plate with the stats of whoever you look at. */
+
+.hud {
+  /* How thick the pipes are, and how large the corners. */
+  --pipe: clamp(13px, 2vmin, 26px);
+  --corner: clamp(58px, 9vmin, 116px);
+}
+
+.hud[data-border='true'] {
+  --inset: var(--pipe);
+  /* Next to the big cogs, and above the small ones. */
+  --side: calc(var(--corner) * 0.7 + 10px);
+  --rise: calc(var(--corner) * 0.42 + 10px);
+}
+
+/* In a narrow window everything sits above the cogs, and needs the width. */
+@media (max-width: 1000px) {
+  .hud[data-border='true'] {
+    --side: calc(var(--inset) + 10px);
+  }
+}
+
+.hud[data-border='false'] .frame {
+  display: none;
+}
+
+/* Shops and upgrades have the screen for themselves. Nothing else may move, so the border keeps its space. */
+.hud[data-playing='false'] :is(.frame, .enemy-plate, .boss-bar) {
+  visibility: hidden;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A thick brass pipe outside and a thin copper one inside. `--across` leads from the edge to the middle of the screen. */
+.frame-pipe {
+  position: absolute;
+  background: linear-gradient(
+    var(--across),
+    #1a110c,
+    #6b4516 6%,
+    #d9a441 20%,
+    #ffe7a8 29%,
+    #d9a441 38%,
+    #7d541d 54%,
+    #2a1a10 62%,
+    #1a110c 66%,
+    #7a3519 70%,
+    #e28a58 80%,
+    #ffc9a0 84%,
+    #b5532a 90%,
+    #4a2412 98%
+  );
+  box-shadow: 0 0 10px 2px #000a;
+}
+
+:is(.frame-top, .frame-bottom) {
+  inset-inline: 0;
+  height: var(--pipe);
+}
+
+:is(.frame-left, .frame-right) {
+  inset-block: 0;
+  width: var(--pipe);
+}
+
+.frame-top {
+  --across: to bottom;
+  top: 0;
+}
+
+.frame-bottom {
+  --across: to top;
+  bottom: 0;
+}
+
+.frame-left {
+  --across: to right;
+  left: 0;
+}
+
+.frame-right {
+  --across: to left;
+  right: 0;
+}
+
+/* A flange with two rivets that holds both pipes. */
+.frame-joint {
+  --rivet: radial-gradient(circle, #fff0c4 0 12%, #d9a441 34%, #4a2f12 50%, transparent 54%);
+  position: absolute;
+  background:
+    var(--rivet) var(--first) / 50% 50% no-repeat,
+    var(--rivet) var(--second) / 50% 50% no-repeat,
+    linear-gradient(var(--across), #2a1a10, #8a5f24 14%, #f0c874 32%, #a8742c 60%, #4a2f12);
+  border: 1px solid #1a110c;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px #000c;
+}
+
+:is(.frame-top, .frame-bottom) .frame-joint {
+  --first: 0 50%;
+  --second: 100% 50%;
+  left: var(--place);
+  width: calc(var(--pipe) * 1.5);
+  height: calc(var(--pipe) * 1.2);
+  translate: -50% 0;
+}
+
+:is(.frame-left, .frame-right) .frame-joint {
+  --first: 50% 0;
+  --second: 50% 100%;
+  top: var(--place);
+  width: calc(var(--pipe) * 1.2);
+  height: calc(var(--pipe) * 1.5);
+  translate: 0 -50%;
+}
+
+.frame-top .frame-joint {
+  top: 0;
+}
+
+.frame-bottom .frame-joint {
+  bottom: 0;
+}
+
+.frame-left .frame-joint {
+  left: 0;
+}
+
+.frame-right .frame-joint {
+  right: 0;
+}
+
+/* Drawn for the top left. The others are mirrored. */
+.frame-corner {
+  position: absolute;
+  width: var(--corner);
+  height: var(--corner);
+}
+
+.frame-top-left {
+  top: 0;
+  left: 0;
+}
+
+.frame-top-right {
+  top: 0;
+  right: 0;
+  scale: -1 1;
+}
+
+.frame-bottom-left {
+  bottom: 0;
+  left: 0;
+  scale: 1 -1;
+}
+
+.frame-bottom-right {
+  right: 0;
+  bottom: 0;
+  scale: -1 -1;
+}
+
+.frame-bracket {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #3d2a1c, #1a110c 60%);
+  clip-path: polygon(0 0, 100% 0, 100% 24%, 62% 34%, 34% 62%, 24% 100%, 0 100%);
+}
+
+/* One tooth is this large. The sizes of the cogs follow from their number of teeth. */
+.frame-cog {
+  --tooth: calc(var(--corner) * 0.048);
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px 1px #000c;
+}
+
+.frame-cog-big {
+  left: 34%;
+  top: 34%;
+  width: calc(var(--tooth) * 13.8);
+  height: calc(var(--tooth) * 13.8);
+}
+
+/* Ten teeth away from the big one, 20 degrees up. */
+.frame-cog-small {
+  --brass: #c96b3c;
+  --shade: #6b2f16;
+  left: calc(34% + var(--tooth) * 9.4);
+  top: calc(34% - var(--tooth) * 3.42);
+  width: calc(var(--tooth) * 9.8);
+  height: calc(var(--tooth) * 9.8);
+}
+
+.frame-wheel {
+  height: 100%;
+  animation: turn 24s linear infinite;
+}
+
+.frame-cog-small .frame-wheel {
+  animation-duration: 16s;
+  animation-direction: reverse;
+}
+
+.frame-wheel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.frame-wheel :is(path, circle) {
+  stroke: #2a1a10;
+  stroke-width: 0.18;
+}
+
+.cog-teeth {
+  fill: var(--shade, #a8742c);
+}
+
+.cog-face,
+.cog-axle {
+  fill: var(--brass);
+}
+
+.cog-hole {
+  fill: #1a110c;
+}
+
+.cog-hub {
+  fill: var(--shade, #8a5f24);
+}
+
+.frame-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff3c799, transparent 42%, #0000 60%, #0007);
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.frame-gauge {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--pipe) * 2.1);
+  height: calc(var(--pipe) * 2.1);
+  translate: 0 -50%;
+  border: calc(var(--pipe) * 0.22) solid var(--brass);
+  border-color: #ffe7a8 #b07a2c #7d541d #d9a441;
+  border-radius: 50%;
+  /* The scale: marks all around, with the danger zone in red, under a cream middle. */
+  background:
+    radial-gradient(circle, #f4e3c3 56%, transparent 58%),
+    conic-gradient(from 60deg, #d8452f 60deg, transparent 0),
+    repeating-conic-gradient(#3d2a1c 0 5deg, #f4e3c3 0 30deg);
+  box-shadow: 0 1px 8px #000d, inset 0 0 5px #0008;
+}
+
+.frame-gauge-left {
+  left: 1px;
+}
+
+.frame-gauge-right {
+  right: 1px;
+}
+
+/* From standing still at the lower left to full speed at the end of the red zone. `--speed` goes from 0 to 1. */
+.frame-needle {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2px;
+  height: 40%;
+  margin-left: -1px;
+  background: #7a1c10;
+  transform-origin: bottom;
+  rotate: calc(-120deg + var(--speed, 0) * 240deg);
+  transition: rotate 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-wheel {
+    animation: none;
+  }
+
+  .frame-needle {
+    transition: none;
+  }
+}
+
+/* The plate hangs in the top left corner, half under the border. */
+.enemy-plate {
+  position: absolute;
+  top: calc(12px + var(--inset) * 0.4);
+  left: calc(12px + var(--inset) * 0.4);
+  width: min(310px, 60vw);
+  font-size: 17px;
+  filter: drop-shadow(0 2px 5px #000c);
+  transform-origin: 0 0;
+  transition: scale 0.18s ease-out, opacity 0.18s;
+}
+
+.hud[data-border='true'] .enemy-plate {
+  top: calc(var(--pipe) * 0.6);
+  left: calc(var(--pipe) * 0.6);
+}
+
+.enemy-plate[data-open='false'] {
+  scale: 0.4 0.2;
+  opacity: 0;
+}
+
+/* Two cut shapes in one another, because a border would be cut off at the slanted corners. */
+.enemy-rim,
+.enemy-stats {
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+.enemy-rim {
+  --cut: 16px;
+  padding: 3px;
+  background: linear-gradient(160deg, #ffe7a8, #d9a441 25%, #7d541d 60%, #d9a441);
+}
+
+.enemy-stats {
+  --cut: 15px;
+  --rivet: radial-gradient(circle, #ffe7a8 1px, #a8742c 3px, #1a110c 4px, transparent 4.5px);
+  padding: 10px 20px 11px 18px;
+  background:
+    var(--rivet) calc(100% - 4px) 20px / 10px 10px no-repeat,
+    var(--rivet) calc(100% - 4px) calc(100% - 20px) / 10px 10px no-repeat,
+    linear-gradient(#2e1f17, #160d09);
+}
+
+/* The text starts next to the big cog, and below the small one. */
+.hud[data-border='true'] .enemy-stats {
+  padding-top: calc(var(--corner) * 0.42 - var(--pipe) * 0.6 + 2px);
+  padding-left: calc(var(--corner) * 0.68 - var(--pipe) * 0.6 + 6px);
+}
+
+.enemy-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.enemy-name {
+  font-size: 21px;
+}
+
+.enemy-mind {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.enemy-mind[data-mind='hunting'] {
+  color: #ff8a70;
+}
+
+.enemy-mind[data-mind='guarding'] {
+  color: #ffcf6b;
+}
+
+.enemy-mind:is([data-mind='shocked'], [data-mind='stunned']) {
+  color: var(--steam);
+}
+
+.enemy-plate .bar {
+  margin-bottom: 5px;
+  background: #0d0806;
+  border-color: var(--brass);
+}
+
+.enemy-plate .fill {
+  background: #d8452f;
+  transition: scale 0.15s;
+}
+
+.enemy-distance,
+.enemy-attack {
+  color: var(--muted);
+}
+
+/* A boss: a wide bar at the top, in the middle, so that it stays clear of the plate on the left. */
+.boss-bar {
+  position: absolute;
+  top: calc(14px + var(--inset));
+  left: 50%;
+  /* Leaves room for the plate of whoever you look at, on both sides so that it stays in the middle. */
+  width: clamp(240px, 100vw - 800px, 560px);
+  translate: -50%;
+  text-align: center;
+  filter: drop-shadow(0 2px 5px #000c);
+  transition: opacity 0.35s, translate 0.35s ease-out;
+}
+
+.boss-bar[data-open='false'] {
+  translate: -50% -24px;
+  opacity: 0;
+}
+
+.boss-name {
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  color: #ffe7a8;
+}
+
+.boss-bar .bar {
+  height: 18px;
+  background: #0d0806;
+  border: 3px solid var(--brass);
+  clip-path: polygon(0 50%, 10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%);
+}
+
+.boss-loss {
+  position: absolute;
+  inset: 0;
+  background: #ffcf6b;
+  transform-origin: 0 50%;
+  transition: scale 0.9s ease-in 0.25s;
+}
+
+.boss-bar .fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#e8593a, #a82a1a);
+  transition: scale 0.12s;
+}
+
+/* Where its second stage begins. */
+.boss-mark {
+  position: absolute;
+  inset-block: 0;
+  width: 3px;
+  translate: -50%;
+  background: var(--brass);
+}
+
+.boss-mark[data-passed='true'] {
+  opacity: 0;
+}
+
+.boss-bar[data-broken='true'] .fill {
+  background: linear-gradient(#ffb04a, #e8431a);
+}
+
+.boss-bar[data-stunned='true'] .fill {
+  background: linear-gradient(#d8f4ff, #7fb8c8);
+}
+
+/* A cut scene: black bars instead of everything else on the screen. */
+.hud[data-scene='true'] > :not(.scene) {
+  visibility: hidden;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.scene-bar {
+  height: 11vh;
+  background: #000;
+  transition: translate 0.45s ease-out;
+}
+
+.scene[data-open='false'] .scene-bar:first-child {
+  translate: 0 -100%;
+}
+
+.scene[data-open='false'] .scene-bar:last-child {
+  translate: 0 100%;
+}
+
+.scene-skip {
+  padding: 3.6vh 32px 0;
+  text-align: right;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.scene-title {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 17vh;
+  text-align: center;
+  font-size: clamp(34px, 7vw, 92px);
+  letter-spacing: 0.08em;
+  color: #ffe7a8;
+  text-shadow: 0 0 26px #ff5a1e, 0 3px 10px #000;
+  opacity: 0;
+  scale: 1.25;
+  transition: opacity 0.2s, scale 0.35s ease-out;
+}
+
+.scene-title[data-long='true'] {
+  bottom: 14vh;
+  font-size: clamp(24px, 4.4vw, 60px);
+}
+
+.scene-title[data-shown='true'] {
+  opacity: 1;
+  scale: 1;
+}

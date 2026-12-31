@@ -7,6 +7,8 @@ import type { Battlefield, Hittable } from './Battlefield';
 import { Health } from './Health';
 
 interface AnyTargetTuning {
+  /** For the plate that shows who you look at. */
+  name: string;
   size: Triple;
   health: number;
   respawnTime: number;
@@ -36,6 +38,8 @@ const RETURN_DAMPING = 9;
 const RESPAWN_CLEARANCE = 1.6;
 /** This long after a hit it is back in its place, and needs no more work until the next one. */
 const SETTLE_SECONDS = 3;
+/** Those of a trial come up out of the ground in this time. */
+const RISE_SECONDS = 1;
 
 /** Something to practise on. It breaks, and comes back after a while. */
 export class PracticeTarget implements Hittable {
@@ -50,6 +54,8 @@ export class PracticeTarget implements Hittable {
   private readonly knockSpeed = new Vector3();
   private age = 0;
   private brokenFor = 0;
+  /** False while it waits below the ground for its wave of a trial. */
+  private isHere: boolean;
 
   constructor(
     readonly placement: TargetPlacement,
@@ -61,11 +67,26 @@ export class PracticeTarget implements Hittable {
     this.position = toVector(placement.at);
     this.hitBox = createHitShape(tuning, battlefield.physics);
     this.moveHitBox();
+    this.isHere = placement.wave === undefined;
+    if (!this.isHere) this.hitBox.setSolid(false);
     battlefield.add(this);
   }
 
   get alive(): boolean {
-    return !this.health.empty;
+    return this.isHere && !this.health.empty;
+  }
+
+  /** Comes up out of the ground, for a wave of a trial. */
+  appear(): void {
+    this.isHere = true;
+    this.age = 0;
+    this.stand();
+  }
+
+  /** Goes away until it is needed again. */
+  dismiss(): void {
+    this.isHere = false;
+    this.hitBox.setSolid(false);
   }
 
   takeHit(damage: number, push: Vector3): void {
@@ -83,18 +104,25 @@ export class PracticeTarget implements Hittable {
   step(dt: number, playerFeet: Vector3): void {
     this.secondsSinceHit += dt;
     if (!this.alive) {
+      if (this.placement.wave !== undefined) return;
       this.brokenFor += dt;
       const clear = playerFeet.distanceTo(this.position) > RESPAWN_CLEARANCE;
       if (this.brokenFor >= this.tuning.respawnTime && clear) this.restore();
       return;
     }
     this.age += dt;
-    if (!this.placement.moveTo && this.secondsSinceHit > SETTLE_SECONDS) return;
+    const rises = this.placement.wave !== undefined && this.age < RISE_SECONDS + dt;
+    if (!this.placement.moveTo && !rises && this.secondsSinceHit > SETTLE_SECONDS) return;
     this.springBack(dt);
     this.updatePlace();
   }
 
   restore(): void {
+    if (this.placement.wave === undefined) this.stand();
+    else this.dismiss();
+  }
+
+  private stand(): void {
     this.health.refill();
     this.brokenFor = 0;
     this.secondsSinceHit = Infinity;
@@ -106,6 +134,7 @@ export class PracticeTarget implements Hittable {
 
   private updatePlace(): void {
     this.position.copy(this.placeOnPath()).add(this.knockedBy);
+    if (this.placement.wave !== undefined) this.position.y -= this.tuning.size[1] * Math.max(0, 1 - this.age / RISE_SECONDS) ** 2;
     this.moveHitBox();
   }
 

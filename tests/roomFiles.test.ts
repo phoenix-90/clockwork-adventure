@@ -1,11 +1,18 @@
 import { Box3, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { centreOf, toVector, type Triple } from '../src/world/roomData';
-import { LEVELS, readAsset, readRoom, SANDBOX } from './rooms';
+import { coveringMixes, LEVELS, readAsset, readRoom, SANDBOX } from './rooms';
 
-it('has signs only in the sandbox', () => {
+/** Every room that can be played. Levels with random rooms are there a few times, so that all of these are at every place. */
+const ROOMS = [SANDBOX, ...LEVELS].flatMap((name) => coveringMixes(name).map((mix) => [[name, ...mix].join(', '), readRoom(name, mix)] as const));
+
+it('has signs only in the sandbox, and one in the last level about calling the mech', () => {
   expect(readRoom(SANDBOX).signs).not.toHaveLength(0);
-  for (const name of LEVELS) expect(readRoom(name).signs, name).toHaveLength(0);
+  for (const [name, { signs }] of ROOMS.slice(1)) expect(signs, name).toHaveLength(name === LEVELS.at(-1) ? 1 : 0);
+  const [{ text }] = readRoom(LEVELS.at(-1)!).signs;
+  // The same keys in the same order as in the code.
+  const { keys } = readAsset<{ keys: string[] }>('data/mech.json');
+  expect(text.match(/\b(up|left|down|right)\b/g)).toEqual(keys.map((key) => key.replace('Arrow', '').toLowerCase()));
 });
 
 it('has enemies that come back only in the sandbox', () => {
@@ -13,13 +20,11 @@ it('has enemies that come back only in the sandbox', () => {
   for (const name of LEVELS) expect(readRoom(name).enemiesReturn, name).toBeFalsy();
 });
 
-describe.each([SANDBOX, ...LEVELS])('room "%s"', (name) => {
-  const room = readRoom(name);
-
+describe.each(ROOMS)('room "%s"', (_, room) => {
   const boxAt = (at: Triple, size: Triple) =>
     new Box3().setFromCenterAndSize(centreOf(at, size[1]), toVector(size));
-  /** Turned boxes are left out, because their edges are not where their size says. */
-  const solids = room.boxes.filter(({ turn }) => !turn).map(({ at, size }) => boxAt(at, size));
+  /** Turned boxes are left out too, because their edges are not where their size says. */
+  const solids = room.boxes.filter(({ turn, solid }) => !turn && solid !== false).map(({ at, size }) => boxAt(at, size));
   /** True if a box is in a solid. Touching does not count. */
   const isBlocked = (box: Box3) => {
     const inner = box.clone().expandByScalar(-0.01);
@@ -27,10 +32,11 @@ describe.each([SANDBOX, ...LEVELS])('room "%s"', (name) => {
   };
   const isSolid = (point: Vector3) => solids.some((solid) => solid.containsPoint(point));
 
-  describe('doors', () => {
-    it.each(room.doors.map((door) => [door.note, door] as const))('%s: fits', (_, { at, size }) => {
+  // Some mixes of the village have no doors at all.
+  it('has doors that fit', () => {
+    for (const { note, at, size } of room.doors) {
       const closed = boxAt(at, size);
-      expect(isBlocked(closed)).toBe(false);
+      expect(isBlocked(closed), note).toBe(false);
 
       // No gaps to slip through: wall on both sides and above, floor below.
       const middle = closed.getCenter(new Vector3());
@@ -38,12 +44,12 @@ describe.each([SANDBOX, ...LEVELS])('room "%s"', (name) => {
       const sideways = alongX ? new Vector3(size[0] / 2 + 0.1, 0, 0) : new Vector3(0, 0, size[2] / 2 + 0.1);
       const upwards = new Vector3(0, size[1] / 2 + 0.1, 0);
       for (const offset of [sideways, upwards]) {
-        expect(isSolid(middle.clone().add(offset))).toBe(true);
-        expect(isSolid(middle.clone().sub(offset))).toBe(true);
+        expect(isSolid(middle.clone().add(offset)), note).toBe(true);
+        expect(isSolid(middle.clone().sub(offset)), note).toBe(true);
       }
       // Slid up completely, it is hidden in the wall.
-      expect(isSolid(middle.clone().add(new Vector3(0, size[1], 0)))).toBe(true);
-    });
+      expect(isSolid(middle.clone().add(new Vector3(0, size[1], 0))), note).toBe(true);
+    }
   });
 
   describe('things in it', () => {
@@ -74,9 +80,12 @@ describe.each([SANDBOX, ...LEVELS])('room "%s"', (name) => {
 
   it('only uses materials that exist', () => {
     const known = Object.keys(readAsset<object>('data/materials.json'));
-    const lists = [room.boxes, room.cylinders, room.tapers, room.balls, room.cogs, room.propellers, room.hulls, room.balloons, room.rings];
-    const others = [room.doors, room.lifts, room.belts, room.hammers, room.crumbling];
+    const passing = (room.train?.scenery ?? []).flatMap(({ boxes = [], cylinders = [], tapers = [], balls = [], rings = [] }) => [boxes, cylinders, tapers, balls, rings]);
+    const lists = [...passing, room.boxes, room.cylinders, room.tapers, room.balls, room.cogs, room.propellers, room.hulls, room.balloons, room.rings];
+    const clockwork = [room.turntables, room.wheels, room.pendulums, room.clockHands];
+    const others = [room.doors, room.lifts, room.belts, room.hammers, room.crumbling, ...clockwork];
     for (const { material } of [...lists, ...others].flat()) expect(known).toContain(material);
+    for (const { floor } of room.wheels) expect(known).toContain(floor);
     for (const { trim } of room.hulls) expect(known).toContain(trim);
     for (const { ribs } of room.balloons) expect(known).toContain(ribs);
     for (const { balloon } of room.lifts) if (balloon) expect(known).toContain(balloon);

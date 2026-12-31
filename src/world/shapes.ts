@@ -40,7 +40,7 @@ export function cylinderShape(radius: number, height: number, detail: ShapeDetai
 }
 
 /** A cog with a hole in the middle, lying in the XY plane. */
-export function cogShape(cog: Pick<CogData, 'radius' | 'teeth' | 'thickness'>, detail: ShapeDetail): BufferGeometry {
+export function cogShape(cog: Pick<CogData, 'radius' | 'teeth' | 'thickness' | 'spokes'>, detail: ShapeDetail): BufferGeometry {
   const inner = cog.radius * 0.82;
   const shape = new Shape();
   const toothAngle = (Math.PI * 2) / cog.teeth;
@@ -60,7 +60,8 @@ export function cogShape(cog: Pick<CogData, 'radius' | 'teeth' | 'thickness'>, d
     }
   }
   shape.closePath();
-  shape.holes.push(new Path().absarc(0, 0, cog.radius * 0.3, 0, Math.PI * 2, true));
+  if (cog.spokes) shape.holes.push(...gapsBetweenSpokes(cog.radius, cog.spokes));
+  else shape.holes.push(new Path().absarc(0, 0, cog.radius * 0.3, 0, Math.PI * 2, true));
 
   const geometry = new ExtrudeGeometry(shape, {
     depth: cog.thickness,
@@ -68,6 +69,18 @@ export function cogShape(cog: Pick<CogData, 'radius' | 'teeth' | 'thickness'>, d
     curveSegments: ROUND_SIDES[detail],
   });
   return geometry.translate(0, 0, -cog.thickness / 2);
+}
+
+/** The openings of a cog between its hub, its rim and its spokes. */
+function gapsBetweenSpokes(radius: number, spokes: number): Path[] {
+  const [hub, rim] = [radius * 0.2, radius * 0.64];
+  const half = radius * 0.05;
+  return Array.from({ length: spokes }, (_, i) => {
+    const [from, to] = [(i / spokes) * Math.PI * 2, ((i + 1) / spokes) * Math.PI * 2];
+    // The spokes are as wide at the hub as at the rim.
+    const [atHub, atRim] = [Math.asin(half / hub), Math.asin(half / rim)];
+    return new Path().absarc(0, 0, rim, from + atRim, to - atRim, false).absarc(0, 0, hub, to - atHub, from + atHub, true);
+  });
 }
 
 /** The four corners of the underside and then of the top, around the middle of the shape. */
@@ -126,7 +139,14 @@ export function ballCorners(size: Triple): Vector3[] {
 }
 
 /** Twisted blades around a hub, facing +Z. */
-export function propellerShapes({ radius, blades }: PropellerData): BufferGeometry[] {
+export function propellerShapes({ radius, blades, beams }: PropellerData): BufferGeometry[] {
+  if (beams) {
+    return Array.from({ length: blades }, (_, i) => {
+      const beam = new CylinderGeometry(radius * 0.09, radius * 0.012, radius, 14, 8, true).translate(0, radius / 2, 0);
+      fadeAlong(beam, radius);
+      return beam.rotateZ((i / blades) * Math.PI * 2);
+    });
+  }
   const hub = new CylinderGeometry(radius * 0.14, radius * 0.14, radius * 0.3, 8).rotateX(Math.PI / 2);
   const all: BufferGeometry[] = [hub];
   for (let i = 0; i < blades; i++) {
@@ -134,6 +154,14 @@ export function propellerShapes({ radius, blades }: PropellerData): BufferGeomet
     all.push(blade.rotateY(0.6).translate(0, radius * 0.52, 0).rotateZ((i / blades) * Math.PI * 2));
   }
   return all;
+}
+
+/** Makes a beam of light weaker the farther it goes. Its material has to have `fades`. */
+function fadeAlong(beam: BufferGeometry, length: number): void {
+  const place = beam.getAttribute('position');
+  const colors = new Float32Array(place.count * 4).fill(1);
+  for (let i = 0; i < place.count; i++) colors[i * 4 + 3] = Math.max(0, 1 - place.getY(i) / length);
+  beam.setAttribute('color', new BufferAttribute(colors, 4));
 }
 
 function scaleUv(geometry: BufferGeometry, sizeOf: (vertex: number) => number[]): void {

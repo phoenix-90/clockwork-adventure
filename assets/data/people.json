@@ -1,0 +1,683 @@
+{
+  "reach": 2.6,
+
+  "quests": {
+    "field": {
+      "name": "Flat dummies", "where": "in the open field", "giver": "mechanic", "thing": "Dummy",
+      "task": "Flatten the dummy army with the Eva",
+      "offer": [
+        "There you are, pilot! I tighten the bolts of the Eva, and nobody ever asks me how she walks.",
+        "See the dummy army over there? Two dozen of them, and all of them look at me. All day long.",
+        "Walk over them with the Eva, every last one. I want to see what her feet can do. Deal?"
+      ],
+      "waiting": ["The dummies are still looking at me. All 24 have to go, and only the Eva counts!", "They get up again after a while, but I count each of them only once."],
+      "thanks": ["Ha! Flat as pancakes! Did you hear that crunch? Best sound of my life.", "Here, my lucky magnet. I found it in her left foot. Don't ask."],
+      "later": ["Listen to that engine purr. You drive her well.", "If the magnet pulls the spoons out of your kitchen, just turn it around."],
+      "keepsake": { "name": "Lucky magnet", "text": "Cogs and EXP fly to you from 50% further away", "changes": [{ "number": "rewards.drops.pullRange", "times": 1.5 }] }
+    },
+    "city": {
+      "name": "The lost pages", "where": "in the ruined city", "giver": "archivist", "thing": "Book page",
+      "task": "Find the lost book pages on the roofs of the towers",
+      "offer": [
+        "Shh! This was a library once. Well, a wall of it. The rest is weather now.",
+        "The storm took three pages out of the city chronicle. I saw them land on the roofs of the towers.",
+        "My knees do not climb towers any more. Would you bring them back to me?"
+      ],
+      "waiting": ["Three pages, up on the towers. They glow a little. Good ink does that.", "Your giant can fly, can it not? How very practical."],
+      "thanks": ["All three! Let me see... \"and so the masons built it twice as strong\". How lovely.", "The masons left this medal in the book. It should belong to somebody who does not fall over easily."],
+      "later": ["The chronicle is complete. I have started a new chapter. You are in it.", "Page 212 says that the city will be built again. I believe it."],
+      "keepsake": { "name": "Mason's medal", "text": "You have 10 more health", "changes": [{ "number": "player.maxHealth", "plus": 10 }] }
+    },
+    "snow": {
+      "name": "Three fires", "where": "in the snowy mountains", "giver": "signalKeeper", "thing": "Signal fire",
+      "task": "Light the signal fires on the peaks",
+      "offer": [
+        "Halt! Oh, a friend. Forgive me, it is hard to see with frozen eyebrows.",
+        "The three signal fires on the peaks went out in the last storm. Without them nobody finds the way home.",
+        "It would take me a week to climb up there. Your giant could light them in a minute. Will you do it?"
+      ],
+      "waiting": ["Look for the bowls on the peaks. The sparks of your giant are enough to light them.", "When all three burn, you can see them from the whole valley."],
+      "thanks": ["They burn! All three! Look at that, the whole valley can see them!", "Take my flask. It was never cold in forty winters. Whatever you drink will do you more good."],
+      "later": ["Three wanderers came home last night. They said thank you to the fires. I say it to you.", "I can feel my toes again! Some of them."],
+      "keepsake": { "name": "Warm flask", "text": "Potions give you 10 more health", "changes": [{ "number": "player.potions.heal", "plus": 10 }] }
+    },
+    "volcano": {
+      "name": "Stones from the fire", "where": "at the volcano", "giver": "glassBlower", "thing": "Fire stone",
+      "task": "Get the fire stones out of the lava with the Eva",
+      "offer": [
+        "Careful, that is hot! Everything here is hot. The glass, the ground, my tea.",
+        "For my best glass I need fire stones. They only grow in lava, and I like having feet.",
+        "Your giant can stand in lava, I saw it! Would you get me three of them?"
+      ],
+      "waiting": ["Fire stones glow yellow in the red. Look in the lava rivers, and in the crater.", "Only with the giant, please! I do not want to blow a glass in your memory."],
+      "thanks": ["Oh, look at them! Still boiling! This will be the clearest glass in the world.", "One of them has a splinter that never cools down. Put it near your sword, and see what happens."],
+      "later": ["I made a window for the crater. Now the volcano can look out.", "Is the ember still warm? It will be warm in a thousand years."],
+      "keepsake": { "name": "Ember stone", "text": "Your sword does 8% more damage", "changes": [{ "number": "weapons.sword.swing.damage", "times": 1.08 }] }
+    },
+    "islands": {
+      "name": "Air mail", "where": "on the sky islands", "giver": "postmaster", "thing": "Letter",
+      "task": "Bring the letters to the miller, the kite maker and the bird watcher",
+      "offer": [
+        "Post office of the sky islands, good day! We deliver everything, as long as the wind does.",
+        "It does not. I have three letters here: for the miller, the kite maker and the bird watcher.",
+        "They live on three other islands. Would you carry the letters over?"
+      ],
+      "waiting": ["The miller is where the windmill is. The kite maker and the bird watcher each have an island of their own.", "You have to give the letters to them by hand. We are a serious post office!"],
+      "thanks": ["Delivered, all of them! And not one fell down. That is a record.", "This is the feather of the first carrier pigeon we had. She fell off the island every day, and it never hurt her much."],
+      "later": ["We have a new motto: \"If it falls, we catch it\". Well, we try.", "The miller wrote back! It says \"Stop writing me letters\". How nice."],
+      "keepsake": { "name": "Feather charm", "text": "Falling into a pit costs you 10 less health", "changes": [{ "number": "player.pitDamage", "plus": -10 }] }
+    },
+    "graveyard": {
+      "name": "The last heart", "where": "in the giants' graveyard", "giver": "boneDigger", "thing": "Heart cog",
+      "task": "Find the heart cog of the last giant, at the end of the canyon",
+      "offer": [
+        "Watch your step! You are standing on somebody's little finger. It is eleven metres long.",
+        "I have dug up forty giants, and all of them had a heart cog. Only the last one has none.",
+        "It has to be near his helmet, right at the end of the canyon. Would you look for it?"
+      ],
+      "waiting": ["Follow the canyon to its end, to the big helmet. A heart cog glows, even after a hundred years.", "Mind the ribs. They are older than they look, and they look old."],
+      "thanks": ["There it is! And it is still turning! He must have been the kindest of them all.", "I found this next to his helmet, a tooth. When a giant stamped his foot, the hills moved. Now it is your turn."],
+      "later": ["I put the heart back where it belongs. Sometimes, at night, I hear it tick.", "Forty-one giants, forty-one hearts. My work here is done. So I dig for fun now."],
+      "keepsake": { "name": "Giant's tooth", "text": "Your ground slam does 5 more damage", "changes": [{ "number": "player.slam.damage", "plus": 5 }] }
+    },
+    "harbor": {
+      "name": "Lost cargo", "where": "in the storm harbor", "giver": "dockMaster", "thing": "Crate",
+      "task": "Pull the lost crates out of the deep sea with the Eva",
+      "offer": [
+        "Name of your ship? Oh. That is not a ship. That is a very large person. Do I need a new form?",
+        "The storm threw three crates of cargo into the sea. They are at the bottom, and I am in trouble.",
+        "Your giant can walk on the sea floor. Could you pull them out for me?"
+      ],
+      "waiting": ["Three crates, out in the deep water. They have lamps on them, so look for a glow.", "Form 12 says that giants have to keep to the right. Nobody ever used form 12 before!"],
+      "thanks": ["All three, and only a bit wet! Sign here. And here. And here.", "This knot held my first ship. It pulls tighter than any other. Tie it to your hook."],
+      "later": ["You want to know what was in the crates? Umbrellas. All of them full of umbrellas.", "Nothing to report today. Rain. Wind. A sea monster. The usual."],
+      "keepsake": { "name": "Sailor's knot", "text": "Your hook pulls you in 10% faster", "changes": [{ "number": "grapple.reelSpeed", "times": 1.1 }, { "number": "grapple.reelAcceleration", "times": 1.1 }] }
+    },
+    "forest": {
+      "name": "Light seeds", "where": "in the glowing forest", "giver": "mushroomWitch", "thing": "Light seed",
+      "task": "Catch the light seeds above the giant mushrooms",
+      "offer": [
+        "Hee hee! A visitor! Do sit down. No, not there, that one bites.",
+        "I am brewing something that bounces. All I need is five light seeds. They float above the giant mushrooms.",
+        "Jump on the caps with your giant, and they throw you right up to them. Will you catch five for me?"
+      ],
+      "waiting": ["Five seeds, above the highest caps. Jump, bounce, catch! It is good for the bones.", "Do not eat them. The last one who did glowed for a year."],
+      "thanks": ["One, two, three, four, five! And look how they wriggle! Into the pot with you!", "The soup is not for you, but this is. Wear the spore cap, and the ground lets go of you a bit sooner."],
+      "later": ["The soup jumped out of the window. It is living in the lake now. We write to each other.", "Hee hee! You bounce when you walk! Did you know that?"],
+      "keepsake": { "name": "Spore cap", "text": "You jump about 10% higher", "changes": [{ "number": "player.jumpSpeed", "times": 1.05 }] }
+    },
+    "colosseum": {
+      "name": "Five waves", "where": "in front of the colosseum", "giver": "arenaMaster", "thing": "Trial",
+      "task": "Beat all five waves in the colosseum",
+      "offer": [
+        "Welcome, welcome! Forty thousand seats, and not a single winner this year. It is bad for business.",
+        "Five waves wait for you in the arena. Stand on the plate in the middle with your giant, and they come.",
+        "Beat all five in one go, and this laurel is yours. Do you dare?"
+      ],
+      "waiting": ["All five waves, champion! The plate in the middle starts the trial.", "If you leave the arena, the trial is over. Nobody claps for that."],
+      "thanks": ["ALL FIVE WAVES! Did you hear them cheer? Well, it was me. But I cheered for forty thousand!", "The laurel of the champion. Whoever wears it is ready for the next blow a little sooner."],
+      "later": ["The seats are sold out! Well, eleven of them. It is a start.", "Come back whenever you like, champion. The waves miss you."],
+      "keepsake": { "name": "Champion's laurel", "text": "You can block again 10% sooner", "changes": [{ "number": "weapons.sword.block.cooldown", "times": 0.9 }] }
+    }
+  },
+
+  "people": {
+    "mechanic": {
+      "name": "Rosa Spindle", "job": "Mechanic", "voice": 1.15,
+      "look": { "gender": "female", "skin": "#c98f6b", "hair": "#8a3d22", "hairStyle": "ponytail", "hat": "goggles", "hatColor": "#5e3d28", "top": "#3f5f73", "legs": "#4a4038", "wear": ["apron"], "cloth": "#7a4f2e", "hold": "wrench", "pose": "hips" }
+    },
+    "farmer": {
+      "name": "Old Barley", "job": "Farmer", "voice": 0.8,
+      "look": { "gender": "male", "skin": "#d6a07c", "hair": "#d8d2c4", "hairStyle": "bald", "beard": "full", "hat": "straw", "hatColor": "#d9b45f", "top": "#a8483a", "legs": "#4d5f7a", "hold": "fork", "pose": "hold" },
+      "says": [
+        ["Every spring I plant wheat here. And every spring something forty tonnes heavy falls on it.", "I plant potatoes now. They come out of the ground already mashed."],
+        ["You are the one with the big boots, aren't you? You could walk in straight lines. That would be a plough!"],
+        ["My cows ran off when the Eva came down. They sent me a postcard from the sky islands."]
+      ],
+      "after": ["No more dummies? My scarecrow was in love with one of them. He will get over it."]
+    },
+    "kiteKid": {
+      "name": "Pip", "job": "Kite kid", "voice": 1.6,
+      "look": { "gender": "male", "skin": "#e0b08c", "hair": "#c4752e", "hairStyle": "curly", "hat": "flatcap", "hatColor": "#5a6b42", "top": "#d6a23c", "legs": "#5c4634", "wear": ["scarf"], "cloth": "#b5402f", "hold": "kite", "pose": "raise", "size": 0.7 },
+      "says": [
+        ["Look how high it is! If I let go of it, it goes to the moon. I tried it with the last three."],
+        ["When you fly past with the Eva, my kite does a somersault. Do it again! Please!"],
+        ["When I am big I will be as big as the Eva. Mum says that is not how it works."]
+      ],
+      "after": ["You walked over ALL of them? That is the best thing that ever happened!"]
+    },
+    "picnicker": {
+      "name": "Lady Marmalade", "job": "Picnicker", "voice": 1.25,
+      "look": { "gender": "female", "skin": "#f0cbb0", "hair": "#5b3a26", "hairStyle": "long", "hat": "bowler", "hatColor": "#b0607a", "top": "#d9c9b0", "legs": "#7a5a6a", "wear": ["skirt"], "cloth": "#c08a9a", "hold": "cup", "pose": "hold" },
+      "says": [
+        ["Such a lovely quiet field, I thought. Such a lovely place for tea, I thought."],
+        ["Each time your machine takes a step, my tea jumps out of the cup. And each time I catch it again. I am getting rather good."],
+        ["Would you like a sandwich? They have cogs in them. The crunchy kind."]
+      ],
+      "after": ["It is much quieter without those dummies. They never touched their sandwiches."]
+    },
+    "evaFan": {
+      "name": "Nils", "job": "Eva fan", "voice": 1.35,
+      "look": { "gender": "male", "skin": "#8d5a3c", "hair": "#2a1f1a", "hairStyle": "swept", "beard": "none", "top": "#b23a2e", "legs": "#2f3440", "wear": ["sash"], "cloth": "#e0b23c", "hold": "flag", "pose": "wave" },
+      "says": [
+        ["You are the pilot! THE pilot! I have every drawing of her. I have a drawing of her left knee!"],
+        ["Did you know that she is more than twenty metres tall? And that she has a second jet behind each shoulder? Of course you know. You sit in her."],
+        ["Can she wave? If she can wave, could she wave at me? I would never wash my eyes again."]
+      ],
+      "after": ["Twenty-four dummies! I counted! I wrote it all down! I drew every one of them!"]
+    },
+
+    "archivist": {
+      "name": "Miss Quill", "job": "Archivist", "voice": 1.1,
+      "look": { "gender": "female", "skin": "#e6bd9e", "hair": "#b9b4ac", "hairStyle": "ponytail", "top": "#5a3440", "legs": "#3a3038", "wear": ["skirt", "scarf"], "cloth": "#7d4a55", "hold": "book", "pose": "hold" }
+    },
+    "watchman": {
+      "name": "Constable Grim", "job": "Night watchman", "voice": 0.75,
+      "look": { "gender": "male", "skin": "#c99572", "hair": "#4a4038", "hairStyle": "swept", "beard": "moustache", "hat": "captain", "hatColor": "#2c3a55", "top": "#2c3a55", "legs": "#23293a", "wear": ["coat"], "cloth": "#33415f", "hold": "lantern", "pose": "raise" },
+      "says": [
+        ["Twelve o'clock, and all is well! Except for the houses. And the streets. And the clock."],
+        ["I have guarded this city for thirty years. Nobody has stolen a single ruin."],
+        ["No parking for giants before nine in the morning. I will let it pass this once."]
+      ],
+      "after": ["I saw lights on the roofs. That was you? Then I can cross out \"ghosts\" in my book."]
+    },
+    "bricklayer": {
+      "name": "Mortimer", "job": "Bricklayer", "voice": 0.85,
+      "look": { "gender": "male", "skin": "#a8704c", "hair": "#2e2420", "hairStyle": "bald", "beard": "full", "hat": "flatcap", "hatColor": "#6e5a44", "top": "#b08a5c", "legs": "#5b4b3d", "wear": ["apron"], "cloth": "#8f8478", "hold": "trowel", "pose": "work" },
+      "says": [
+        ["I am building the city again. All by myself. This is brick number four."],
+        ["You see that wall? I made it. You see that hole? That was somebody with big feet."],
+        ["A house needs three things: bricks, time, and nobody who lands on it."]
+      ],
+      "after": ["Miss Quill read to me from the old book. The masons had a trick with sand! Brick number five, here I come."]
+    },
+    "soupCook": {
+      "name": "Mama Dumpling", "job": "Soup cook", "voice": 1.05,
+      "look": { "gender": "female", "skin": "#7c4d34", "hair": "#241a18", "hairStyle": "curly", "hat": "turban", "hatColor": "#d08a3a", "top": "#c25a3a", "legs": "#5a4034", "wear": ["skirt", "apron"], "cloth": "#e6dcc8", "hold": "ladle", "pose": "work" },
+      "says": [
+        ["Soup! Hot soup! Today with carrots. Yesterday with carrots. Tomorrow is a surprise."],
+        ["You are thin! Do they not feed you in that machine? Sit. Eat. Then you may save the world."],
+        ["The secret is a rusty nail in the pot. For the iron."]
+      ],
+      "after": ["The archivist smiled today. Smiled! I gave her two bowls, just in case."]
+    },
+    "pigeonKeeper": {
+      "name": "Mister Coo", "job": "Pigeon keeper", "voice": 1.0,
+      "look": { "gender": "male", "skin": "#dcae8e", "hair": "#8f8a84", "hairStyle": "curly", "beard": "goatee", "hat": "bowler", "hatColor": "#6a7280", "top": "#7d8894", "legs": "#4c525c", "wear": ["scarf"], "cloth": "#4d7a6a", "pose": "fold" },
+      "says": [
+        ["Forty-one pigeons live in this city. I know all of them by name. They are all called Gerald."],
+        ["When your giant fires its missiles, Gerald gets nervous. And when Gerald gets nervous, you had better wear a hat."],
+        ["The best view is from the clock tower. Gerald told me."]
+      ],
+      "after": ["Gerald sat on one of those pages for a week. He says the ending is sad."]
+    },
+    "scrapSeller": {
+      "name": "Cheap Charlie", "job": "Scrap seller", "voice": 1.2,
+      "look": { "gender": "male", "skin": "#c08763", "hair": "#6b3f22", "hairStyle": "long", "beard": "moustache", "hat": "tophat", "hatColor": "#4a5a3c", "top": "#7a3f4a", "legs": "#4a4238", "wear": ["coat", "backpack"], "cloth": "#6b5a3a", "pose": "hips" },
+      "says": [
+        ["Genuine antique cogs! Fallen from genuine antique houses! This morning!"],
+        ["Your giant loses a screw now and then. I pick them up. I sell them to your mechanic."],
+        ["For you, my friend, a special price: the same as for everybody."]
+      ],
+      "after": ["You carried three pages of old paper down for free? Free! I have to sit down."]
+    },
+    "tourist": {
+      "name": "Herbert", "job": "Lost tourist", "voice": 1.3,
+      "look": { "gender": "male", "skin": "#efc4a4", "hair": "#c9a05a", "hairStyle": "swept", "hat": "straw", "hatColor": "#e2cf9c", "top": "#5fa09a", "legs": "#c2ad84", "wear": ["backpack"], "cloth": "#b5663a", "hold": "book", "pose": "hold" },
+      "says": [
+        ["Excuse me, is this the seaside? My map says seaside. It also says that it is a menu."],
+        ["\"Charming old town with a lot of fresh air\", it said in the travel guide. They did not lie."],
+        ["I only wanted to turn left once. That was in April."]
+      ],
+      "after": ["The kind lady with the book showed me the way! I got lost on the way out."]
+    },
+
+    "signalKeeper": {
+      "name": "Captain Frost", "job": "Signal keeper", "voice": 0.8,
+      "look": { "gender": "male", "skin": "#d9a88a", "hair": "#e8e4dc", "hairStyle": "swept", "beard": "full", "hat": "furhat", "hatColor": "#6b4a34", "top": "#7a2f2a", "legs": "#3b3f4c", "wear": ["fur"], "cloth": "#8c3a32", "hold": "lantern", "pose": "raise" }
+    },
+    "guide": {
+      "name": "Edda", "job": "Mountain guide", "voice": 1.1,
+      "look": { "gender": "female", "skin": "#c48d6a", "hair": "#3c2a20", "hairStyle": "ponytail", "hat": "furhat", "hatColor": "#8a8f98", "top": "#3f6b74", "legs": "#4a4a52", "wear": ["fur", "backpack"], "cloth": "#4a7a84", "hold": "staff", "pose": "hold" },
+      "says": [
+        ["Rule one: stay with the guide. Rule two: the guide is me. Rule three: do not lick the ice."],
+        ["Seven peaks, and each has a flat top. The old giants sat down on them to rest."],
+        ["Your giant gets up there in ten seconds. It takes me four days. And I have to pretend it is about the walk."]
+      ],
+      "after": ["I can see the fires from everywhere now. I threw my map away. Well, I ate it. It was cold."]
+    },
+    "iceFisher": {
+      "name": "Silent Olaf", "job": "Ice fisher", "voice": 0.7,
+      "look": { "gender": "male", "skin": "#cf9d7c", "hair": "#a5642f", "hairStyle": "long", "beard": "full", "hat": "hood", "hatColor": "#4d6078", "top": "#556a80", "legs": "#3a4250", "wear": ["fur"], "cloth": "#5d7289", "hold": "rod", "pose": "hold" },
+      "says": [
+        ["..."],
+        ["Shh. The fish."],
+        ["Every time the giant walks over the lake, one fish jumps out by itself. Come more often."]
+      ],
+      "after": ["Fire on the peak. Fish on the fire. Good."]
+    },
+    "hermit": {
+      "name": "Grandpa Nobody", "job": "Hermit", "voice": 0.9,
+      "look": { "gender": "male", "skin": "#d8ab8b", "hair": "#d5d0c6", "hairStyle": "long", "beard": "full", "top": "#7a6a50", "legs": "#5a4e3c", "wear": ["robe", "scarf"], "cloth": "#86755a", "hold": "staff", "pose": "hold" },
+      "says": [
+        ["I came up here to be alone. That was fifty years ago. You are visitor number nine hundred and twelve."],
+        ["The mountain teaches you patience. Also how to shout \"avalanche\"."],
+        ["Do you want to know the meaning of life? Warm socks."]
+      ],
+      "after": ["Three fires! Now even more people will find me. Oh well. I will put the kettle on."]
+    },
+    "sledMaker": {
+      "name": "Tilda Runner", "job": "Sled maker", "voice": 1.2,
+      "look": { "gender": "female", "skin": "#e8bfa2", "hair": "#d9a441", "hairStyle": "long", "hat": "aviator", "hatColor": "#6e4a30", "top": "#8a5a8a", "legs": "#4b4354", "wear": ["scarf", "apron"], "cloth": "#caa15a", "hold": "hammer", "pose": "work" },
+      "says": [
+        ["My new sled goes sixty! The brakes come next week."],
+        ["What size of sled does your giant need? I am only asking. I have a lot of wood. And dreams."],
+        ["Down the mountain is easy. It is the tree at the end that is the problem."]
+      ],
+      "after": ["Now I can race in the dark, from fire to fire! What could go wrong?"]
+    },
+    "explorer": {
+      "name": "Professor Brrr", "job": "Freezing explorer", "voice": 1.15,
+      "look": { "gender": "male", "skin": "#e2c3b8", "hair": "#7a5a3a", "hairStyle": "swept", "beard": "moustache", "hat": "goggles", "hatColor": "#6b4a34", "top": "#b59a68", "legs": "#a08a60", "wear": ["backpack", "scarf"], "cloth": "#c0583a", "pose": "shiver" },
+      "says": [
+        ["I p-p-packed for the desert. It was on s-s-sale."],
+        ["Is it w-w-warm in the chest of your g-g-giant? I am only asking for a f-f-friend."],
+        ["I have d-d-discovered a new kind of c-c-cold! I will name it after m-m-me."]
+      ],
+      "after": ["F-f-fire! You are a hero! I will name a c-c-cold after you, too!"]
+    },
+
+    "glassBlower": {
+      "name": "Ember Clearwater", "job": "Glass blower", "voice": 1.1,
+      "look": { "gender": "female", "skin": "#9a6242", "hair": "#c4481f", "hairStyle": "curly", "hat": "goggles", "hatColor": "#3a2a24", "top": "#d98a3c", "legs": "#4a342c", "wear": ["apron"], "cloth": "#5e3a2a", "hold": "staff", "pose": "hold" }
+    },
+    "blacksmith": {
+      "name": "Big Anvil Bo", "job": "Blacksmith", "voice": 0.65,
+      "look": { "gender": "male", "skin": "#8a5638", "hair": "#1f1816", "hairStyle": "bald", "beard": "full", "top": "#6a4a3a", "legs": "#3a302c", "wear": ["apron"], "cloth": "#4a2f22", "hold": "hammer", "pose": "work", "size": 1.14 },
+      "says": [
+        ["Why do I have my forge at a volcano? No bill for the coal."],
+        ["That giant sword you carry around! Who sharpens it? Nobody? I will pretend I did not hear that."],
+        ["Hit it until it is a horseshoe. That is the whole secret of the trade."]
+      ],
+      "after": ["You got stones out of the lava? With the feet? I have tongs for that, you know. Small ones."]
+    },
+    "scientist": {
+      "name": "Doctor Magma", "job": "Lava scientist", "voice": 1.3,
+      "look": { "gender": "female", "skin": "#e8c0a4", "hair": "#2f2a30", "hairStyle": "ponytail", "hat": "goggles", "hatColor": "#444a54", "top": "#e4e0d4", "legs": "#4a4e58", "wear": ["coat"], "cloth": "#e8e4d8", "hold": "book", "pose": "hold" },
+      "says": [
+        ["Result of today: lava is hot. Same as yesterday. Science needs patience!"],
+        ["The volcano wakes up every two hundred years. The last time was... oh. Oh dear. Do not worry about it."],
+        ["Your Eva stands in lava up to the knee, and nothing melts. I have eleven theories, and all of them are wrong."]
+      ],
+      "after": ["Fire stones! I always said that they exist. Now I can say it louder."]
+    },
+    "ashSweeper": {
+      "name": "Dusty Finn", "job": "Ash sweeper", "voice": 1.0,
+      "look": { "gender": "male", "skin": "#b98a6c", "hair": "#5a5450", "hairStyle": "curly", "beard": "goatee", "hat": "flatcap", "hatColor": "#4b4744", "top": "#6d6862", "legs": "#4c4844", "wear": ["scarf"], "cloth": "#8c3f2c", "hold": "broom", "pose": "work" },
+      "says": [
+        ["I sweep the ash away. The volcano makes new ash. We have been doing this for nineteen years."],
+        ["Your giant leaves footprints. Do you know how long it takes to sweep around one of those?"],
+        ["Once it was clean. For a whole minute. I cried a little."]
+      ],
+      "after": ["You carried out three stones? That is three stones less to dust. Thank you."]
+    },
+    "firePriest": {
+      "name": "Brother Cinder", "job": "Fire priest", "voice": 0.8,
+      "look": { "gender": "male", "skin": "#c08a64", "hair": "#1f1a18", "hairStyle": "bald", "hat": "hood", "hatColor": "#a83a20", "top": "#b8441f", "legs": "#5a2618", "wear": ["robe", "sash"], "cloth": "#b8441f", "hold": "staff", "pose": "raise" },
+      "says": [
+        ["The mountain speaks to us. Mostly it says \"blub\"."],
+        ["A giant came down from the sky, and it was red like the fire. It is written! I wrote it down this morning."],
+        ["Throw your sorrows into the crater. Only your sorrows, please. Last week it was a piano."]
+      ],
+      "after": ["You touched the holy lava! How was it? We are only allowed to look."]
+    },
+    "griller": {
+      "name": "Uncle Sizzle", "job": "Sausage griller", "voice": 0.95,
+      "look": { "gender": "male", "skin": "#e0a888", "hair": "#8a4a24", "hairStyle": "swept", "beard": "moustache", "top": "#e0d8c4", "legs": "#5c4a3c", "wear": ["apron"], "cloth": "#c23a2c", "hold": "fork", "pose": "work" },
+      "says": [
+        ["Sausages! Grilled on real lava! Crunchy outside, crunchy inside!"],
+        ["You need a long fork for this job. The first one was shorter. So were my eyebrows afterwards."],
+        ["One sausage for you, and how many for the giant? I have a very big one. It was a chimney."]
+      ],
+      "after": ["The glass blower made me a glass sausage as a thank-you to the world. It is beautiful. I broke a tooth."]
+    },
+
+    "postmaster": {
+      "name": "Percival Stamp", "job": "Postmaster", "voice": 1.1,
+      "look": { "gender": "male", "skin": "#e2b494", "hair": "#6a4a30", "hairStyle": "swept", "beard": "moustache", "hat": "captain", "hatColor": "#2f5a8a", "top": "#2f5a8a", "legs": "#2b3448", "wear": ["sash", "backpack"], "cloth": "#a06a34", "hold": "letter", "pose": "raise" }
+    },
+    "miller": {
+      "name": "Greta Grain", "job": "Miller", "voice": 1.05,
+      "look": { "gender": "female", "skin": "#edc6aa", "hair": "#e0c07a", "hairStyle": "long", "hat": "straw", "hatColor": "#e4d6ae", "top": "#e6dfcc", "legs": "#8a7a64", "wear": ["skirt", "apron"], "cloth": "#d8cdb4", "pose": "hips" },
+      "says": [
+        ["There is no better place for a windmill. There is no worse place to drop a sack of flour."],
+        ["When you fly past, my mill makes flour for a whole week. In one second. I still have some in my ears."],
+        ["The wind up here is free. The stairs are not. I mean, there are no stairs. Do be careful."]
+      ],
+      "after": ["The postmaster wrote again. I use his letters to light the oven. They burn very well."],
+      "receives": ["A letter for me? From the post office? It is right over there! He could have shouted!", "\"Dear miller, how are you?\" I will tell him to stop that. But thank you, dear."]
+    },
+    "gardener": {
+      "name": "Fern", "job": "Gardener", "voice": 1.2,
+      "look": { "gender": "female", "skin": "#7a4c32", "hair": "#2a1c16", "hairStyle": "long", "hat": "straw", "hatColor": "#c9a860", "top": "#6a9a4c", "legs": "#5c4c38", "wear": ["apron"], "cloth": "#3f6a3a", "hold": "flower", "pose": "hold" },
+      "says": [
+        ["My carrots grow down, out of the bottom of the island. You have to pick them from below."],
+        ["Please do not land on the flower beds. Yes, those were flower beds."],
+        ["The bushes at the edge are the bravest ones. I tell them so every morning."]
+      ],
+      "after": ["The post works again! I sent my sister a pumpkin. I hope it finds her, and not too fast."]
+    },
+    "monk": {
+      "name": "Master Drift", "job": "Temple monk", "voice": 0.75,
+      "look": { "gender": "male", "skin": "#c99a74", "hair": "#1f1a18", "hairStyle": "bald", "top": "#c87a2c", "legs": "#7a4a20", "wear": ["robe", "sash"], "cloth": "#d08a34", "pose": "fold" },
+      "says": [
+        ["Be like the cloud. It has no key, and still it is in every house. I am still working on that one."],
+        ["Silence is the highest art. I could tell you about it for hours."],
+        ["Your giant is loud outside, but calm inside. Or is it the other way around? I need a nap."]
+      ],
+      "after": ["He who carries letters for others receives one himself. It is a bill. It is always a bill."]
+    },
+    "cloudPainter": {
+      "name": "Azura", "job": "Cloud painter", "voice": 1.3,
+      "look": { "gender": "female", "skin": "#f0ccb4", "hair": "#4a7aa0", "hairStyle": "curly", "hat": "flatcap", "hatColor": "#8a3a5a", "top": "#ded6e4", "legs": "#5a5a7a", "wear": ["scarf"], "cloth": "#d86a8a", "hold": "brush", "pose": "raise" },
+      "says": [
+        ["Hold still! Not you, the cloud. Oh no. Now it is a duck."],
+        ["I have painted nine hundred clouds. In all of the pictures the cloud has just left."],
+        ["Your giant would look good in blue. I have enough paint for one toe."]
+      ],
+      "after": ["I painted you with the letters! The clouds in the picture are very good. You are the dot."]
+    },
+    "kiteMaker": {
+      "name": "Tomo", "job": "Kite maker", "voice": 1.0,
+      "look": { "gender": "male", "skin": "#d9a980", "hair": "#1c1818", "hairStyle": "ponytail", "beard": "goatee", "top": "#3a7a7a", "legs": "#3a4048", "wear": ["sash"], "cloth": "#d0463a", "hold": "kite", "pose": "raise" },
+      "says": [
+        ["My kites are so good that I tie them to the island. Or maybe it is the other way around."],
+        ["The biggest kite I ever made lifted my house. I built this one here afterwards."],
+        ["Thunderstorm? No, no. That is the best time. My hair stands up all by itself."]
+      ],
+      "after": ["My cousin in the open field wrote that his kite is on the moon again. I will build a longer string."],
+      "receives": ["For me? Give it here! It is from my little cousin Pip in the open field!", "\"I let go of it again. Please send a new one.\" Hahaha! Thank you, friend."]
+    },
+    "birdWatcher": {
+      "name": "Lady Wren", "job": "Bird watcher", "voice": 1.25,
+      "look": { "gender": "female", "skin": "#e4bb9c", "hair": "#a89a8c", "hairStyle": "curly", "hat": "bowler", "hatColor": "#5a6a44", "top": "#6b7a4e", "legs": "#6a5a44", "wear": ["coat"], "cloth": "#77855a", "hold": "spyglass", "pose": "raise" },
+      "says": [
+        ["Shh! A red one! Very large, no feathers, smoke at the back... oh. It is only you."],
+        ["In my book there are 212 kinds of birds. One of them turned out to be a hat."],
+        ["The higher the island, the prouder the bird. This is the highest one. They do not even say hello."]
+      ],
+      "after": ["That letter was from the pigeon society. I am a member now! Number two."],
+      "receives": ["A letter, by giant? And I have you in my book as \"unknown big bird\"!", "Let me see. The pigeon society... they want ME! Oh, thank you. I will correct my book at once."]
+    },
+    "afraid": {
+      "name": "Wobbly Walter", "job": "Afraid of heights", "voice": 1.4,
+      "look": { "gender": "male", "skin": "#ecd0c0", "hair": "#a87a4a", "hairStyle": "swept", "top": "#8a9a5a", "legs": "#5a5a4a", "wear": ["scarf", "backpack"], "cloth": "#c9a34a", "pose": "shiver" },
+      "says": [
+        ["Do not look down. Do not look down. I looked down."],
+        ["They said \"Come and live in the sky, it is so peaceful\". They did not say anything about the EDGES."],
+        ["If I stand exactly in the middle, it is almost like a normal field. Please do not jump near me."]
+      ],
+      "after": ["You went to the OTHER islands? Over the BRIDGES? I have to lie down. No, that is closer to the ground."]
+    },
+
+    "boneDigger": {
+      "name": "Dora Digwell", "job": "Bone digger", "voice": 1.1,
+      "look": { "gender": "female", "skin": "#b87c56", "hair": "#6a3a24", "hairStyle": "ponytail", "hat": "aviator", "hatColor": "#a8804c", "top": "#cbb083", "legs": "#7a6040", "wear": ["scarf", "backpack"], "cloth": "#a84a34", "hold": "shovel", "pose": "hold" }
+    },
+    "trader": {
+      "name": "Sahir the Fair", "job": "Caravan trader", "voice": 0.95,
+      "look": { "gender": "male", "skin": "#8f5b3a", "hair": "#1f1714", "hairStyle": "swept", "beard": "full", "hat": "turban", "hatColor": "#c4922f", "top": "#5a3f7a", "legs": "#4a3a50", "wear": ["robe", "sash"], "cloth": "#6a4a8a", "pose": "hips" },
+      "says": [
+        ["Carpets! Spices! Sand! The sand is a bestseller, but only in places without sand."],
+        ["My camel saw your giant and handed in his notice. In writing. I did not know that he could write."],
+        ["I give you a good price for the giant. No? Two good prices?"]
+      ],
+      "after": ["The digger is dancing around a cog. In this heat! I sold her a parasol."]
+    },
+    "graveGuard": {
+      "name": "Ironjaw", "job": "Grave guard", "voice": 0.65,
+      "look": { "gender": "male", "skin": "#a06a4a", "hair": "#2a201c", "hairStyle": "bald", "beard": "goatee", "hat": "helmet", "hatColor": "#9a8a70", "top": "#6a3a30", "legs": "#4a3a30", "wear": ["plates", "cape"], "cloth": "#8a7050", "hold": "staff", "pose": "hold" },
+      "says": [
+        ["Halt! Who goes there? Nobody has gone here for six years. I am so glad that you came."],
+        ["I guard the giants so that nobody wakes them. It is an easy job. They are made of rust."],
+        ["Yours still walks. Tell it that its brothers sleep well here."]
+      ],
+      "after": ["The last giant has his heart back. I stood to attention for an hour. Then I had an itch."]
+    },
+    "sandSailor": {
+      "name": "Dune Jack", "job": "Sand sailor", "voice": 0.9,
+      "look": { "gender": "male", "skin": "#b57a50", "hair": "#d0a050", "hairStyle": "long", "beard": "goatee", "hat": "goggles", "hatColor": "#7a4a2c", "top": "#d6c49a", "legs": "#6a5a44", "wear": ["sash", "cape"], "cloth": "#3a8a8a", "hold": "spyglass", "pose": "raise" },
+      "says": [
+        ["My ship is the fastest in the whole desert! It is also the only one. And it is stuck."],
+        ["Sailing on sand is like sailing on water. Only that you hear a terrible noise all the time."],
+        ["If you see a wave made of sand, turn left. No, right. One of the two."]
+      ],
+      "after": ["A heart that still turns? Put it into my ship! No? A pity."]
+    },
+    "storyteller": {
+      "name": "Mother Tale", "job": "Storyteller", "voice": 0.95,
+      "look": { "gender": "female", "skin": "#7d4e34", "hair": "#cfc8bc", "hairStyle": "long", "top": "#a0522d", "legs": "#5a3626", "wear": ["robe", "scarf"], "cloth": "#a85a34", "hold": "staff", "pose": "raise" },
+      "says": [
+        ["Long ago the giants built the mountains, because they wanted something to sit on."],
+        ["Then came the great silence. One after the other they lay down in the sand, and nobody knows why. I say they were tired."],
+        ["But one of them, the smallest, painted herself red and flew away. Yes. I think you have met."]
+      ],
+      "after": ["And in the end somebody came and gave the last giant his heart back. You see? Now the story has an ending."]
+    },
+    "treasureHunter": {
+      "name": "Goldie Locke", "job": "Treasure hunter", "voice": 1.3,
+      "look": { "gender": "female", "skin": "#e0b08c", "hair": "#e4bc54", "hairStyle": "long", "hat": "bowler", "hatColor": "#6a4a2c", "top": "#5a7a5a", "legs": "#6a4c34", "wear": ["sash", "backpack"], "cloth": "#8a5a30", "hold": "shovel", "pose": "work" },
+      "says": [
+        ["Pssst! X marks the spot. The problem is that I made all the X myself, and now I cannot remember which is the real one."],
+        ["I have found a spoon, a boot, and another boot. If this goes on, I will have a whole person soon."],
+        ["You did not see me here. And if you did, I was digging a well."]
+      ],
+      "after": ["A glowing cog, right next to the helmet?! I dug there! I dug THERE! One metre to the left!"]
+    },
+
+    "dockMaster": {
+      "name": "Mister Bollard", "job": "Dock master", "voice": 0.85,
+      "look": { "gender": "male", "skin": "#d2a07e", "hair": "#5a4030", "hairStyle": "swept", "beard": "full", "hat": "captain", "hatColor": "#26344a", "top": "#26344a", "legs": "#23262e", "wear": ["coat"], "cloth": "#2c3c56", "hold": "book", "pose": "hold" }
+    },
+    "lighthouseKeeper": {
+      "name": "Beacon Bess", "job": "Lighthouse keeper", "voice": 1.0,
+      "look": { "gender": "female", "skin": "#e0b698", "hair": "#c8c2b8", "hairStyle": "curly", "hat": "rainhat", "hatColor": "#d6a82c", "top": "#d6a82c", "legs": "#3f4a58", "wear": ["coat"], "cloth": "#dcb03a", "hold": "lantern", "pose": "raise" },
+      "says": [
+        ["The light goes round and round. I go round and round. Now and then we meet."],
+        ["Your giant walked past my lamp last night. In the fog. In three villages they still talk about the shadow."],
+        ["Four hundred steps, and I always forget my tea at the bottom."]
+      ],
+      "after": ["I saw crates fly out of the sea. I put my glasses on. I still saw it."]
+    },
+    "oldCaptain": {
+      "name": "Captain Saltbeard", "job": "Old captain", "voice": 0.65,
+      "look": { "gender": "male", "skin": "#b8805c", "hair": "#e6e2da", "hairStyle": "long", "beard": "full", "hat": "captain", "hatColor": "#e6e0d0", "top": "#3a4a6a", "legs": "#2c3240", "wear": ["coat", "scarf"], "cloth": "#34466a", "hold": "spyglass", "pose": "hold" },
+      "says": [
+        ["That battleship out there? She was mine. I only wanted to park."],
+        ["In my day we had no giants. We had one tall man called Steve, and that had to do."],
+        ["The sea takes, and the sea gives. Mostly it takes. I have lost eleven hats."]
+      ],
+      "after": ["Crates from the deep! While you are at it, did you see a ship's bell? A piano? My hats?"]
+    },
+    "netMender": {
+      "name": "Knotty Nell", "job": "Net mender", "voice": 1.15,
+      "look": { "gender": "female", "skin": "#8a583c", "hair": "#2a201c", "hairStyle": "ponytail", "hat": "rainhat", "hatColor": "#4a6a5a", "top": "#6a7a8a", "legs": "#4a4e58", "wear": ["skirt", "apron"], "cloth": "#4c6a78", "hold": "net", "pose": "work" },
+      "says": [
+        ["A net is just a lot of holes, tied together. I sell very good holes."],
+        ["Something very large walked through this one. It had a heel. I am not saying any names."],
+        ["Over, under, through, and pull. That is how I made my nets, my socks and my roof."]
+      ],
+      "after": ["The dock master gave you his knot? I taught him that one! He never says so."]
+    },
+    "fishwife": {
+      "name": "Marta Mackerel", "job": "Fishwife", "voice": 1.1,
+      "look": { "gender": "female", "skin": "#eac0a4", "hair": "#a8502a", "hairStyle": "curly", "hat": "turban", "hatColor": "#b0433a", "top": "#b8c4cc", "legs": "#5a606a", "wear": ["skirt", "apron"], "cloth": "#dfe2dc", "pose": "hips" },
+      "says": [
+        ["FRESH FISH! Oh, sorry. That is my indoor voice."],
+        ["They are so fresh that one of them hit me this morning. With his own hand! Fin! You know what I mean!"],
+        ["NO, YOU MAY NOT SMELL IT FIRST. That is how you know that it is honest fish."]
+      ],
+      "after": ["UMBRELLAS! Three crates of UMBRELLAS! And I thought they were full of LEMONS!"]
+    },
+    "stowaway": {
+      "name": "Nobody at All", "job": "Stowaway", "voice": 1.5,
+      "look": { "gender": "female", "skin": "#d8a888", "hair": "#3a2a20", "hairStyle": "long", "hat": "hood", "hatColor": "#5a5648", "top": "#6a6452", "legs": "#4a463c", "wear": ["cape"], "cloth": "#5a5648", "pose": "shiver", "size": 0.8 },
+      "says": [
+        ["You cannot see me. I am a crate."],
+        ["I am going to the end of the world! The ship has not moved for nine years, but any day now."],
+        ["Is there room in your giant? I am small. I can be quiet. I can be a lever!"]
+      ],
+      "after": ["Did you look INTO the crates? No? Good. I mean, why do you ask?"]
+    },
+    "diver": {
+      "name": "Bubbles", "job": "Diver", "voice": 0.75,
+      "look": { "gender": "male", "skin": "#c08a68", "hair": "#4a3426", "hairStyle": "bald", "beard": "moustache", "hat": "helmet", "hatColor": "#c08a4a", "top": "#8a7048", "legs": "#7a6442", "wear": ["plates"], "cloth": "#b07a44", "pose": "fold" },
+      "says": [
+        ["Blub. Excuse me, a habit."],
+        ["Down there it is dark, cold and quiet. Up here it is dark, cold and loud. I prefer down there."],
+        ["I once saw a foot down there that was as big as a boat. Yesterday it was. Was that you?"]
+      ],
+      "after": ["You got all three crates? In ONE go? I have been carrying up one umbrella at a time."]
+    },
+    "umbrellaSeller": {
+      "name": "Dry Dennis", "job": "Umbrella seller", "voice": 1.2,
+      "look": { "gender": "male", "skin": "#e6bc9e", "hair": "#6a5040", "hairStyle": "swept", "beard": "goatee", "hat": "tophat", "hatColor": "#2f2a34", "top": "#6a3a5a", "legs": "#3a3440", "wear": ["coat"], "cloth": "#59344f", "hold": "umbrella", "pose": "raise" },
+      "says": [
+        ["Umbrellas! Umbrellas! It has rained here for eleven years, and I am the richest man in town!"],
+        ["For your giant I have a special model. It used to be a circus tent."],
+        ["The sun? Do not say that word here. I have a family!"]
+      ],
+      "after": ["You found my delivery! Three crates! Now all I need is even more rain."]
+    },
+
+    "mushroomWitch": {
+      "name": "Granny Truffle", "job": "Mushroom witch", "voice": 1.35,
+      "look": { "gender": "female", "skin": "#c8a688", "hair": "#d8d4cc", "hairStyle": "long", "hat": "witch", "hatColor": "#5a3a7a", "top": "#4a3466", "legs": "#3a2c4a", "wear": ["robe", "scarf"], "cloth": "#503a70", "hold": "staff", "pose": "hold", "size": 0.92 }
+    },
+    "fireflyCatcher": {
+      "name": "Glimmer", "job": "Firefly catcher", "voice": 1.5,
+      "look": { "gender": "female", "skin": "#a8704e", "hair": "#2a1e1a", "hairStyle": "curly", "hat": "goggles", "hatColor": "#3a5a4a", "top": "#4a8a7a", "legs": "#3a4a4a", "wear": ["backpack"], "cloth": "#c9a34a", "hold": "net", "pose": "raise", "size": 0.78 },
+      "says": [
+        ["I catch them, I say hello, and I let them go again. We are all very busy."],
+        ["That one is called Spark, that one is called Spark Two, and that is my lamp."],
+        ["Your giant glows as well! Did somebody catch it once?"]
+      ],
+      "after": ["You caught FIVE light seeds? My record is one. And that was a button."]
+    },
+    "herbalist": {
+      "name": "Moss Greenleaf", "job": "Herbalist", "voice": 0.95,
+      "look": { "gender": "male", "skin": "#d0a07c", "hair": "#7a5a34", "hairStyle": "ponytail", "beard": "full", "top": "#5a7a4a", "legs": "#4a4434", "wear": ["robe", "sash"], "cloth": "#5f7f50", "hold": "flower", "pose": "hold" },
+      "says": [
+        ["This one helps with a cough. This one helps with a cold. And this one is a frog. Sorry, my friend."],
+        ["Blue caps you may touch. Pink caps you may smell. Purple caps you should greet politely."],
+        ["Three leaves a day, and I have not been ill since Tuesday."]
+      ],
+      "after": ["Granny let you live? And she gave you a present? She must like you. Eat this leaf, just to be safe."]
+    },
+    "sleepwalker": {
+      "name": "Dozy Dora", "job": "Sleepwalker", "voice": 0.9,
+      "look": { "gender": "female", "skin": "#edcab2", "hair": "#8a5a34", "hairStyle": "long", "hat": "nightcap", "hatColor": "#8aa4c8", "top": "#d4dce8", "legs": "#c4ccd8", "wear": ["skirt"], "cloth": "#d4dce8", "hold": "lantern", "pose": "raise" },
+      "says": [
+        ["Zzz... no, mother, the giant is not in my bed... it is standing next to it... zzz..."],
+        ["Zzz... two sugars, please... and one mushroom... zzz..."],
+        ["Zzz... I am not asleep... I am only resting my eyes... and my legs... while walking... zzz..."]
+      ],
+      "after": ["Zzz... so many little lights... in a soup... it hops... zzz..."]
+    },
+    "lanternMaker": {
+      "name": "Wick", "job": "Lantern maker", "voice": 1.05,
+      "look": { "gender": "male", "skin": "#94603e", "hair": "#3a2a22", "hairStyle": "swept", "beard": "goatee", "hat": "flatcap", "hatColor": "#3a4a6a", "top": "#7a6a9a", "legs": "#3a3a4a", "wear": ["apron"], "cloth": "#5a4434", "hold": "lantern", "pose": "hold" },
+      "says": [
+        ["Selling lanterns in a forest that glows. I know. My wife also says so."],
+        ["The trick is a bit of moss, a bit of glass, and one firefly who works for free."],
+        ["I made one for your giant. It is so big that I live in it now."]
+      ],
+      "after": ["The whole pot of Granny is glowing! She is taking my customers. Both of them."]
+    },
+    "mossCollector": {
+      "name": "Softfoot Sam", "job": "Moss collector", "voice": 0.85,
+      "look": { "gender": "male", "skin": "#dcb090", "hair": "#6a7a4a", "hairStyle": "curly", "beard": "full", "hat": "hood", "hatColor": "#4a6a4a", "top": "#5a6a44", "legs": "#4a4a38", "wear": ["cape", "backpack"], "cloth": "#4a6a44", "pose": "fold" },
+      "says": [
+        ["Feel this one. No, not that one. That one is my lunch."],
+        ["I have collected two hundred kinds of moss. My house is very soft. I have not found the door for a week."],
+        ["Moss grows on whoever stands still. Look at my left shoe. That is six years of work."]
+      ],
+      "after": ["You jumped on the caps? With a GIANT? The moss up there must be flat. Flat moss! That is a new kind!"]
+    },
+
+    "arenaMaster": {
+      "name": "Maximus Grande", "job": "Arena master", "voice": 0.8,
+      "look": { "gender": "male", "skin": "#c08a62", "hair": "#1f1816", "hairStyle": "swept", "beard": "moustache", "hat": "tophat", "hatColor": "#8a1f24", "top": "#8a1f24", "legs": "#2a2428", "wear": ["coat", "sash"], "cloth": "#9a262a", "hold": "horn", "pose": "raise" }
+    },
+    "champion": {
+      "name": "Brutus the Kind", "job": "Retired champion", "voice": 0.6,
+      "look": { "gender": "male", "skin": "#8a5a3c", "hair": "#cfc9be", "hairStyle": "bald", "beard": "full", "top": "#9a7a54", "legs": "#5a4636", "wear": ["plates", "cape"], "cloth": "#a8823c", "pose": "fold", "size": 1.16 },
+      "says": [
+        ["I won here nineteen times. Then I discovered gardening."],
+        ["Listen to me, young friend. In the third wave you should duck. In the fourth as well. In the fifth you should pray."],
+        ["The hardest opponent is the one in the mirror. I broke eleven mirrors."]
+      ],
+      "after": ["All five waves. You remind me of myself. Only that you are smaller. And sit in a machine. And I did not."]
+    },
+    "announcer": {
+      "name": "Loud Louise", "job": "Announcer", "voice": 1.2,
+      "look": { "gender": "female", "skin": "#e8bc9c", "hair": "#c4562c", "hairStyle": "curly", "hat": "bowler", "hatColor": "#2f3a5a", "top": "#d8b040", "legs": "#3a3a4a", "wear": ["coat"], "cloth": "#2f4a7a", "hold": "horn", "pose": "raise" },
+      "says": [
+        ["LADIES AND GENTLEMEN! On my left: YOU! On my right: ALSO YOU, IF YOU TURN AROUND!"],
+        ["And now... they take a STEP! And ANOTHER step! What a performance!"],
+        ["I announce everything. This morning I announced my breakfast. It was an egg. The crowd went wild."]
+      ],
+      "after": ["THE WINNER OF ALL FIVE WAVES IS STANDING RIGHT IN FRONT OF ME! They look TIRED! But HAPPY!"]
+    },
+    "betTaker": {
+      "name": "Slick Vic", "job": "Bet taker", "voice": 1.1,
+      "look": { "gender": "male", "skin": "#d9a884", "hair": "#241c1a", "hairStyle": "swept", "beard": "goatee", "hat": "bowler", "hatColor": "#3a4a3a", "top": "#4a6a4a", "legs": "#3a3a34", "wear": ["sash"], "cloth": "#c8a038", "hold": "book", "pose": "hold" },
+      "says": [
+        ["Ten to one that you fall over. Nothing personal. I have children."],
+        ["I take bets on everything. The weather, the waves, the price of sausages. I have lost all of them."],
+        ["Between you and me: always bet on the big red one."]
+      ],
+      "after": ["You WON? Do you know what that costs me? Do you? No, really, I cannot count that far."]
+    },
+    "snackSeller": {
+      "name": "Crumble", "job": "Snack seller", "voice": 1.3,
+      "look": { "gender": "female", "skin": "#9a643f", "hair": "#2a1c18", "hairStyle": "ponytail", "hat": "flatcap", "hatColor": "#c43a34", "top": "#e4dcc6", "legs": "#6a4a3a", "wear": ["skirt", "apron"], "cloth": "#c84a3c", "hold": "cup", "pose": "raise" },
+      "says": [
+        ["Nuts! Popcorn! Popcorn with nuts! Nuts with popcorn!"],
+        ["When the fight is good, nobody eats. When the fight is bad, everybody eats. So take your time in there, please."],
+        ["Careful, the popcorn is still popping. That bucket has a mind of its own."]
+      ],
+      "after": ["Everybody forgot to eat when you won! I am ruined! It was wonderful!"]
+    },
+    "armorPolisher": {
+      "name": "Shiny Pete", "job": "Armor polisher", "voice": 1.0,
+      "look": { "gender": "male", "skin": "#e4b898", "hair": "#b8803c", "hairStyle": "curly", "beard": "moustache", "top": "#7a8a9a", "legs": "#4a4a54", "wear": ["apron"], "cloth": "#b8bcc0", "hold": "brush", "pose": "work" },
+      "says": [
+        ["I can see my face in this helmet! And in the shield! And in your forehead."],
+        ["Your giant has two hundred square metres of armor. I have one brush. We should talk."],
+        ["A clean sword does not cut better. But you lose with style."]
+      ],
+      "after": ["Champion! Stand still! There is a scratch on you. Two hundred scratches. Give me a week."]
+    },
+    "rookie": {
+      "name": "Trembling Tim", "job": "Nervous rookie", "voice": 1.4,
+      "look": { "gender": "male", "skin": "#edc8ae", "hair": "#d09a4a", "hairStyle": "swept", "hat": "helmet", "hatColor": "#8a8e96", "top": "#6a4a3a", "legs": "#5a4c40", "wear": ["plates"], "cloth": "#8a8e96", "hold": "sword", "pose": "shiver" },
+      "says": [
+        ["It is my first fight today. It was also my first fight yesterday. And last week. I always forget something at home."],
+        ["Is it true that they are bigger than houses? No, do not tell me. Do tell me. No!"],
+        ["My mum made this helmet. It is a pot. She wants it back on Sunday."]
+      ],
+      "after": ["You beat ALL of them? Then there are none left for me! What a pity! Oh, what a pity! Hooray!"]
+    },
+    "superfan": {
+      "name": "Bella Bravo", "job": "Superfan", "voice": 1.5,
+      "look": { "gender": "female", "skin": "#7a4a30", "hair": "#c43a5a", "hairStyle": "ponytail", "top": "#c43a34", "legs": "#3a3444", "wear": ["scarf", "sash"], "cloth": "#e4b83c", "hold": "flag", "pose": "wave" },
+      "says": [
+        ["GO! GO! GO! Oh, it has not started yet? I am only warming up!"],
+        ["I have slept in front of this gate for three weeks. I have the best place! In a queue of one!"],
+        ["Can I have your autograph? On my flag? On my shoe? On the other shoe?"]
+      ],
+      "after": ["I SAW IT! I SAW ALL OF IT! I have no voice left! CAN YOU HEAR HOW I HAVE NO VOICE LEFT?"]
+    }
+  }
+}

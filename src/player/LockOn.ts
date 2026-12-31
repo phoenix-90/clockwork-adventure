@@ -5,6 +5,8 @@ import type { PhysicsWorld } from '../physics/PhysicsWorld';
 /** Someone the camera can lock on to. */
 export interface Lockable {
   readonly alive: boolean;
+  /** True while it looks like a harmless thing. */
+  readonly disguised?: boolean;
   readonly position: Vector3;
   readonly hitBox: { readonly center: Vector3 };
   /** Smoothed position for drawing. Without it, `position` is good enough. */
@@ -111,7 +113,7 @@ export class LockOn {
     let best: Lockable | null = null;
     let lowest = Infinity;
     for (const other of this.everyone) {
-      if (!other.alive || other === this.target) continue;
+      if (!other.alive || other.disguised || other === this.target) continue;
       const { center } = other.hitBox;
       const offset = center.clone().sub(eyes);
       const distance = offset.length();

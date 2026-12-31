@@ -1,0 +1,160 @@
+{
+  "end": [0, 0, -39],
+
+  "boxes": [
+    { "note": "boatyard: first pier", "at": [0, -0.4, -2.525], "size": [10, 0.4, 4.95], "material": "drift wood" },
+    { "solid": false, "at": [-4.8, -0.75, -2.525], "size": [0.4, 0.36, 4.85], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -4.8], "size": [9.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [4.8, -0.75, -2.525], "size": [0.4, 0.36, 4.85], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -0.25], "size": [9.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [-4.05, 3.1, -4.2], "size": [0.9, 0.1, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [-3.7, 2.3, -4.2], "size": [0.42, 0.6, 0.42], "material": "lantern" },
+    { "note": "boatyard: slipway", "at": [0, -0.4, -28.7], "size": [18, 0.4, 20.6], "material": "drift wood" },
+    { "solid": false, "at": [-8.8, -0.75, -28.7], "size": [0.4, 0.36, 20.5], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -38.8], "size": [17.9, 0.36, 0.4], "material": "dark wood" },
+    { "solid": false, "at": [8.8, -0.75, -28.7], "size": [0.4, 0.36, 20.5], "material": "dark wood" },
+    { "solid": false, "at": [0, -0.75, -18.6], "size": [17.9, 0.36, 0.4], "material": "dark wood" },
+    { "at": [-2.2, 0, -31.6], "size": [4, 0.8, 0.5], "material": "dark wood" },
+    { "at": [-2.2, 0, -28.4], "size": [4, 0.8, 0.5], "material": "dark wood" },
+    { "at": [-2.2, 0, -25.2], "size": [4, 0.8, 0.5], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, 12], "at": [-4.6, 3.4, -24.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, 12], "at": [-4.6, 3.4, -26.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, 12], "at": [-4.6, 3.4, -28.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, 12], "at": [-4.6, 3.4, -30.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, -12], "at": [0.2, 3.4, -24.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, -12], "at": [0.2, 3.4, -26.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, -12], "at": [0.2, 3.4, -28.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "solid": false, "turn": [0, 0, -12], "at": [0.2, 3.4, -30.6], "size": [0.2, 1.6, 0.2], "material": "dark wood" },
+    { "at": [1.2, 0, -24.4], "size": [0.4, 7.4, 0.8], "material": "dark wood" },
+    { "at": [8.75, 0, -24.4], "size": [0.4, 7.4, 0.8], "material": "dark wood" },
+    { "at": [5, 7.4, -24.4], "size": [8.6, 0.6, 1], "material": "dark wood" },
+    { "at": [1.2, 0, -30.6], "size": [0.4, 7.4, 0.8], "material": "dark wood" },
+    { "at": [8.75, 0, -30.6], "size": [0.4, 7.4, 0.8], "material": "dark wood" },
+    { "at": [5, 7.4, -30.6], "size": [8.6, 0.6, 1], "material": "dark wood" },
+    { "note": "boatyard: timber", "at": [-7, 0, -24.4], "size": [3.8, 1.5, 2.4], "material": "planks" },
+    { "at": [-7, 0, -28], "size": [3.8, 2.8, 4.6], "material": "planks" },
+    { "at": [-7, 0, -31.8], "size": [3.8, 1.4, 2.6], "material": "planks" },
+    { "at": [-7.8, 0, -36.8], "size": [1.4, 1.4, 1.4], "material": "planks" },
+    { "at": [7.8, 0, -36], "size": [1.2, 1.2, 1.2], "material": "copper" },
+    { "note": "boatyard: railings", "at": [-8.85, 0.86, -28.7], "size": [0.14, 0.14, 20.2], "material": "drift wood" },
+    { "at": [-8.85, 0.42, -28.7], "size": [0.09, 0.09, 20.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -38.8], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -36.275], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -33.75], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -31.225], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -28.7], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -26.175], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -23.65], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -21.125], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [-8.85, 0, -18.6], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0.86, -28.7], "size": [0.14, 0.14, 20.2], "material": "drift wood" },
+    { "at": [8.85, 0.42, -28.7], "size": [0.09, 0.09, 20.2], "material": "dark wood" },
+    { "at": [8.85, 0, -38.8], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -36.275], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -33.75], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -31.225], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -28.7], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -26.175], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -23.65], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -21.125], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "at": [8.85, 0, -18.6], "size": [0.2, 1.06, 0.2], "material": "dark wood" },
+    { "note": "boatyard: house of the shipwright", "at": [14, 0, -29], "size": [7, 5, 8], "material": "teal paint" },
+    { "solid": false, "at": [10.58, 0, -32.92], "size": [0.34, 5, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [10.58, 0, -25.08], "size": [0.34, 5, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [17.42, 0, -32.92], "size": [0.34, 5, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [17.42, 0, -25.08], "size": [0.34, 5, 0.34], "material": "dark wood" },
+    { "solid": false, "at": [14, 0, -29], "size": [7.16, 0.3, 8.16], "material": "dark wood" },
+    { "solid": false, "at": [14, 4.7, -29], "size": [7.16, 0.3, 8.16], "material": "dark wood" },
+    { "solid": false, "at": [13.863, 0.95, -33.03], "size": [1.8, 1.6, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [13.863, 1.1, -33.03], "size": [1.5, 1.3, 0.18], "material": "amber window" },
+    { "solid": false, "at": [13.863, 0.95, -24.97], "size": [1.8, 1.6, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [13.863, 1.1, -24.97], "size": [1.5, 1.3, 0.18], "material": "amber window" },
+    { "solid": false, "at": [17.53, 0.95, -27.706], "size": [0.1, 1.6, 1.8], "material": "dark wood" },
+    { "solid": false, "at": [17.53, 1.1, -27.706], "size": [0.18, 1.3, 1.5], "material": "amber window" },
+    { "solid": false, "at": [7.85, 3.1, -19.4], "size": [0.9, 0.1, 0.1], "material": "dark wood" },
+    { "solid": false, "at": [7.5, 2.3, -19.4], "size": [0.42, 0.6, 0.42], "material": "lantern" }
+  ],
+
+  "cylinders": [
+    { "solid": false, "at": [-4.65, -9, -4.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-4.65, -9, -0.4], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [0, -9, -4.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [0, -9, -0.4], "radius": 0.219, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [4.65, -9, -4.65], "radius": 0.247, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [4.65, -9, -0.4], "radius": 0.21, "height": 8.6, "material": "dark wood" },
+    { "at": [-4.4, 0, -4.2], "radius": 0.1, "height": 3.3, "material": "dark wood" },
+    { "solid": false, "at": [-8.65, -9, -38.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-8.65, -9, -32.017], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-8.65, -9, -25.383], "radius": 0.228, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-8.65, -9, -18.75], "radius": 0.253, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-2.883, -9, -38.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-2.883, -9, -18.75], "radius": 0.26, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [2.883, -9, -38.65], "radius": 0.247, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [2.883, -9, -18.75], "radius": 0.276, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [8.65, -9, -38.65], "radius": 0.223, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [8.65, -9, -32.017], "radius": 0.242, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [8.65, -9, -25.383], "radius": 0.25, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [8.65, -9, -18.75], "radius": 0.263, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [-7.8, 0.9, -28], "radius": 0.32, "height": 4.4, "turn": [90, 0, 0], "material": "dark wood" },
+    { "solid": false, "at": [-7, 0.9, -28], "radius": 0.32, "height": 4.4, "turn": [90, 0, 0], "material": "dark wood" },
+    { "solid": false, "at": [-6.2, 0.9, -28], "radius": 0.32, "height": 4.4, "turn": [90, 0, 0], "material": "dark wood" },
+    { "solid": false, "at": [10.85, -9, -32.65], "radius": 0.2, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [10.85, -9, -25.35], "radius": 0.279, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [17.15, -9, -32.65], "radius": 0.225, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [17.15, -9, -25.35], "radius": 0.219, "height": 8.6, "material": "dark wood" },
+    { "solid": false, "at": [11.62, 5, -27.551], "radius": 0.28, "height": 2.8, "material": "copper" },
+    { "solid": false, "at": [11.62, 7.8, -27.551], "radius": 0.4, "height": 0.35, "material": "dark bronze" },
+    { "at": [8.2, 0, -19.4], "radius": 0.1, "height": 3.3, "material": "dark wood" },
+    { "solid": false, "at": [12, -3.2, -11], "radius": 0.09, "height": 5.4, "material": "dark wood" }
+  ],
+
+  "tapers": [
+    { "solid": false, "at": [-3.7, 2.9, -4.2], "size": [0.6, 0.24, 0.6], "top": [0.1, 0.1], "material": "brass" },
+    { "turn": [0, 0, -0.9], "at": [14, 4.9, -29], "size": [8.5, 1.5, 9.5], "top": [4.2, 4.8], "material": "rose copper" },
+    { "solid": false, "turn": [0, 0, -1.439], "at": [13.955, 6.3, -29], "size": [4.34, 1.7, 4.96], "top": [0.4, 2.4], "material": "rose copper" },
+    { "solid": false, "at": [7.5, 2.9, -19.4], "size": [0.6, 0.24, 0.6], "top": [0.1, 0.1], "material": "brass" },
+    { "solid": false, "turn": [0, -20, 0], "at": [12.1, -1.6, -11], "size": [0.1, 3.4, 2.6], "top": [0.06, 0.2], "material": "red canvas" }
+  ],
+
+  "lamps": [
+    { "at": [-3.7, 2.6, -4.2], "color": "#ffb860", "brightness": 1.3, "range": 18 },
+    { "at": [7.5, 2.6, -19.4], "color": "#ffb860", "brightness": 1.3, "range": 18 }
+  ],
+
+  "lifts": [
+    { "note": "boatyard: pontoons on the waves", "at": [-1.4, -2.5, -7.6], "to": [-1.4, -0.9, -7.6], "size": [3.4, 0.5, 3.2], "time": 1.9, "pause": 0.1, "material": "planks" },
+    { "at": [1.4, -2.5, -11.6], "to": [1.4, -0.9, -11.6], "size": [3.4, 0.5, 3.2], "time": 2.3, "pause": 0.1, "material": "planks" },
+    { "at": [-1.2, -2.5, -15.6], "to": [-1.2, -0.9, -15.6], "size": [3.4, 0.5, 3.2], "time": 2.1, "pause": 0.1, "material": "planks" }
+  ],
+
+  "hulls": [
+    { "note": "boatyard: boat that is not finished", "at": [-2.2, 0.7, -28], "size": [5, 3, 9], "bow": 3.4, "material": "drift wood", "trim": "dark wood" },
+    { "at": [-13, -3.75, -12], "size": [2.2, 1.3, 3.6], "bow": 1.5, "material": "drift wood", "trim": "dark wood", "turn": [0, 30, 0], "solid": false },
+    { "at": [12, -3.75, -11], "size": [2.2, 1.3, 3.6], "bow": 1.5, "material": "drift wood", "trim": "dark wood", "turn": [0, -20, 0], "solid": false }
+  ],
+
+  "hammers": [
+    { "note": "boatyard: hammers that bend the planks", "at": [5, 0, -24.4], "size": [7, 2.2, 2.4], "material": "iron", "rise": 4.2, "hangsFrom": 7.4, "every": 2.8, "delay": 0, "damage": 30 },
+    { "at": [5, 0, -30.6], "size": [7, 2.2, 2.4], "material": "iron", "rise": 4.2, "hangsFrom": 7.4, "every": 2.8, "delay": 1.3, "damage": 30 }
+  ],
+
+  "cogs": [
+    { "at": [8.2, 6.4, -23.6], "radius": 0.9, "teeth": 10, "thickness": 0.2, "turn": [0, 0, 0], "spin": 30, "material": "brass" },
+    { "at": [8.2, 6.4, -29.8], "radius": 0.9, "teeth": 10, "thickness": 0.2, "turn": [0, 0, 0], "spin": -30, "material": "brass" },
+    { "at": [10.25, 3.4, -29], "radius": 1.7, "teeth": 14, "thickness": 0.204, "turn": [0, 90, 0], "spin": 14, "material": "brass" }
+  ],
+
+  "smoke": [
+    { "at": [11.62, 8.4, -27.551], "push": [2.4, 4.6, 1], "size": 1.1 }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -20.6], "radius": 2.6 },
+    { "at": [0, 0, -36.6], "radius": 2.4 }
+  ],
+
+  "enemies": [
+    { "note": "boatyard", "kind": "gull", "at": [-5, 6, -13] },
+    { "note": "boatyard: climbs out of the water beside the pontoons", "kind": "diver", "at": [-5, 1, -20.6], "hides": [-5, -3.2, -16.6] }
+  ]
+}

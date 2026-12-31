@@ -103,6 +103,14 @@ export class PhysicsWorld {
     this.addSolid(shape, center, rotation);
   }
 
+  /** Like `addHull`, for a piece of a floor that can disappear. */
+  addPiece(points: readonly Vector3[], center: Vector3, rotation: Quaternion): SolidPiece {
+    const shape = RAPIER.ColliderDesc.convexHull(new Float32Array(points.flatMap((point) => point.toArray())));
+    if (!shape) throw new Error('These points do not make a solid shape');
+    const collider = this.addSolid(shape, center, rotation);
+    return { setSolid: (solid) => collider.setEnabled(solid) };
+  }
+
   /**
    * Adds a box that is as solid as the walls, but can move. The grappling hook goes along with it
    * if `carriesHook` is set, and lets go otherwise.
@@ -237,13 +245,18 @@ export class PhysicsWorld {
     this.world.step();
   }
 
-  private addSolid(shape: RAPIER.ColliderDesc, center: Vector3, rotation: Quaternion): void {
+  private addSolid(shape: RAPIER.ColliderDesc, center: Vector3, rotation: Quaternion): RAPIER.Collider {
     shape.setTranslation(center.x, center.y, center.z).setRotation(rotation);
-    this.world.createCollider(shape.setCollisionGroups(collisionGroups(LEVEL)));
+    return this.world.createCollider(shape.setCollisionGroups(collisionGroups(LEVEL)));
   }
 }
 
-/** An upright part of the level that can move, such as a door or a lift. */
+/** A part of the level that can be taken away. */
+export interface SolidPiece {
+  setSolid(solid: boolean): void;
+}
+
+/** A part of the level that can move, such as a door, a lift or the hand of a clock. */
 export class MovingBox {
   readonly center = new Vector3();
 
@@ -254,9 +267,11 @@ export class MovingBox {
     readonly carriesHook: boolean,
   ) {}
 
-  moveTo(center: Vector3): void {
+  /** Without a rotation it stays turned as it is, which is upright at first. */
+  moveTo(center: Vector3, rotation?: Quaternion): void {
     this.center.copy(center);
     this.body.setTranslation(center, true);
+    if (rotation) this.body.setRotation(rotation, true);
   }
 
   setSolid(solid: boolean): void {

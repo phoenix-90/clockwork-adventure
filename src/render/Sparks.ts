@@ -55,11 +55,13 @@ export class Sparks {
     this.update(0);
   }
 
-  burst(point: Vector3, color: string, count: number, speed: number): void {
+  /** `drift` is a speed that all of them have together, such as for a jet of fire. */
+  burst(point: Vector3, color: string, count: number, speed: number, drift?: Vector3): void {
     for (let i = 0; i < count; i++) {
       const spark = this.sparks[this.next];
       spark.position.copy(point);
       spark.velocity.randomDirection().multiplyScalar(speed * (0.4 + Math.random() * 0.6));
+      if (drift) spark.velocity.add(drift);
       spark.secondsLeft = this.style.lifetime * (0.5 + Math.random() * 0.5);
       this.mesh.setColorAt(this.next, new Color(color));
       this.next = (this.next + 1) % this.capacity;

@@ -15,6 +15,18 @@ const EXAMPLES: [label: string, weaponId: WeaponId, onEnemy: boolean][] = [
   ['Gauntlet', 'gauntlet', false],
   ['Hammer', 'hammer', false],
   ['Cannon', 'cannon', false],
+  ['Saws', 'saws', false],
+  ['Chain', 'chain', false],
+  ['Revolver', 'revolver', false],
+  ['Thrower', 'thrower', false],
+  ['Bombs', 'bombs', false],
+  ['Wrench', 'wrench', false],
+  ['Bow', 'bow', false],
+  ['Umbrella', 'umbrella', false],
+  ['Lance', 'lance', false],
+  ['Magnet', 'magnet', false],
+  ['Fists', 'fists', false],
+  ['Gramophone', 'gramophone', false],
   ['You would hit', 'rifle', true],
 ];
 

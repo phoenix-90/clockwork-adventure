@@ -15,6 +15,8 @@ const PLATE_HEIGHTS = [-0.1, 0.3] as const;
 const BUTTON_SIZE = new Vector3(0.8, 0.8, 0.32);
 /** Keeps the hit box off the wall, or the wall would block the sword from reaching its back. */
 const GAP_TO_WALL = 0.05;
+/** Width and depth of a lever, and its height. */
+const LEVER_SIZE = new Vector3(1.3, 2.1, 1.3);
 
 /** Something that is on or off. If it has a time, it turns itself off. */
 export abstract class Switch {
@@ -75,23 +77,16 @@ export class Plate extends Switch {
 }
 
 /** Is turned on by any hit from the player's weapons. */
-export class Button extends Switch implements Hittable {
+abstract class Hit extends Switch implements Hittable {
   readonly alive = true;
   readonly isMachine = false;
   readonly ignoresSlams = true;
   readonly hitBox: HitBox;
 
-  constructor(data: SwitchData, battlefield: Battlefield) {
+  constructor(data: SwitchData, battlefield: Battlefield, size: Vector3, middle: Vector3) {
     super(data, battlefield.events);
-    const { at, turn = 0 } = data;
-    // Hit boxes cannot be turned, so a button that faces sideways swaps width and depth.
-    const angle = MathUtils.degToRad(turn);
-    const facing = new Vector3(Math.sin(angle), 0, Math.cos(angle));
-    const size = BUTTON_SIZE.clone();
-    if (Math.abs(facing.x) > Math.abs(facing.z)) size.set(size.z, size.y, size.x);
-
     this.hitBox = battlefield.physics.addHitBox(size);
-    this.hitBox.moveTo(toVector(at).addScaledVector(facing, GAP_TO_WALL + BUTTON_SIZE.z / 2));
+    this.hitBox.moveTo(middle);
     battlefield.add(this);
   }
 
@@ -101,5 +96,27 @@ export class Button extends Switch implements Hittable {
 
   takeHit(_damage: number, _push: Vector3, attacker: Attacker = 'player'): void {
     if (attacker === 'player') this.turnOn();
+  }
+}
+
+/** It is on a wall. */
+export class Button extends Hit {
+  readonly feelsBombs = true;
+
+  constructor(data: SwitchData, battlefield: Battlefield) {
+    const { at, turn = 0 } = data;
+    // Hit boxes cannot be turned, so a button that faces sideways swaps width and depth.
+    const angle = MathUtils.degToRad(turn);
+    const facing = new Vector3(Math.sin(angle), 0, Math.cos(angle));
+    const size = BUTTON_SIZE.clone();
+    if (Math.abs(facing.x) > Math.abs(facing.z)) size.set(size.z, size.y, size.x);
+    super(data, battlefield, size, toVector(at).addScaledVector(facing, GAP_TO_WALL + BUTTON_SIZE.z / 2));
+  }
+}
+
+/** A big lever that stands on the floor. */
+export class Lever extends Hit {
+  constructor(data: SwitchData, battlefield: Battlefield) {
+    super(data, battlefield, LEVER_SIZE, toVector(data.at).setY(data.at[1] + LEVER_SIZE.y / 2));
   }
 }

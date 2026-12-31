@@ -1,17 +1,22 @@
 import { Vector3 } from 'three';
-import { strikeOf } from './hammerPose';
-import type { SteamHammer } from './SteamHammer';
-import { SwingTrail } from './SwingTrail';
+import { strikeOf, type HammerState } from './hammerPose';
+import { SwingTrail, type TrailLook } from './SwingTrail';
 
 const TRAIL_SECONDS = 0.09;
 
-/** The hot streak behind the rocket of the hammer when it comes down. */
+/** The part that leaves light, seen from the grip. */
+export type TrailEnds = Pick<TrailLook, 'inner' | 'outer'>;
+const ROCKET: TrailEnds = { inner: new Vector3(0, 0.25, -0.8), outer: new Vector3(0, 0.25, -1.02) };
+
+/** The hot streak behind the rocket of the hammer when it comes down, and behind the wrench. */
 export class HammerTrail extends SwingTrail {
-  constructor(private readonly hammer: SteamHammer) {
+  constructor(
+    private readonly hammer: HammerState,
+    ends = ROCKET,
+  ) {
     super({
       color: hammer.tuning.color,
-      inner: new Vector3(0, 0.25, -0.8),
-      outer: new Vector3(0, 0.25, -1.02),
+      ...ends,
       innerLight: 0.25,
       outerLight: 0.5,
       seconds: TRAIL_SECONDS,
