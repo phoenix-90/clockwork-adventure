@@ -22,7 +22,7 @@ describe('the clocktower', () => {
     const kinds = new Set([room, ...Object.values(pieces)].flatMap(({ enemies = [] }) => enemies.map(({ kind }) => kind)));
     expect([...kinds].sort()).toEqual(['mouse', 'samurai', 'tallClock']);
     // Nothing waits in these.
-    for (const calm of ['library', 'music-rooms', 'pendulum-hall']) expect(pieces[calm].enemies ?? [], calm).toEqual([]);
+    for (const calm of ['library', 'music-rooms', 'pendulum-hall', 'bedroom']) expect(pieces[calm].enemies ?? [], calm).toEqual([]);
   });
 
   it('is always just as high', () => {
@@ -73,6 +73,41 @@ describe('the clocktower', () => {
       you.go({ to: [-11, -10.4], jump: () => true }, 6, (at) => at.x < -10.4 && landsOn(0)());
     }
     expect(you.lostHealth).toBe(0);
+  });
+
+  it('spring hall: a fall costs nothing', () => {
+    enter('spring-hall');
+    you.standAt(2.8, 4.55, -3.4);
+    you.go({ to: [-4, 0] }, 4, landsOn(0));
+    expect(you.lostHealth).toBe(0);
+  });
+
+  it('chime tower: the door to the stairs is shut until all three bells have rung', () => {
+    enter('chime-tower');
+    you.standAt(10.4, 6.05, 6);
+    for (const bell of ['low chime', 'middle chime']) you.press(bell);
+    you.wait(1.5);
+    expect(() => you.walk(10.4, 2, {}, 2)).toThrow();
+    you.press('high chime');
+    you.wait(1.5);
+    you.walk(10.4, 2);
+  });
+
+  it('elevator shaft: the steam hurts on one side only, and nobody gets stuck below the elevator', () => {
+    enter('elevator-shaft');
+    you.press('elevator button');
+    const elevator = you.lift(0, -0.3, 0);
+    you.go({}, 20, () => you.seen(elevator.center).y > 4);
+    for (const z of [1.4, -1.4]) {
+      you.standAt(0.4, 0.05, z);
+      you.catch(elevator, 0, -0.3, 0);
+      you.follow([-2.4, 0], [-5, 0]);
+      you.go({}, 20, () => you.seen(elevator.center).y > 3);
+      expect(you.lostHealth, `at ${z}`).toBe(0);
+    }
+    you.catch(elevator, 0, -0.3, 0);
+    you.walk(-1, -1.4);
+    you.go({ to: [-1, -1.4] }, 12, () => you.lostHealth > 0);
   });
 
   it('toy works: the stamps hurt, and the belt cannot be left out', () => {

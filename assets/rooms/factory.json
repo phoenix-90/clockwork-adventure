@@ -4,7 +4,7 @@
   "killHeight": -6.4,
   "sky": { "color": "#6b4a34", "light": "#ffeedd", "ground": "#6a4c40", "brightness": 3 },
   "sun": { "from": [16, 34, 12], "color": "#ffcf94", "brightness": 6 },
-  "shuffle": { "from": [0, 0, 61], "pick": { "hall": 3 }, "pieces": { "hall": ["press-hall", "belt-hall", "boiler-hall", "casting-hall", "cog-hall", "store-room"] }, "end": "way-out", "usual": ["press-hall", "belt-hall", "boiler-hall"] },
+  "shuffle": { "from": [0, 0, 61], "pick": { "hall": 7 }, "pieces": { "hall": ["press-hall", "belt-hall", "boiler-hall", "casting-hall", "cog-hall", "store-room", "rolling-mill", "crane-yard", "chimney-hall", "pipe-maze", "canteen"] }, "end": "way-out", "usual": ["press-hall", "belt-hall", "boiler-hall", "store-room", "rolling-mill", "chimney-hall", "crane-yard"] },
 
   "safeZones": [
     { "note": "loading dock, the start", "at": [0, -0.5, 69.2], "size": [17, 8, 14.6] }

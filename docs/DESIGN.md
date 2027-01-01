@@ -450,11 +450,17 @@ assets/       everything meant to be edited without touching code
 - **Every second floor of the temple is turned around, and every second storey of the Skyclock is mirrored,** so that the
   stairs of one end where the next one begins. Clocks are not mirrored (`readable`).
 - **A new mix comes with Play and Retry,** never the same one twice in a row. `Restart` in the menu keeps the rooms, so that you
-  can try the same ones again. The boss bridge is not shuffled.
+  can try the same ones again. The levels that are only a boss are not shuffled.
 - **Each room opens its own way on.** Doors at the end of a level that need all buttons take `@pieces`, which stands for the buttons
   (`opens`) of the rooms of this round.
 - **Programs check the mixes:** `tests/shuffle.test.ts` puts all of them together, and the `*Mixes` tests play through as many as it takes
-  to have every room at every place. `playMixes.ts` has the walking, `tests/routes` the way through each room.
+  for every room to be first, last, and at an odd and at an even place (`coveringMixes`), because most levels have more than a million
+  mixes. `playMixes.ts` has the walking, `tests/routes` the way through each room.
+- **Only the 16 lamps nearest to you shine** (`src/world/LampLights.ts`). Each real light costs time for everything that is drawn, and
+  the Skyclock has about fifty lamps. The others still glow, and they fade in and out where you do not notice it.
+- **Enemies that the fog hides are not drawn** (`EnemiesView.update`). Each one has many small parts, which cost more time than the rooms.
+- **A door that opens upwards needs as much room above it as it is high,** or it sticks out of the floor of the next storey.
+- **Springs are only for show** (`spring` of a lift): the platform on top moves like any other, and the coils are stretched to it.
 - **Rods of hammers end at a ceiling** if the room file says how high it is (`hangsFrom`).
 - **Samples of all levels are in the sandbox,** behind a door on the right of the start. A safe gallery leads to
   a short piece of each level: hammers and belts, two floors of a temple, two airships, a bridge with the boss, a pier with
@@ -467,8 +473,8 @@ assets/       everything meant to be edited without touching code
   on a small island, so that you see all of it before you cross the bridge. The houses (`tools/rooms/townParts.mjs`)
   stand in rows on the walls, with width, depth, colour and windows from repeatable "random" numbers. Higher rows
   stick out further, and some blocks hang out over the edge. Only their walls, roofs and balconies are solid.
-- **The way through the third level is inside the temple.** Its four floors lie around an
-  open middle, so you see where you have been and where you will go: a hall with a hot spring, two of five floors (dojo, machines, garden, theatre, cogs), and the bell loft. The stairs are at the back, the front, and the
+- **The way through the third level is inside the temple.** Its eight floors lie around an
+  open middle, so you see where you have been and where you will go: a hall with a hot spring, six of ten floors (`templeFloors.mjs` and `templeHalls.mjs`), and the bell loft. The stairs are at the back, the front, and the
   back again, so you cross each floor from end to end.
 - **The upper floors have balconies** in openings of the side walls. The shrine with the exit has none, because its
   door has to be the only way in. Whoever falls off is back at the last checkpoint, like after any fall.
@@ -509,7 +515,7 @@ assets/       everything meant to be edited without touching code
 - **Signals pass over the roof every 44 m** (`Signals.ts`), so about every two seconds, and ring a bell before. High beams are just too high
   to jump over without armor.
 - **The gap between the two roofs is a real fall.** The walls there are flush with the floors, because a ledge would be a trap.
-- **The wagons are built from `trainParts.mjs`** and stand in `trainCars.mjs`, the platform, the engine and the station in `express.mjs`, and
+- **The wagons are built from `trainParts.mjs`** and stand in `trainCars.mjs` and `trainCarsMore.mjs`, the platform, the engine and the station in `express.mjs`, and
   the scenery in `trainScenery.mjs`. The windows have their own very clear material, `train glass`.
 - **The inspector and the suitcase** are in `Inspector.ts` and `Suitcase.ts`. The suitcase and the mouse share `Scurrier.ts`. Normal luggage has the
   same size and colours as a sleeping suitcase, so if you change one, change `luggage` in `trainParts.mjs` too.

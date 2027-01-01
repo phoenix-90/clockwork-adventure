@@ -82,6 +82,57 @@ export const village: Record<string, (you: Walker) => void> = {
     you.follow([0, -38], [0, -41.6]);
   },
   'tea-pier': (you) => you.follow([0, -12], [0, -24], [0, -32.6]),
+  'fish-market': (you) => {
+    you.follow([0, -4], [0, -8]);
+    you.go({ to: [0, -17], jump: ({ z }) => z < -10.4 }, 3, ({ y, z }) => z < -15.8 && Math.abs(y) < 0.1);
+    you.follow([0.4, -22], [-1, -26.6], [-2.8, -29], [-1, -32]);
+    const ferry = you.lift(-4, -1.6, -37.5);
+    you.go({}, 12, () => Math.abs(you.seen(ferry.center).x + 1) < 0.6);
+    you.board(ferry, ({ z }) => z < -32.6);
+    you.go({ to: [0, -45], jump: ({ z }) => z < -38.8 }, 3, ({ y, z }) => z < -42.2 && Math.abs(y) < 0.1);
+    you.follow([0, -49.6]);
+  },
+  'sunken-street': (you) => {
+    you.follow([0, -2], [0, -9], [-2, -12.4], [-2, -21.4], [-0.6, -23.6], [7.4, -23.6], [8.4, -28.6]);
+    you.go({ to: [8.4, -35], jump: ({ z }) => z < -29.4 }, 3, ({ y, z }) => z < -33 && Math.abs(y + 0.75) < 0.12);
+    you.follow([8, -37.4]);
+    you.go({ to: [2, -41] }, 3, ({ x, y }) => x < 3.4 && Math.abs(y + 2) < 0.1);
+    you.follow([0, -45], [0, -51.6]);
+  },
+  'rope-works': (you) => {
+    you.follow([0, -3], [0.4, -4.4]);
+    you.climb(2.4, -6, 1.4);
+    you.climb(3.6, -9.2, 2.8);
+    you.climb(1.4, -12, 4.2);
+    you.climb(1, -15.6, 5.4);
+    you.walk(0, -20.8);
+    const [first, second] = [you.lift(-3.4, 5, -25.2), you.lift(3.4, 5, -31)];
+    const x = (floor: typeof first) => you.seen(floor.center).x;
+    you.go({}, 12, () => Math.abs(x(first)) < 1);
+    you.board(first, ({ z }) => z < -21.5);
+    you.go({ to: you.on(first) }, 12, () => Math.abs(x(first) - x(second)) < 1);
+    you.board(second, ({ z }) => z < -26.4);
+    you.go({ to: you.on(second) }, 12, () => Math.abs(x(second)) < 1.6);
+    you.go({ to: [0, -37], jump: ({ z }) => z < -32.2 }, 3, ({ y, z }) => z < -34.8 && Math.abs(y - 5.4) < 0.1);
+    you.follow([0, -42]);
+    you.go({ to: [0, -48] }, 3, ({ y }) => Math.abs(y) < 0.1);
+    you.follow([0, -53.6]);
+  },
+  'water-mill': (you) => {
+    you.follow([0, -3], [0, -4.6]);
+    you.hop([2, 0, -9.6], 0.9);
+    you.hop([-1.8, 0.7, -15.4], 1.2);
+    you.go({ to: [0, -23], jump: ({ z }) => z < -19 }, 4, ({ y, z }) => z < -21.4 && Math.abs(y) < 0.1);
+    you.walk(-3.85, -26.3);
+    you.letSlam({}, -3.85, 0, -28.9);
+    you.walk(-3.85, -31.6, { sprint: true });
+    you.walk(5.6, -33);
+    you.go({ hit: [1, 0, 0] }, 1, () => you.isOn('mill button'));
+    you.walk(0, -33);
+    you.wait(1.5);
+    you.walk(0, -39.6);
+  },
+  bathhouse: (you) => you.follow([0, -10], [0, -28], [0, -36.6]),
   lighthouse: (you) => {
     const [middleX, middleZ] = [0, -26.8];
     const around = (degrees: number): [number, number] => [middleX + Math.cos((degrees * Math.PI) / 180) * 6.4, middleZ - Math.sin((degrees * Math.PI) / 180) * 6.4];

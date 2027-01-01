@@ -9,14 +9,15 @@ import { carpet, cherryTree, drum, foldingScreen, guardian, incenseBurner, mats,
 
 const BOTH_SIDES = [-1, 1];
 const SHOW_ONLY = { solid: false };
-const CEILING = STOREY - SLAB;
+export const FLOOR_CEILING = STOREY - SLAB;
+const CEILING = FLOOR_CEILING;
 const ARRIVAL = stairHole([15, -STOREY, -27.5], -1);
 const STAIRS = { at: [-15, 0, 27.5], climbs: 1 };
 /** How wide the curtains and the machines at the sides are. */
-const SIDE = 12;
+export const SIDE = 12;
 
 /** Builds a floor with everything that all of them have. */
-function templeFloor(name, gong, storey, paint, build, more = {}) {
+export function templeFloor(name, gong, storey, paint, build, more = {}) {
   return piece({ to: [0, STOREY, 0], opens: [gong] }, (room) => {
     storeyShell(room, 0, name, { holes: [ARRIVAL], storey, ...more });
     build(room);
@@ -27,7 +28,7 @@ function templeFloor(name, gong, storey, paint, build, more = {}) {
 }
 
 /** A gong in a frame that stands on the floor. `turn` 0 can be hit by somebody who walks towards -z, 180 by the others. */
-function gongStand(room, [x, y, z], name, turn, note) {
+export function gongStand(room, [x, y, z], name, turn, note) {
   const front = turn === 180 ? -1 : 1;
   for (const side of BOTH_SIDES) room.box([x + side * 1.7, y, z], [0.4, 3.4, 0.4], 'lacquer', side < 0 ? { note } : {});
   room.box([x, y + 3.4, z], [4.6, 0.35, 0.6], 'lacquer');

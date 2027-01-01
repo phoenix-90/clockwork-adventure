@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   type BufferGeometry,
+  CatmullRomCurve3,
   CylinderGeometry,
   Group,
   MathUtils,
@@ -8,6 +9,7 @@ import {
   MeshLambertMaterial,
   type Scene,
   TorusGeometry,
+  TubeGeometry,
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -225,7 +227,7 @@ export class ObstaclesView {
   }
 
   private addLift(lift: Lift): void {
-    const { size, material, balloon, chain } = lift.data;
+    const { at, size, material, balloon, chain, spring } = lift.data;
     const [width, height, depth] = size;
     const group = new Group().add(this.createBox(size, material));
     if (balloon) {
@@ -255,6 +257,18 @@ export class ObstaclesView {
     }
     this.scene.add(group);
     this.updates.push((blend) => group.position.copy(lift.drawPosition(blend)));
+    if (spring) {
+      const foot = at[1] - spring;
+      // As long as it is halfway.
+      const long = (at[1] + lift.data.to[1]) / 2 - foot;
+      const coils = withShadow(new Mesh(springShape(Math.min(width, depth) * 0.36, long), this.materials.get('copper')));
+      this.scene.add(coils);
+      this.updates.push((blend) => {
+        const { x, y, z } = lift.drawPosition(blend);
+        coils.position.set(x, foot, z);
+        coils.scale.y = (y - height / 2 - foot) / long;
+      });
+    }
   }
 
   /** The belt itself, and bars that move along on it. */
@@ -340,6 +354,16 @@ function withShadow(mesh: Mesh): Mesh {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
+}
+
+/** A spring that stands on its origin. */
+function springShape(radius: number, long: number): BufferGeometry {
+  const [turns, perTurn] = [5, 14];
+  const points = Array.from({ length: turns * perTurn + 1 }, (_, i) => {
+    const angle = (i / perTurn) * Math.PI * 2;
+    return new Vector3(Math.cos(angle) * radius, (i / (turns * perTurn)) * long, Math.sin(angle) * radius);
+  });
+  return new TubeGeometry(new CatmullRomCurve3(points), turns * perTurn, 0.09, 6);
 }
 
 function createRope(from: Vector3, to: Vector3): Mesh {

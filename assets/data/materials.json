@@ -51,6 +51,7 @@
   "clock glass": { "texture": "textures/clock-glass.png", "tileSize": 4, "glow": 0.8 },
   "tower bronze": { "texture": "textures/tower-bronze.png", "tileSize": 3 },
   "clock cream": { "texture": "textures/clock-cream.png", "tileSize": 4, "glow": 0.7 },
+  "mirror": { "texture": "textures/mirror.png", "tileSize": 3, "glow": 0.3 },
   "dome glass": { "texture": "textures/dome-glass.png", "tileSize": 4, "glow": 0.3, "opacity": 0.2, "castsShadow": false },
   "cobbles": { "texture": "textures/cobbles.png", "tileSize": 2 },
   "books": { "texture": "textures/books.png", "tileSize": 2 },

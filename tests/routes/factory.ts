@@ -95,5 +95,70 @@ export const factory: Record<string, (you: Walker) => void> = {
     you.walk(0, -48);
   },
   'store-room': (you) => you.follow([0, -4], [-3.4, -10], [-3.4, -28], [0, -32], [0, -37]),
+  'rolling-mill': (you) => {
+    you.walk(0, -6.6);
+    you.letSlam({ to: [0, -6.6] }, 0, 0, -11.6);
+    you.go({ to: [0, -22], sprint: true }, 4, ({ z }) => z < -20.6);
+    you.follow([0, -22.4], [5.6, -23.4]);
+    you.letSlam({ to: [5.6, -23.6] }, 5.6, 0, -29);
+    you.go({ to: [5.6, -40], sprint: true }, 4, ({ z }) => z < -38.6);
+    you.follow([5.6, -40.4], [0, -43], [0, -47]);
+  },
+  'crane-yard': (you) => {
+    you.follow([0, -4], [0, -8]);
+    const first = you.lift(-8, -0.5, -12.4);
+    you.catch(first, 0, -0.5, -12.4);
+    you.board(first, ({ z }) => z < -8.3);
+    // The second one comes to the middle at the same time.
+    const second = you.lift(8, -0.5, -18);
+    you.ride(first, -8, -0.5, -12.4);
+    you.ride(first, 0, -0.5, -12.4);
+    you.board(second, ({ z }) => z < -13.8);
+    you.ride(second, 8, -0.5, -18);
+    const third = you.lift(8, -0.5, -23.6);
+    you.board(third, ({ z }) => z < -19.4);
+    you.ride(third, 8, 4.5, -23.6);
+    you.go({ to: [9, -28] }, 3, ({ y, z }) => z < -27 && Math.abs(y - 5) < 0.1);
+    you.walk(9.6, -30.8);
+    you.go({ hit: [0, -0.4, -1] }, 2, () => you.isOn('crane lever'));
+    you.follow([6, -33]);
+    you.go({ to: [3.8, -43], jump: ({ z }) => z < -33.8 }, 4, ({ y }) => y < 0.1 && y > -0.1);
+    you.follow([0, -43.4]);
+    you.wait(1);
+    you.walk(0, -46);
+  },
+  'chimney-hall': (you) => {
+    const step = (degrees: number): [number, number] => [6 * Math.sin((degrees * Math.PI) / 180), -11.5 + 6 * Math.cos((degrees * Math.PI) / 180)];
+    you.follow([0, -3], [-9, -5], [-9.4, -11]);
+    [-95, -40, 15, 70, 125, 180].forEach((degrees, i) => {
+      const [x, z] = step(degrees);
+      if (degrees === 70) you.waitOut(you.jet(3.7, 0, -6.2));
+      if (i === 0) you.climb(x, z, 1.4);
+      else you.hop([x, 1.4 * (i + 1), z], 1);
+      you.walk(x, z);
+    });
+    you.hop([0, 9.3, -23], 1);
+    you.go({ to: [-3, -32] }, 4, ({ y }) => y < 0.1);
+    you.follow([-3, -34], [0, -39], [0, -42]);
+  },
+  'pipe-maze': (you) => {
+    const crawl = (x: number, z: number) => you.go({ to: [x, z], crouch: true }, 8, (at) => Math.hypot(at.x - x, at.z - z) < 0.4);
+    you.follow([0, -3.6], [9, -6.4]);
+    crawl(9, -10);
+    you.walk(4.4, -12);
+    crawl(1, -12);
+    you.waitOut(you.jet(-0.9, 0, -12));
+    you.go({ to: [-7, -12], jump: ({ x }) => x < -2.2 }, 3, ({ x, y }) => x < -5.4 && y < 0.1);
+    you.follow([-9, -13], [-9, -18.4], [-6, -20]);
+    crawl(-1.4, -20);
+    you.waitOut(you.jet(1, 0, -20));
+    you.go({ to: [8, -20], jump: ({ x }) => x > 2.8 }, 3, ({ x, y }) => x > 6.2 && y < 0.1);
+    you.walk(9, -21.6);
+    crawl(9, -26.4);
+    you.walk(7.4, -28);
+    crawl(2.6, -28);
+    you.follow([0, -29.6], [0, -41]);
+  },
+  canteen: (you) => you.follow([0, -4], [0, -24], [3.4, -27], [0, -32], [0, -35]),
   'way-out': (you) => you.go({ to: [0, -5] }, 6, () => you.level.finished),
 };

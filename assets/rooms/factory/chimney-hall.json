@@ -1,0 +1,92 @@
+{
+  "end": [0, 0, -42],
+
+  "boxes": [
+    { "note": "chimney hall: walls and ceiling", "at": [-14.5, -8, -20.5], "size": [1, 22, 41], "material": "brick" },
+    { "at": [-11, 14, -20.5], "size": [6, 1, 41], "material": "planks" },
+    { "at": [14.5, -8, -20.5], "size": [1, 22, 41], "material": "brick" },
+    { "at": [11, 14, -20.5], "size": [6, 1, 41], "material": "planks" },
+    { "at": [0, 14, -1], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -40], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -20.5], "size": [18, 0.3, 40], "material": "skylight" },
+    { "at": [0, 13.1, -3], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -30], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "chimney hall: floor", "at": [0, -8, -20.5], "size": [28, 8, 41], "material": "planks" },
+    { "solid": false, "at": [0, 0.7, -8.55], "size": [2.2, 1.7, 0.3], "material": "molten" },
+    { "solid": false, "at": [-1.3, 0.5, -8.45], "size": [0.4, 2.2, 0.4], "material": "iron" },
+    { "solid": false, "at": [1.3, 0.5, -8.45], "size": [0.4, 2.2, 0.4], "material": "iron" },
+    { "solid": false, "at": [0, 2.5, -8.45], "size": [3, 0.4, 0.4], "material": "iron" },
+    { "note": "chimney hall: steps around the chimney", "at": [-5.977, 0.9, -12.023], "size": [2.8, 0.5, 2.8], "material": "grate" },
+    { "solid": false, "turn": [0, -95, 0], "at": [-3.736, 0.45, -11.827], "size": [0.4, 0.4, 3.6], "material": "brass" },
+    { "at": [-3.857, 2.3, -6.904], "size": [2.8, 0.5, 2.8], "material": "grate" },
+    { "solid": false, "turn": [0, -40, 0], "at": [-2.41, 1.85, -8.627], "size": [0.4, 0.4, 3.6], "material": "brass" },
+    { "at": [1.553, 3.7, -5.704], "size": [2.8, 0.5, 2.8], "material": "grate" },
+    { "solid": false, "turn": [0, 15, 0], "at": [0.971, 3.25, -7.878], "size": [0.4, 0.4, 3.6], "material": "brass" },
+    { "at": [5.638, 5.1, -9.448], "size": [2.8, 0.5, 2.8], "material": "grate" },
+    { "solid": false, "turn": [0, 70, 0], "at": [3.524, 4.65, -10.217], "size": [0.4, 0.4, 3.6], "material": "brass" },
+    { "at": [4.915, 6.5, -14.941], "size": [2.8, 0.5, 2.8], "material": "grate" },
+    { "solid": false, "turn": [0, 125, 0], "at": [3.072, 6.05, -13.651], "size": [0.4, 0.4, 3.6], "material": "brass" },
+    { "at": [0, 7.9, -17.5], "size": [2.8, 0.5, 2.8], "material": "grate" },
+    { "solid": false, "turn": [0, 180, 0], "at": [0, 7.45, -15.25], "size": [0.4, 0.4, 3.6], "material": "brass" },
+    { "note": "chimney hall: the wall without a door", "at": [0, 0, -23], "size": [28, 9, 1.6], "material": "brick" },
+    { "at": [0, 9, -23], "size": [28, 0.3, 2], "material": "iron" },
+    { "at": [-9, 0, -23], "size": [1.2, 9, 2.2], "material": "dark bronze" },
+    { "at": [9, 0, -23], "size": [1.2, 9, 2.2], "material": "dark bronze" },
+    { "note": "chimney hall: a soft way down", "at": [0, 0, -26.4], "size": [3, 4.4, 3], "material": "planks" },
+    { "at": [2.8, 0, -27], "size": [2.4, 2.2, 2.4], "material": "planks" },
+    { "at": [-11, 0, -27], "size": [2.6, 2.6, 2.6], "material": "planks" },
+    { "at": [10.6, 0, -37.6], "size": [2.4, 2.4, 2.4], "material": "copper" },
+    { "at": [-11.2, 0, -3.4], "size": [2.4, 2.4, 2.4], "material": "planks" },
+    { "note": "chimney hall: its last wall", "at": [-8.5, -8, -41.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [8.5, -8, -41.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [0, -8, -41.5], "size": [4, 8, 1], "material": "iron" },
+    { "at": [0, 4, -41.5], "size": [4, 10, 1], "material": "brick" }
+  ],
+
+  "cylinders": [
+    { "at": [-13.4, -12.9, -20.5], "radius": 0.4, "height": 41, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -14, -20.5], "radius": 0.25, "height": 41, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -11, -20.5], "radius": 0.4, "height": 41, "turn": [90, 0, 0], "material": "copper" },
+    { "note": "chimney hall: the chimney, with a fire in it", "at": [0, 0, -11.5], "radius": 3, "height": 14, "material": "brick" },
+    { "solid": false, "at": [0, 0, -11.5], "radius": 3.2, "height": 0.5, "material": "iron" },
+    { "solid": false, "at": [0, 4.6, -11.5], "radius": 3.2, "height": 0.5, "material": "iron" },
+    { "solid": false, "at": [0, 9.2, -11.5], "radius": 3.2, "height": 0.5, "material": "iron" },
+    { "solid": false, "at": [0, 13.4, -11.5], "radius": 3.2, "height": 0.5, "material": "iron" },
+    { "solid": false, "at": [3.7, 0, -6.2], "radius": 0.5, "height": 0.5, "material": "copper" },
+    { "at": [-11.2, 0, -37], "radius": 1.8, "height": 5.6, "material": "copper" },
+    { "solid": false, "at": [-11.2, 1.12, -37], "radius": 1.94, "height": 0.26, "material": "brass" },
+    { "solid": false, "at": [-11.2, 4.48, -37], "radius": 1.94, "height": 0.26, "material": "brass" },
+    { "at": [-11.2, 5.6, -37], "radius": 0.54, "height": 8.4, "material": "iron" },
+    { "at": [11.4, 0, -4], "radius": 1.6, "height": 5, "material": "copper" },
+    { "solid": false, "at": [11.4, 1, -4], "radius": 1.74, "height": 0.26, "material": "brass" },
+    { "solid": false, "at": [11.4, 4, -4], "radius": 1.74, "height": 0.26, "material": "brass" },
+    { "at": [11.4, 5, -4], "radius": 0.48, "height": 9, "material": "iron" }
+  ],
+
+  "jets": [
+    { "note": "chimney hall: steam between two steps", "kind": "steam", "at": [3.7, 0, -6.2], "size": [1.4, 8, 1.4], "push": [0, 6, 0], "damage": 10, "on": 1.2, "off": 2.3 }
+  ],
+
+  "cogs": [
+    { "note": "chimney hall: on the walls", "at": [13.6, 8, -17], "radius": 3, "teeth": 15, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": 13, "material": "brass" },
+    { "at": [-13.6, 5.4, -33], "radius": 3.2, "teeth": 16, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": -12, "material": "copper" }
+  ],
+
+  "lamps": [
+    { "at": [0, 2.4, -5.8], "color": "#ff8a3a", "brightness": 1.6, "range": 16 },
+    { "at": [-7, 11, -10], "color": "#ffb45e", "brightness": 2, "range": 24 },
+    { "at": [7, 11.4, -18], "color": "#ffb45e", "brightness": 2, "range": 24 },
+    { "at": [0, 10, -33], "color": "#ffb45e", "brightness": 2.4, "range": 26 }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -3.4], "radius": 3 },
+    { "at": [0, 0, -34], "radius": 5 }
+  ],
+
+  "enemies": [
+    { "note": "chimney hall", "kind": "drone", "at": [-8, 9, -16] },
+    { "kind": "spider", "at": [-13.6, 5, -30] },
+    { "kind": "spider", "at": [13.6, 6, -35] }
+  ]
+}

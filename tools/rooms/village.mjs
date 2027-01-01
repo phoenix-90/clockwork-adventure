@@ -1,6 +1,7 @@
 import { piece } from './pieces.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 import { cloud, scatter } from './scenery.mjs';
+import { buildBathhouse, buildFishMarket, buildRopeWorks, buildSunkenStreet, buildWaterMill } from './villageFar.mjs';
 import { buildBellPier, buildBoatyard, buildTeaPier } from './villageMore.mjs';
 import { boat, crate, deck, distantTower, dockLamp, fence, hut, SEA, stall, stilts, wheelFrame } from './villageParts.mjs';
 
@@ -20,7 +21,7 @@ const [LIGHT_X, LIGHT_Z] = [24, -62];
 
 /**
  * Level 5: a village of clockwork and crooked houses on stilts above a quiet sea. Between the harbor and the lighthouse
- * are three of its six places. Each of them begins and ends as high as the harbor.
+ * are seven of its eleven places. Each of them begins and ends as high as the harbor.
  */
 export function buildVillage() {
   const room = new RoomBuilder({
@@ -31,10 +32,10 @@ export function buildVillage() {
     sun: { from: [-26, 19, 20], color: '#ffd6a0', brightness: 4 },
     shuffle: {
       from: [0, HARBOR, 78],
-      pick: { place: 3 },
-      pieces: { place: ['docks', 'wheels', 'market', 'boatyard', 'bell-pier', 'tea-pier'] },
+      pick: { place: 7 },
+      pieces: { place: ['docks', 'wheels', 'market', 'boatyard', 'bell-pier', 'tea-pier', 'fish-market', 'sunken-street', 'rope-works', 'water-mill', 'bathhouse'] },
       end: 'lighthouse',
-      usual: ['docks', 'wheels', 'market'],
+      usual: ['docks', 'wheels', 'market', 'bathhouse', 'rope-works', 'sunken-street', 'water-mill'],
     },
   });
   buildSea(room);
@@ -46,6 +47,11 @@ export function buildVillage() {
     boatyard: buildBoatyard(),
     'bell-pier': buildBellPier(),
     'tea-pier': buildTeaPier(),
+    'fish-market': buildFishMarket(),
+    'sunken-street': buildSunkenStreet(),
+    'rope-works': buildRopeWorks(),
+    'water-mill': buildWaterMill(),
+    bathhouse: buildBathhouse(),
     lighthouse: piece({ from: [LIGHT_X, MARKET, -35.2], exit: { at: [LIGHT_X, LANTERN, LIGHT_Z - 8.6], size: [3.6, 3.6, 0.6] } }, buildLighthouse),
   };
   return room;
@@ -53,9 +59,9 @@ export function buildVillage() {
 
 /** The sea, and everything that is only there to be seen. */
 function buildSea(room) {
-  room.add('water', { note: 'the sea', at: [10, SEA, -10], size: [420, 460], colors: ['#235a66', '#8fd0c4'] });
+  room.add('water', { note: 'the sea', at: [10, SEA, -110], size: [420, 660], colors: ['#235a66', '#8fd0c4'] });
   // Houses that nobody can reach, on both sides of the way.
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 50; i++) {
     const left = i % 2 === 0;
     const z = 92 - Math.floor(i / 2) * 17 + scatter(i, 1) * 8;
     const x = left ? -26 - scatter(i, 2) * 30 : 36 + scatter(i, 2) * 30;
@@ -65,16 +71,16 @@ function buildSea(room) {
     hut(room, place, size, i + 50, { sea: true, solid: false, smoke: i % 4 === 0, cog: i % 3 === 0 ? { x: 0, y: size[1] * 0.6, z: size[2] / 2 + 0.3, radius: 1.5, spin: 12 } : null }, i === 0 ? { note: 'houses in the distance' } : {});
     room.box([x, ground - 0.3, z], [size[0] + 2.6, 0.3, size[2] + 2.6], 'drift wood', SHOW_ONLY);
   }
-  [[-25, 74, 20, 'canvas'], [27, 58, 10, 'canvas'], [-24, 6, -15, 'blue canvas'], [28, -22, 40, 'red canvas'], [-25, -44, 75, 'canvas']].forEach(([x, z, turn, sail]) => boat(room, [x, z], turn, sail));
+  [[-25, 74, 20, 'canvas'], [27, 58, 10, 'canvas'], [-24, 6, -15, 'blue canvas'], [28, -22, 40, 'red canvas'], [-25, -44, 75, 'canvas'], [30, -90, 15, 'canvas'], [-24, -130, 50, 'red canvas'], [32, -180, -25, 'blue canvas'], [-26, -230, 10, 'canvas']].forEach(([x, z, turn, sail]) => boat(room, [x, z], turn, sail));
   // Small rocks in the water.
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 24; i++) {
     const side = i % 2 === 0 ? -1 : 1;
     const at = [10 + side * (50 + scatter(i, 21) * 34), SEA - 1.4, 104 - i * 17 + scatter(i, 22) * 8];
     const [wide, high] = [7 + scatter(i, 23) * 9, 2.4 + scatter(i, 24) * 4];
     room.taper(at, [wide, high, wide * 0.8], [wide * 0.4, wide * 0.3], 'mountain rock', { ...SHOW_ONLY, turn: [0, scatter(i, 25) * 90, 0], ...(i === 0 ? { note: 'rocks' } : {}) });
     room.ball([at[0], at[1] + high, at[2]], [wide * 0.55, 0.9, wide * 0.45], 'moss', SHOW_ONLY);
   }
-  [[-40, 40, 20], [60, 46, -30], [-50, 44, -80]].forEach((at) => cloud(room, at, 1.1));
+  [[-40, 40, 20], [60, 46, -30], [-50, 44, -80], [70, 48, -150], [-44, 42, -210]].forEach((at) => cloud(room, at, 1.1));
 }
 
 function buildHarbor(room) {

@@ -3,6 +3,7 @@ import { clockFace, HAND } from './clockParts.mjs';
 import { piece } from './pieces.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 import { buildSurroundings, buildTowerOutside } from './skyclockOutside.mjs';
+import { buildBedroom, buildChimeTower, buildElevatorShaft, buildMirrorRooms, buildSpringHall } from './skyclockHalls.mjs';
 import { buildMusicRooms, buildToyWorks, buildWeightShaft } from './skyclockMore.mjs';
 import { buildDome, buildGearHall, buildHome, buildLibrary, buildPendulumHall } from './skyclockStoreys.mjs';
 import { ARRIVAL, column, crates, HEADROOM, INSIDE, lining, outerWalls, OUTSIDE, rug, WHOLE, windows, woodenCeiling } from './storeyParts.mjs';
@@ -13,24 +14,24 @@ const BOTH_SIDES = [-1, 1];
 const SHOW_ONLY = { solid: false };
 /** How far down its walls go, which is below the clouds. */
 export const DEPTH = -30;
-/** The heights of the storeys that are the same in every round. Two high ones and two others are above the entrance. */
+/** The heights of the storeys that are the same in every round. Four high ones and four others are above the entrance. */
 export const HALL = 0;
 export const UPSTAIRS = 6;
-export const STARS = 42;
-export const CLOCK = 48;
-export const BELL = 60;
-export const ROOF = 72;
+export const STARS = 78;
+export const CLOCK = 84;
+export const BELL = 96;
+export const ROOF = 108;
 const [LOW, HIGH] = [6, 12];
 /** The hand that you ride behind the clock, its hub, and the ledge where you get off. */
-const HUB = 54;
-const LEDGE = 56.7;
+export const HUB = CLOCK + 6;
+const LEDGE = HUB + 2.7;
 const REACH = 5.3;
 const [BELL_RINGS, WORKSHOP_KEY] = ['great bell', 'workshop key'];
 
 /**
  * Level 6: a giant clocktower above the clouds, on a golden evening. Nearly all of it is inside: room after room, up to
- * the bell. The entrance and the three storeys at the top are always the same. Between them are two high storeys and two
- * others. You arrive on each at the left side of the back and leave on the right, and every second one is mirrored.
+ * the bell. The entrance and the three storeys at the top are always the same. Between them are four high storeys and
+ * four others. You arrive on each at the left side of the back and leave on the right, and every second one is mirrored.
  */
 export function buildSkyclock() {
   const room = new RoomBuilder({
@@ -41,11 +42,11 @@ export function buildSkyclock() {
     sun: { from: [-20, 24, 30], color: '#ffc676', brightness: 4 },
     shuffle: {
       from: [0, UPSTAIRS, 0],
-      pick: { high: 2, low: 2 },
-      pieces: { high: ['gear-hall', 'pendulum-hall', 'weight-shaft'], low: ['library', 'living-rooms', 'music-rooms', 'toy-works'] },
+      pick: { high: 4, low: 4 },
+      pieces: { high: ['gear-hall', 'pendulum-hall', 'weight-shaft', 'spring-hall', 'chime-tower', 'elevator-shaft'], low: ['library', 'living-rooms', 'music-rooms', 'toy-works', 'mirror-rooms', 'bedroom'] },
       flip: 'mirrored',
       end: 'top',
-      usual: ['library', 'gear-hall', 'living-rooms', 'pendulum-hall'],
+      usual: ['library', 'gear-hall', 'living-rooms', 'spring-hall', 'mirror-rooms', 'chime-tower', 'bedroom', 'pendulum-hall'],
     },
   });
   buildSurroundings(room);
@@ -63,11 +64,16 @@ export function buildSkyclock() {
     'gear-hall': storey(HIGH, buildGearHall),
     'pendulum-hall': storey(HIGH, buildPendulumHall),
     'weight-shaft': storey(HIGH, buildWeightShaft),
+    'spring-hall': storey(HIGH, buildSpringHall),
+    'chime-tower': storey(HIGH, buildChimeTower),
+    'elevator-shaft': storey(HIGH, buildElevatorShaft),
     library: piece({ to: [0, LOW, 0], flip: 'mirrored' }, (inside) => outerWalls(inside, 0, LOW), buildLibrary),
     // These have a gap in their wall.
     'living-rooms': piece({ to: [0, LOW, 0], flip: 'mirrored' }, buildHome, buildDome),
     'music-rooms': storey(LOW, buildMusicRooms),
     'toy-works': storey(LOW, buildToyWorks),
+    'mirror-rooms': storey(LOW, buildMirrorRooms),
+    bedroom: storey(LOW, buildBedroom),
     top: piece(top, (inside) => outerWalls(inside, STARS, BELL), buildStars, buildClockRoom, buildBellRoom),
   };
   return room;
@@ -134,12 +140,12 @@ function buildEntrance(room) {
   room.lamp([5.6, HALL + 4.2, -5.6], '#ffd08a', 1.4, 16);
 }
 
-/** Sixth storey: archive, observatory, and the shop of the clockmaker before the last climb. */
+/** The storey above those that change: archive, observatory, and the shop of the clockmaker before the last climb. */
 function buildStars(room) {
   const y = STARS;
-  floor(room, y, WHOLE, [ARRIVAL], 'planks', { note: 'storey 6: floor' });
+  floor(room, y, WHOLE, [ARRIVAL], 'planks', { note: 'storey below the clock: floor' });
   holeRailing(room, y, ARRIVAL, ['right', 'front']);
-  innerWall(room, 'z', -4, [-INSIDE, INSIDE], [y, CLOCK - 0.5], [-9], 'dark wood', { note: 'storey 6: walls between the rooms' });
+  innerWall(room, 'z', -4, [-INSIDE, INSIDE], [y, CLOCK - 0.5], [-9], 'dark wood', { note: 'storey below the clock: walls between the rooms' });
   innerWall(room, 'x', 2, [-3.75, INSIDE], [y, CLOCK - 0.5], [3], 'dark wood');
 
   // Archive, with mice between the old papers.
@@ -192,11 +198,11 @@ function buildStars(room) {
   chandelier(room, [2.6, y + 4.1, 7.6], CLOCK - 0.5, { brightness: 1.4, range: 16 });
 }
 
-/** Seventh storey: behind the big clock. You ride its hand up to a ledge. */
+/** Behind the big clock. You ride its hand up to a ledge. */
 function buildClockRoom(room) {
   const y = CLOCK;
   const hole = [11.3, 13.9, 4, 9.5];
-  floor(room, y, WHOLE, [hole], 'grate', { note: 'storey 7: floor' });
+  floor(room, y, WHOLE, [hole], 'grate', { note: 'clock room: floor' });
   woodenCeiling(room, y, hole);
   holeRailing(room, y, hole, ['left', 'front']);
   room.add('checkpoints', { at: [12, y, 0.6], radius: 2.4 });

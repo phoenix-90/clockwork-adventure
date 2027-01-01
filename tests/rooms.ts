@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { LevelFiles } from '../src/world/Levels';
-import { completeRoom, joinField, practiseIn, type FieldFile, type PieceFile, type PracticeFile, type RoomData, type RoomFile } from '../src/world/roomData';
-import { allMixes, joinPieces } from '../src/world/shuffle';
+import { completeRoom, joinField, practiseIn, type FieldFile, type PieceFile, type PracticeFile, type RoomData, type RoomFile, type ShuffleData } from '../src/world/roomData';
+import { drawMix, joinPieces } from '../src/world/shuffle';
 
 export const readAsset = <T>(path: string) => JSON.parse(readFileSync(`assets/${path}`, 'utf8')) as T;
 
@@ -26,24 +26,36 @@ export function readRoom(name: string, mix?: readonly string[]): RoomData {
 /** The levels with random rooms. */
 export const SHUFFLED = LEVELS.filter((name) => readLevel(name).room.shuffle);
 
-/** A mix of a level that has this piece, and has it first or second. */
+/**
+ * Some of the mixes of a level, always the same ones. Most levels have more than a million, so no test can take all of
+ * them.
+ */
+export function someMixes(shuffle: Pick<ShuffleData, 'pick' | 'pieces'>, count: number): string[][] {
+  let seed = 11;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: count }, () => drawMix(shuffle, null, random));
+}
+
+/** A short mix with this piece and another one. It is the first or the second of them. The end needs the whole level below it. */
 export function mixWith(name: string, piece: string, at: 0 | 1 = 0): string[] {
-  const { shuffle } = readLevel(name).room;
-  // The start and the end are in all of them.
-  return allMixes(shuffle!).find((mix) => mix[at] === piece) ?? shuffle!.usual;
+  const shuffle = readLevel(name).room.shuffle!;
+  const other = Object.values(shuffle.pieces).flat().find((each) => each !== piece)!;
+  if (piece === shuffle.end) return shuffle.usual;
+  if (piece === 'start') return [other, shuffle.usual.find((each) => each !== other)!];
+  return at === 0 ? [piece, other] : [other, piece];
 }
 
 /**
- * Some mixes of a level, in which every piece is at every place, and next to every other one if possible. The checks of
- * how they fit together take all mixes, but playing through each of them would take too long.
+ * Some mixes of a level, in which every piece comes first, comes last, and is also at an odd and at an even place, where it
+ * can be turned around. Playing through many more of them would take too long.
  */
 export function coveringMixes(name: string): string[][] {
   const { shuffle } = readLevel(name).room;
   if (!shuffle) return [[]];
-  const left = new Set<string>();
-  const facts = (mix: string[]) => [...mix.map((piece, i) => `${i} ${piece}`), ...mix.slice(1).map((piece, i) => `${mix[i]} > ${piece}`)];
-  const all = allMixes(shuffle);
-  for (const mix of all) for (const fact of facts(mix)) left.add(fact);
+  const names = Object.values(shuffle.pieces).flat();
+  const facts = (mix: string[]) => [`first ${mix[0]}`, `last ${mix.at(-1)}`, ...mix.map((piece, i) => `${i % 2} ${piece}`)];
+  const left = new Set(names.flatMap((piece) => [`first ${piece}`, `last ${piece}`, `0 ${piece}`, `1 ${piece}`]));
+  const all = someMixes(shuffle, 4000);
   const chosen: string[][] = [];
   while (left.size > 0) {
     const news = (mix: string[]) => facts(mix).filter((fact) => left.has(fact)).length;

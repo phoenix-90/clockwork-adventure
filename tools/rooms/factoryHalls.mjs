@@ -9,13 +9,13 @@ const BOTH_SIDES = [-1, 1];
 const SHOW_ONLY = { solid: false };
 
 /** The last wall of a hall, with the door to the next one. */
-function lastWall(room, z, name, lock) {
+export function lastWall(room, z, name, lock) {
   room.wallWithDoorway(z, [-15, 15], [-8, CEILING], { width: 4, height: 4 }, 'brick', { note: `${name}: its last wall`, step: 'iron' });
   if (lock) room.add('doors', { note: `${name} to the next one`, at: [0, 0, z], size: [4, 4, 0.5], material: 'iron', ...lock });
 }
 
 /** Floors before and behind the lava. */
-function shores(room, name, first, last) {
+export function shores(room, name, first, last) {
   for (const [i, [back, front]] of [first, last].entries()) {
     room.box([0, -6, (back + front) / 2], [28, 6, back - front], 'grate', i === 0 ? { note: `${name}: floors before and behind the lava` } : {});
   }

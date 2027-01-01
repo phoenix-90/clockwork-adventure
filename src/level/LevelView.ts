@@ -318,6 +318,7 @@ export class LevelView {
     if (shot) cameraRig.film(shot, eyes, settings.impactFrames && !paused ? impactEffects.shake : 0);
 
     this.roomView.animate(seconds);
+    this.roomView.lightLamps(cameraRig.camera.position);
     // A cut scene shows the whole mech, until the camera is so near on its way back that it would fly through the shoulders.
     const returned = !filmed || (ride !== null && filmed.back > 0 && cameraRig.camera.position.distanceTo(ride) < SHOULDERS);
     const inside = ride !== null && settings.view === 'first' && returned && (shot === null || shot.back > 0.97);
@@ -367,7 +368,7 @@ export class LevelView {
     this.combatSounds.glide(!paused && player.glide.active ? player.speed : null);
     this.puzzlesView.update(blend, seconds);
     this.obstaclesView.update(blend, seconds);
-    this.enemiesView.update(blend, seconds, camera.quaternion);
+    this.enemiesView.update(blend, seconds, camera, this.roomView.sight);
     this.dropsView.update(blend);
     this.shopsView.update(seconds);
     this.portalView.update(seconds);

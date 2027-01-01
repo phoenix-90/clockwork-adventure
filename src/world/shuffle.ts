@@ -38,15 +38,6 @@ export function drawMix({ pick, pieces }: Pick<ShuffleData, 'pick' | 'pieces'>, 
   }
 }
 
-/** Every mix that a level can have. */
-export function allMixes({ pick, pieces }: Pick<ShuffleData, 'pick' | 'pieces'>): string[][] {
-  const chosen = Object.entries(pick).reduce<string[][]>(
-    (sets, [kind, count]) => sets.flatMap((set) => subsets(pieces[kind], count).map((more) => [...set, ...more])),
-    [[]],
-  );
-  return chosen.flatMap(orders);
-}
-
 /** Where each piece of a mix, and then the end of the level, was put. */
 export function placesOf({ from, flip, end }: ShuffleData, mix: readonly string[], files: Readonly<Record<string, PieceFile>>): Place[] {
   const places: Place[] = [];
@@ -72,8 +63,8 @@ export function joinPieces(room: RoomFile, mix: readonly string[], files: Readon
     if (exit) joined.exit = movePart('exit', exit, at);
   }
   const result = joined as unknown as RoomFile;
-  result.doors = result.doors
-    ?.map((door) => (door.switches ? { ...door, switches: door.switches.flatMap((name) => (name === ALL_OF_THEM ? locks : name)) } : door))
+  result.doors = (result.doors ?? [])
+    .map((door) => (door.switches ? { ...door, switches: door.switches.flatMap((name) => (name === ALL_OF_THEM ? locks : name)) } : door))
     // If no piece of this round has a switch, there is nothing to keep it shut.
     .filter(({ switches }) => switches?.length !== 0);
   return result;
@@ -139,14 +130,4 @@ function spinsOtherWay(list: string, { along }: Part, flip: Flip): boolean {
 function shuffled<T>(all: readonly T[], random: () => number): T[] {
   const left = [...all];
   return all.map(() => left.splice(Math.floor(random() * left.length), 1)[0]);
-}
-
-function subsets<T>(all: readonly T[], count: number): T[][] {
-  if (count === 0) return [[]];
-  return all.flatMap((first, i) => subsets(all.slice(i + 1), count - 1).map((others) => [first, ...others]));
-}
-
-function orders<T>(all: readonly T[]): T[][] {
-  if (all.length < 2) return [[...all]];
-  return all.flatMap((first, i) => orders([...all.slice(0, i), ...all.slice(i + 1)]).map((others) => [first, ...others]));
 }

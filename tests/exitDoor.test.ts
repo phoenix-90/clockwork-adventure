@@ -13,7 +13,7 @@ import type { RewardsTuning } from '../src/rewards/Drops';
 import { Progress } from '../src/rewards/Progress';
 import type { ShopTuning } from '../src/rewards/Shops';
 import { centreOf, toVector } from '../src/world/roomData';
-import { LEVELS, readAsset, readRoom, SANDBOX } from './rooms';
+import { LEVELS, mixWith, readAsset, readRoom, SANDBOX } from './rooms';
 
 const rewardsTuning = readAsset<RewardsTuning>('data/rewards.json');
 const tuning = {
@@ -38,8 +38,8 @@ const stopTheTrain = () => {
   play(level.train!.data.stopTime + 0.1);
   expect(level.train!.arrived).toBe(true);
 };
-const load = (name: string, withEnemies = false, stops = true) => {
-  const room = readRoom(name);
+const load = (name: string, withEnemies = false, stops = true, mix?: string[]) => {
+  const room = readRoom(name, mix);
   level = new Level({ ...room, enemies: withEnemies ? room.enemies : [] }, tuning, new Progress(rewardsTuning.levels));
   if (level.train && stops) stopTheTrain();
   return room.exit!;
@@ -117,7 +117,8 @@ describe.each(LEVELS)('the exit door of "%s"', (name) => {
 });
 
 it('waits behind a door that is still shut, so that you see how it opens', () => {
-  const { at } = load('factory');
+  // The door of the boiler hall is right in front of the exit when that hall is the last one.
+  const { at } = load('factory', false, true, mixWith('factory', 'boiler-hall', 1));
   const [door] = level.puzzles.doors.filter(({ key }) => key);
   level.player.teleport(new Vector3(0, 0.05, door.data.at[2] + 0.8));
   expect(level.player.position.z - at[2]).toBeLessThan(6);

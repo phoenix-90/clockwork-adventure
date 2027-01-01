@@ -1,4 +1,4 @@
-/** The six cars of the night train that a round can have. Each begins at the coupling behind it, at z = 0. */
+/** The first six cars of the night train that a round can have. Each begins at the coupling behind it, at z = 0. */
 import { piece } from './pieces.mjs';
 import { bookshelf, chair, chandelier, coil, gauge, stairs } from './towerParts.mjs';
 import {
@@ -9,7 +9,7 @@ const BOTH_SIDES = [-1, 1];
 const SHOW_ONLY = { solid: false };
 
 /** A car of this length, with the coupling behind it. `fill` gets where its inside begins and ends. */
-function wagon(note, length, look, fill) {
+export function wagon(note, length, look, fill) {
   const [back, front] = [-GAP, -GAP - length];
   return piece({ to: [0, 0, front] }, (room) => {
     coupling(room, note);

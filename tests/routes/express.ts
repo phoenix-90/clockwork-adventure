@@ -96,12 +96,50 @@ export const express: Record<string, (you: Walker) => void> = {
     if (you.at.y < 6) throw new Error('Not on the roof');
     underSignals(you, [0, -17], [0, -29]);
     letSignal(you);
-    you.leap(0, -37, 6.1, ({ z }) => z < -30);
+    // Only one jump, also if you land a bit further away.
+    you.leap(0, -37, 6.1, ({ z }) => z < -30 && z > -32);
     underSignals(you, [0, -38.6], [0.4, -48.4]);
     letSignal(you);
     you.go({ to: [0, -54] }, 4, ({ y }) => y < 0.1);
     you.walk(0, -58.6);
   },
+  'kitchen-car': (you) => {
+    you.walk(0, -4);
+    for (const [x, z] of [[2.7, -10], [-2.7, -17], [2.7, -24]]) {
+      const steam = you.jet(x, 0.2, z);
+      you.walk(x, z + 2);
+      you.waitOut(steam);
+      you.walk(x, z - 2);
+    }
+    you.follow([0, -28], [0, -35], [0, -37.4]);
+  },
+  'coal-car': (you) => {
+    you.follow([0, -4], [0, -6.4]);
+    you.climb(0, -9, 1.1);
+    you.climb(0, -11.6, 2.2);
+    you.hop([0, 2.2, -16], 1.4);
+    for (const z of [-17.3, -20.7]) {
+      // On the side that the bucket has just left.
+      you.walk(-1.2, z + 1.6);
+      you.letSwing(1, 0, 9.6, z);
+      you.walk(-1.2, z - 1.5);
+    }
+    you.hop([0, 2.2, -26], 0.2);
+    you.follow([0, -28], [0, -33], [0, -37.4]);
+  },
+  'cattle-car': (you) => you.follow([0, -4], [3, -7], [3, -12], [-3, -14], [-3, -18], [3, -19.6], [3, -23], [-3, -25], [-3, -28.4], [0, -30], [0, -37.4]),
+  'vault-car': (you) => {
+    const post: [number, number, number] = [0, 0.55, -15.6];
+    you.follow([0, -4], [3.2, -7], [3.2, -10]);
+    you.letBeam(0, -11, ...post);
+    you.walk(-3, -15.6, { jump: you.overBeams(...post) });
+    you.walk(-3, -20.2, { jump: you.overBeams(...post) });
+    you.go({ to: [-3.2, -20.6] }, 3, () => you.level.puzzles.heldKeys.length > 0);
+    you.walk(0, -22.6);
+    you.wait(1.2);
+    you.follow([0, -35], [0, -39.4]);
+  },
+  'observation-car': (you) => you.follow([0, -4], [0, -10.6], [0, -16], [0, -24], [0, -30], [0, -37.4]),
   'sleeping-car': (you) => you.follow([0, -4.6], [2.6, -7], [2.6, -28], [0, -31], [0, -33.2]),
   engine: (you) => {
     you.follow([0, -4], [0, -34]);

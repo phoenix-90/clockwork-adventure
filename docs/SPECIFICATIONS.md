@@ -803,3 +803,24 @@ The user asked for new weapons and armors, then for three more of each, and appr
 
 - You can wear three pieces of armor instead of two. The two weapon slots stay as they are.
 - Everything you had on stays on, and the third slot starts empty.
+
+## Longer levels with five more rooms each (2026-12-31)
+
+The user asked for "5 more rooms for each level except the boss levels", and for all of them to be 4 rooms longer or taller, and
+approved the plan with "build it all". The levels with a boss stay as they were.
+
+- Each of the six other levels has five new rooms, one of them calm, and four more rooms in each round. That makes 69 rooms from
+  the first level to the last instead of 45, picked from 93 instead of 63.
+- The rules stay the same: every room can be finished without the grapple and without armor, the order is random and never the same
+  twice in a row, and each level keeps its own kinds of enemies.
+- The temple is 28 m taller and the Skyclock 36 m. Shops, prices and the strength of the enemies did not change.
+- Only the 16 lamps nearest to you shine, so that the longer levels do not run slower.
+
+| Level | Rooms in a round | New rooms (the last one is calm) | Mixes |
+| --- | --- | --- | --- |
+| The Foundry | 7 of 11 | rolling mill, crane yard, chimney hall, pipe maze, canteen | 1.7 million |
+| The Sky Fleet | 7 of 11 | rotor ship, twin ship, storm ship, gun deck, kitchen ship | 1.7 million |
+| The Clockwork Temple | 6 of 10 | armory, bridge of blades, drum hall, lantern maze, tea house | 151,200 |
+| The Tidewheel Village | 7 of 11 | fish market, sunken street, rope works, water mill, bathhouse | 1.7 million |
+| The Skyclock | 8 of 12 | spring hall, chime tower, elevator shaft, mirror rooms, bedroom of the clockmaker | 9.1 million |
+| The Midnight Express | 7 of 11 | kitchen car, coal car, cattle car, vault car, observation car | 1.7 million |

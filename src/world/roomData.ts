@@ -278,6 +278,8 @@ export interface LiftData extends Placed {
   balloon?: string;
   /** It hangs on a chain that goes up this far. Only for show. */
   chain?: number;
+  /** It stands on a spring that is this long while the platform is at `at`. Only for show. */
+  spring?: number;
 }
 
 /** A floor that moves whatever stands on it. */

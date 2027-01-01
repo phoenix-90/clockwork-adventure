@@ -3,7 +3,7 @@ import { MathUtils } from 'three';
 import { clockFace } from './clockParts.mjs';
 import { gasLamp } from './bridgeParts.mjs';
 import { cloud, scatter } from './scenery.mjs';
-import { BELL, CLOCK, ROOF, STARS } from './skyclock.mjs';
+import { BELL, CLOCK, HUB, ROOF, STARS } from './skyclock.mjs';
 import { OUTSIDE } from './storeyParts.mjs';
 import { balcony, coil, distantSpire, gauge, railing, spokedCog, wallPipe } from './towerParts.mjs';
 
@@ -14,14 +14,12 @@ const CLOUD_TOPS = -19;
 /** The bridge between the station where you start and the yard in front of the tower, along z. */
 const STATION = [44, 62];
 const YARD = [15, 31];
-/** The middle of the big clocks. The second tower stands behind the left shoulder of the first. */
-const HUB_HEIGHT = 54;
-/** The lower ledges around the tower, just under two of the heights that a storey can have. */
-const [FIRST_LEDGE, SECOND_LEDGE] = [12, 24];
+/** The lower ledges around the tower, just under some of the heights that a storey can have. */
+const [FIRST_LEDGE, SECOND_LEDGE, THIRD_LEDGE, FOURTH_LEDGE] = [12, 24, 42, 60];
 /** The glass dome of the living rooms can be at any height on this part of the left and the right wall. */
 const isAtDome = (turn, along) => Math.abs(turn) === 90 && Math.abs(along + Math.sign(turn) * 7) < 2.2;
-/** Its size and place. */
-const TWIN = { x: -31, z: -12, half: 6.5, top: 80 };
+/** The second tower, behind the left shoulder of the first. */
+const TWIN = { x: -31, z: -12, half: 6.5, top: 116 };
 
 export function buildSurroundings(room) {
   for (let i = 0; i < 56; i++) {
@@ -30,7 +28,7 @@ export function buildSurroundings(room) {
     const at = [(i % 8) * 28 - 98 + scatter(i, 3) * 16, CLOUD_TOPS - high / 2 - scatter(i, 4) * 3, 118 - Math.floor(i / 8) * 34 + scatter(i, 5) * 16];
     room.ball(at, [wide, high, wide * (0.6 + scatter(i, 6) * 0.4)], 'cloud', { ...(i === 0 ? { note: 'sea of clouds' } : {}), ...SHOW_ONLY });
   }
-  [[60, 10, 20], [-62, 30, 30], [44, 52, -40], [-52, 58, 14]].forEach((at, i) => cloud(room, at, 1.1, i === 0 ? { note: 'clouds around the tower' } : {}));
+  [[60, 10, 20], [-62, 30, 30], [44, 52, -40], [-52, 58, 14], [-64, 92, -6], [50, 84, -24]].forEach((at, i) => cloud(room, at, 1.1, i === 0 ? { note: 'clouds around the tower' } : {}));
   // The city in the haze, each house of it on a rock of its own.
   const spires = [
     [-34, -4, -58, 9, 62], [30, -8, -56, 10, 70], [0, -10, -74, 12, 84], [-62, -6, -34, 8, 52], [58, -4, -38, 9, 58], [66, -8, 2, 8, 46],
@@ -132,7 +130,7 @@ export function buildTowerOutside(room) {
   for (const { turn, at, size } of walls) {
     const front = turn === 0;
     // Ledges between the storeys, with little brackets below the wide ones.
-    for (const [y, deep, high] of [[FIRST_LEDGE - 0.92, 0.7, 0.7], [SECOND_LEDGE - 1.02, 1.5, 0.8], [STARS - 0.6, 0.8, 0.6], [CLOCK - 0.9, 1.7, 0.9], [BELL - 0.9, 1.6, 0.9]]) {
+    for (const [y, deep, high] of [[FIRST_LEDGE - 0.92, 0.7, 0.7], [SECOND_LEDGE - 1.02, 1.5, 0.8], [THIRD_LEDGE - 0.92, 0.7, 0.7], [FOURTH_LEDGE - 1.02, 1.5, 0.8], [STARS - 0.6, 0.8, 0.6], [CLOCK - 0.9, 1.7, 0.9], [BELL - 0.9, 1.6, 0.9]]) {
       room.box(at(0, y, deep / 2), size(2 * OUTSIDE + 2 * deep, high, deep), 'dark bronze', { ...SHOW_ONLY, ...(front && y < FIRST_LEDGE ? { note: 'outside: ledges' } : {}) });
       room.box(at(0, y + high, deep / 2), size(2 * OUTSIDE + 2 * deep + 0.3, 0.2, deep + 0.15), 'gold', SHOW_ONLY);
       if (deep > 1) for (let along = -13; along <= 13; along += 3.25) room.box(at(along, y - 1, 0.45), size(0.5, 1, 0.9), 'gold', SHOW_ONLY);
@@ -141,7 +139,7 @@ export function buildTowerOutside(room) {
     for (const along of [-14.2, -7.6, 7.6, 14.2]) {
       if (isAtDome(turn, along)) continue;
       const low = Math.abs(along) < 8 ? SECOND_LEDGE : 0;
-      for (const [from, to] of [[low, SECOND_LEDGE - 1], [SECOND_LEDGE, CLOCK - 0.9], [CLOCK, BELL - 0.9]]) {
+      for (const [from, to] of [[low, SECOND_LEDGE - 1], [SECOND_LEDGE, THIRD_LEDGE - 1], [THIRD_LEDGE, FOURTH_LEDGE - 1], [FOURTH_LEDGE, CLOCK - 0.9], [CLOCK, BELL - 0.9]]) {
         if (to - from < 1) continue;
         room.box(at(along, from, 0.25), size(1.1, to - from, 0.5), 'dark bronze', SHOW_ONLY);
         room.box(at(along, from, 0.36), size(1.4, 0.9, 0.72), 'gold', SHOW_ONLY);
@@ -156,23 +154,23 @@ export function buildTowerOutside(room) {
       room.box(at(along, y + high, 0.12), size(wide + 0.5, 0.26, 0.24), 'gold', SHOW_ONLY);
     };
     for (const y of [1.7, 7.7]) for (const along of [-11, -6]) for (const side of BOTH_SIDES) window(along * side, y, 1.5, 2.4);
-    for (const y of [25.7, 32, 43.7]) for (const along of [-11, -3.8, 3.8, 11]) window(along, y, 1.4, y === 32 ? 4 : 2.4);
+    for (const y of [25.7, 32, 43.7, 50, 61.7, 68, 79.7]) for (const along of [-11, -3.8, 3.8, 11]) window(along, y, 1.4, y === 32 || y === 50 || y === 68 ? 4 : 2.4);
     for (const along of [-3.8, 3.8]) window(along, 15, 1.4, 5);
 
     // The clock is on a block of its own that sticks out of the wall.
     const bay = 2.2;
-    room.box(at(0, HUB_HEIGHT - 8, bay / 2), size(15.6, 15.6, bay), 'tower bronze', SHOW_ONLY);
-    for (const [y, high, wider] of [[-8.6, 0.8, 0.8], [-9.4, 0.8, 0], [7.4, 0.7, 0.8]]) room.box(at(0, HUB_HEIGHT + y, bay / 2), size(15.6 + wider, high, bay + wider / 2), y === -9.4 ? 'dark bronze' : 'gold', SHOW_ONLY);
+    room.box(at(0, HUB - 8, bay / 2), size(15.6, 15.6, bay), 'tower bronze', SHOW_ONLY);
+    for (const [y, high, wider] of [[-8.6, 0.8, 0.8], [-9.4, 0.8, 0], [7.4, 0.7, 0.8]]) room.box(at(0, HUB + y, bay / 2), size(15.6 + wider, high, bay + wider / 2), y === -9.4 ? 'dark bronze' : 'gold', SHOW_ONLY);
     for (const side of BOTH_SIDES) {
-      room.box(at(side * 7.5, HUB_HEIGHT - 7.8, bay), size(0.9, 15.2, 0.5), 'dark bronze', SHOW_ONLY);
-      if (front) for (const up of [-6.4, 5.8]) spokedCog(room, at(side * 6, HUB_HEIGHT + up, bay + 0.2), 1.1, side * 25, 'gold', [0, turn, 0]);
-      room.box(at(side * 4.6, HUB_HEIGHT - 11.4, 0.9), size(0.8, 2.2, 1.5), 'gold', SHOW_ONLY);
+      room.box(at(side * 7.5, HUB - 7.8, bay), size(0.9, 15.2, 0.5), 'dark bronze', SHOW_ONLY);
+      if (front) for (const up of [-6.4, 5.8]) spokedCog(room, at(side * 6, HUB + up, bay + 0.2), 1.1, side * 25, 'gold', [0, turn, 0]);
+      room.box(at(side * 4.6, HUB - 11.4, 0.9), size(0.8, 2.2, 1.5), 'gold', SHOW_ONLY);
     }
-    room.box(at(0, HUB_HEIGHT + 8.1, bay / 2 - 0.1), size(11, 1.1, bay - 0.3), 'dark bronze', SHOW_ONLY);
-    room.box(at(0, HUB_HEIGHT + 9.2, bay / 2 - 0.1), size(11.6, 0.3, bay), 'gold', SHOW_ONLY);
-    clockFace(room, at(0, HUB_HEIGHT, bay), turn, 6.3);
+    room.box(at(0, HUB + 8.1, bay / 2 - 0.1), size(11, 1.1, bay - 0.3), 'dark bronze', SHOW_ONLY);
+    room.box(at(0, HUB + 9.2, bay / 2 - 0.1), size(11.6, 0.3, bay), 'gold', SHOW_ONLY);
+    clockFace(room, at(0, HUB, bay), turn, 6.3);
     const hand = (length, width, out, step, every, start, more = {}) => {
-      const [x, y, z] = at(0, HUB_HEIGHT, bay + out);
+      const [x, y, z] = at(0, HUB, bay + out);
       room.add('clockHands', { ...more, at: [x, y, z], turn, length, width, thickness: 0.3, step, every, start, material: 'dark bronze' });
     };
     if (turn !== 180) {
@@ -198,7 +196,9 @@ export function buildTowerOutside(room) {
   // Huge cogs that turn together, up the left corner of the front.
   const works = [
     [-13.5, 9.6, 3.6, -15, 1.4, 'copper'], [-9.4, 16.4, 4.7, 11.5, 1.5, 'brass'], [-15.4, 24.4, 5.6, -9.6, 1.9, 'gold'],
-    [-8.6, 33, 5.6, 9.6, 2.1, 'brass'], [-16, 39.6, 4.4, -12.2, 2.4, 'copper'], [-11.6, 45.6, 2.6, 20.6, 3, 'gold'],
+    [-8.6, 33, 5.6, 9.6, 2.1, 'brass'],
+    [-15.4, 41.6, 5.6, -9.6, 1.9, 'copper'], [-8.6, 50.2, 5.6, 9.6, 2.1, 'gold'], [-15.4, 58.8, 5.6, -9.6, 1.9, 'brass'],
+    [-8.6, 67.4, 5.6, 9.6, 2.1, 'copper'], [-16, 74, 4.4, -12.2, 2.4, 'brass'], [-11.6, 80, 2.6, 20.6, 3, 'gold'],
   ];
   works.forEach(([x, y, radius, spin, out, material], i) => {
     const at = [x, y, OUTSIDE + out];
@@ -207,16 +207,18 @@ export function buildTowerOutside(room) {
     if (radius > 4) spokedCog(room, [x, y, OUTSIDE + out + 0.7], radius * 0.45, spin, material === 'copper' ? 'gold' : 'copper');
   });
   // Those at the sides stay away from where the glass dome can be.
-  for (const [z, y, radius, spin] of [[-5.6, 12.4, 4.4, 10], [-10.4, 19, 2.8, -15.7], [-5.6, 34, 4.2, 11]]) spokedCog(room, [-OUTSIDE - 1.3, y, z], radius, spin, 'brass', [0, 90, 0]);
-  for (const [z, y, radius, spin] of [[-5.6, 33, 4.4, 10], [-10, 39.4, 3.2, -13.8]]) spokedCog(room, [OUTSIDE + 1.3, y, z], radius, spin, 'copper', [0, 90, 0]);
+  for (const [z, y, radius, spin] of [[-5.6, 12.4, 4.4, 10], [-10.4, 19, 2.8, -15.7], [-5.6, 34, 4.2, 11], [-9.6, 40.6, 3.2, -14.4], [-5.6, 68, 4.4, 10], [-10.4, 73.6, 2.8, -15.7]]) spokedCog(room, [-OUTSIDE - 1.3, y, z], radius, spin, 'brass', [0, 90, 0]);
+  for (const [z, y, radius, spin] of [[-5.6, 33, 4.4, 10], [-10, 39.4, 3.2, -13.8], [-5.6, 51, 4.4, 10], [-10, 69, 3.8, 12], [-5.6, 74.6, 3.2, -14.2]]) spokedCog(room, [OUTSIDE + 1.3, y, z], radius, spin, 'copper', [0, 90, 0]);
 
   // Machines on the right side of the front.
   for (const [x, height, radius] of [[10.2, 11, 0.3], [11.2, 23, 0.36], [12.2, 17, 0.26], [5, 23, 0.24]]) wallPipe(room, [x, 0, OUTSIDE + 0.7], height, radius, radius > 0.3 ? 'copper' : 'dark bronze');
   coil(room, [11.4, SECOND_LEDGE + 0.2, OUTSIDE + 1.6], 1.5, 6, { note: 'outside: coils', ...SHOW_ONLY });
   coil(room, [11.4, 34, OUTSIDE + 1.6], 1.1, 7, SHOW_ONLY);
-  for (const [x, y, radius, needle] of [[8.4, 13.6, 0.9, 40], [8.4, 16, 0.7, -60], [8.8, 36, 0.8, 100]]) gauge(room, [x, y, OUTSIDE + 0.2], radius, 'z+', needle);
+  coil(room, [10.6, THIRD_LEDGE + 0.2, OUTSIDE + 1.6], 1.4, 9, SHOW_ONLY);
+  for (const [x, height] of [[5, 16], [12.6, 13]]) wallPipe(room, [x, THIRD_LEDGE, OUTSIDE + 0.7], height, 0.28);
+  for (const [x, y, radius, needle] of [[8.4, 13.6, 0.9, 40], [8.4, 16, 0.7, -60], [8.8, 36, 0.8, 100], [7.6, 47, 0.9, 20], [7.6, 49.6, 0.7, -80], [9.6, 66, 1.1, 60]]) gauge(room, [x, y, OUTSIDE + 0.2], radius, 'z+', needle);
 
-  for (const [i, [x, y, z, radius]] of [[16, SECOND_LEDGE, 16, 4.2], [-16, STARS, 16, 3.8], [16, CLOCK, 16, 3.4], [16, SECOND_LEDGE, -16, 4], [-16, SECOND_LEDGE, -16, 4]].entries()) balcony(room, [x, y, z], radius, i === 0 ? { note: 'outside: balconies' } : {});
+  for (const [i, [x, y, z, radius]] of [[16, SECOND_LEDGE, 16, 4.2], [16, FOURTH_LEDGE, 16, 4], [-16, STARS, 16, 3.8], [16, CLOCK, 16, 3.4], [16, SECOND_LEDGE, -16, 4], [-16, SECOND_LEDGE, -16, 4]].entries()) balcony(room, [x, y, z], radius, i === 0 ? { note: 'outside: balconies' } : {});
 
   buildRoof(room);
   buildTwin(room);
@@ -259,7 +261,7 @@ function buildTwin(room) {
   room.taper([x, -21, z], [6, 12, 6], [18, 18], 'mountain rock', { ...SHOW_ONLY, note: 'second tower' });
   room.box([x, -9, z], [2 * half, top + 9, 2 * half], 'tower bronze', SHOW_ONLY);
   const deep = 0.7;
-  for (const y of [8, 20.4, 36.4, 50, 62, 74, top - 0.4]) {
+  for (const y of [8, 20.4, 36.4, 50, 62, 74, 86, 98, 110, top - 0.4]) {
     room.box([x, y, z], [2 * (half + deep), 0.8, 2 * (half + deep)], 'dark bronze', SHOW_ONLY);
     room.box([x, y + 0.8, z], [2 * (half + deep) + 0.3, 0.22, 2 * (half + deep) + 0.3], 'gold', SHOW_ONLY);
   }
@@ -267,16 +269,17 @@ function buildTwin(room) {
     room.box([x + sideX * half, -9, z + sideZ * half], [1.1, top + 9, 1.1], 'dark bronze', SHOW_ONLY);
     room.taper([x + sideX * half, top + 0.6, z + sideZ * half], [1.8, 5, 1.8], [0.1, 0.1], 'gold', SHOW_ONLY);
   }
+  const face = top - 11.6;
   for (const turn of [0, 90, -90]) {
     const { at, size, axis } = onWall(turn, half, [x, z]);
-    clockFace(room, at(0, 68.4, 0), turn, 4.6);
+    clockFace(room, at(0, face, 0), turn, 4.6);
     for (const [length, degrees] of [[3.4, -28], [2.4, 74]]) {
-      const [px, py, pz] = at(0, 68.4, 0.5);
+      const [px, py, pz] = at(0, face, 0.5);
       room.box([px, py - 0.15, pz], [length * 1.4, 0.3, 0.14], 'dark bronze', { ...SHOW_ONLY, turn: [0, turn, degrees] });
     }
-    for (const y of [10, 23, 39, 53]) for (const along of [-3, 3]) room.box(at(along, y, 0.06), size(1.3, 4.4, 0.12), 'amber window', SHOW_ONLY);
+    for (const y of [10, 23, 39, 53, 65, 77, 89]) for (const along of [-3, 3]) room.box(at(along, y, 0.06), size(1.3, 4.4, 0.12), 'amber window', SHOW_ONLY);
     if (turn !== -90) {
-      spokedCog(room, at(0, 57.6, 0.8), 2.8, 13, 'gold', [0, turn, 0]);
+      spokedCog(room, at(0, 93.6, 0.8), 2.8, 13, 'gold', [0, turn, 0]);
       spokedCog(room, at(1.8, 45, 0.9), 3.6, -10, 'copper', [0, turn, 0]);
       room.pipe(at(1.8, 45, 0.5), 1, axis, 0.5, 'dark bronze', SHOW_ONLY);
     }
@@ -288,10 +291,11 @@ function buildTwin(room) {
   room.post([x, top + 23, z], 0.14, 3, 'gold', SHOW_ONLY);
   balcony(room, [x + half, 37.4, z + half], 3.4);
   balcony(room, [x - half, 51, z + half], 3.2);
+  balcony(room, [x + half, 75, z + half], 3.4);
 
   // Iron bridges between them.
   const [from, to] = [x + half, -OUTSIDE];
-  for (const y of [SECOND_LEDGE, STARS]) {
+  for (const y of [SECOND_LEDGE, 54, STARS]) {
     const [middle, length] = [(from + to) / 2, to - from];
     room.box([middle, y - 0.5, -8], [length, 0.5, 3], 'dark bronze', { ...SHOW_ONLY, ...(y === SECOND_LEDGE ? { note: 'bridges between the towers' } : {}) });
     for (const side of BOTH_SIDES) {

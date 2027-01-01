@@ -4,6 +4,7 @@ import { piece } from './pieces.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 import { chair, coil, gauge, spokedCog, wallPipe } from './towerParts.mjs';
 import { boilerCar, diningCar, luggageCar, mailCar, roofRun, sleepingCar } from './trainCars.mjs';
+import { cattleCar, coalCar, kitchenCar, observationCar, vaultCar } from './trainCarsMore.mjs';
 import {
   balcony, BALCONY, carpet, CEILING, ceilingLamp, chassis, coupling, endWall, GAP, HALF, INSIDE, luggage, ROOF, sides, wallLamps,
 } from './trainParts.mjs';
@@ -19,8 +20,8 @@ const ENGINE = [-GAP, -44];
 const EXIT = { at: [0, 0, -43.2], size: [2.8, 2.9, 0.6] };
 
 /**
- * Level 8: a night train on a viaduct above the clouds. Between the lounge at its end and the engine are three of its six
- * cars. The train stands still in this file, and what is around it moves. See src/level/Train.ts.
+ * Level 8: a night train on a viaduct above the clouds. Between the lounge at its end and the engine are seven of its
+ * eleven cars. The train stands still in this file, and what is around it moves. See src/level/Train.ts.
  */
 export function buildExpress() {
   const room = new RoomBuilder({
@@ -32,10 +33,10 @@ export function buildExpress() {
     train: { platform: 0.9, departs: -6, speed: 24, startTime: 7, stopTime: 6, brake: 'big brake', scenery: trainScenery() },
     shuffle: {
       from: [0, 0, LOUNGE[1]],
-      pick: { car: 3 },
-      pieces: { car: ['dining-car', 'luggage-car', 'mail-car', 'boiler-car', 'roof-run', 'sleeping-car'] },
+      pick: { car: 7 },
+      pieces: { car: ['dining-car', 'luggage-car', 'mail-car', 'boiler-car', 'roof-run', 'sleeping-car', 'kitchen-car', 'coal-car', 'cattle-car', 'vault-car', 'observation-car'] },
       end: 'engine',
-      usual: ['dining-car', 'roof-run', 'boiler-car'],
+      usual: ['dining-car', 'kitchen-car', 'roof-run', 'observation-car', 'coal-car', 'vault-car', 'boiler-car'],
     },
   });
   buildPlatform(room);
@@ -47,6 +48,11 @@ export function buildExpress() {
     'boiler-car': boilerCar(),
     'roof-run': roofRun(),
     'sleeping-car': sleepingCar(),
+    'kitchen-car': kitchenCar(),
+    'coal-car': coalCar(),
+    'cattle-car': cattleCar(),
+    'vault-car': vaultCar(),
+    'observation-car': observationCar(),
     engine: piece({ exit: EXIT }, buildEngine, buildStation),
   };
   return room;

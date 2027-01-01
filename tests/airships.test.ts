@@ -33,7 +33,7 @@ describe('the way through the sky fleet', () => {
       shopTuning: readAsset<ShopTuning>('data/shop.json'),
       targetsTuning: {},
     };
-    level = new Level({ ...readRoom('airships'), enemies: [] }, tuning, new Progress(rewardsTuning.levels));
+    level = new Level({ ...readRoom('airships', ['plank-ship', 'lift-ship', 'wind-ship']), enemies: [] }, tuning, new Progress(rewardsTuning.levels));
   });
   afterEach(() => level.dispose());
 

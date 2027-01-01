@@ -2,9 +2,9 @@ import { Box3, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PhysicsWorld } from '../src/physics/PhysicsWorld';
 import { Levels } from '../src/world/Levels';
-import { centreOf, toVector, type PieceFile, type RoomFile, type Triple } from '../src/world/roomData';
-import { allMixes, drawMix, flipped, joinPieces, movePart, placesOf } from '../src/world/shuffle';
-import { coveringMixes, LEVELS, readLevel, readRoom, SHUFFLED } from './rooms';
+import { centreOf, completeRoom, toVector, type PieceFile, type RoomFile, type Triple } from '../src/world/roomData';
+import { drawMix, flipped, joinPieces, movePart, placesOf } from '../src/world/shuffle';
+import { coveringMixes, LEVELS, readLevel, readRoom, SHUFFLED, someMixes } from './rooms';
 import { Walker } from './walker';
 
 const SMALL = { pick: { hall: 2 }, pieces: { hall: ['a', 'b', 'c'] } };
@@ -37,7 +37,7 @@ describe('a mix of rooms', () => {
       const mix = drawMix(SMALL, null, random).join();
       times.set(mix, (times.get(mix) ?? 0) + 1);
     }
-    expect([...times.keys()].sort()).toEqual(allMixes(SMALL).map((mix) => mix.join()).sort());
+    expect([...times.keys()].sort()).toEqual(['a,b', 'a,c', 'b,a', 'b,c', 'c,a', 'c,b']);
     for (const count of times.values()) expect(Math.abs(count - 1000)).toBeLessThan(150);
   });
 });
@@ -74,6 +74,10 @@ describe('putting rooms in place', () => {
     // Nothing opens it, so there is no door at all.
     expect(joinPieces(room, ['a', 'c'], { ...files, a: files.c }).doors).toEqual([]);
   });
+
+  it('can have no doors at all', () => {
+    expect(completeRoom(joinPieces({ ...room, doors: undefined }, ['a', 'c'], files)).doors).toEqual([]);
+  });
 });
 
 it('gives every level but the ones with a boss other rooms in each round', () => {
@@ -89,13 +93,20 @@ it('gives every level but the ones with a boss other rooms in each round', () =>
   }
 });
 
-describe.each(SHUFFLED)('all mixes of the %s', (level) => {
+/** Enough of them to have all pairs, and all threes that follow each other. */
+const MANY = 4000;
+
+describe.each(SHUFFLED)('many mixes of the %s', (level) => {
   const { room, pieces } = readLevel(level);
   const shuffle = room.shuffle!;
-  const mixes = allMixes(shuffle);
+  const mixes = someMixes(shuffle, MANY);
 
-  it('has a lot of them', () => {
-    expect(mixes).toHaveLength({ factory: 120, airships: 120, temple: 20, village: 120, skyclock: 432, express: 120 }[level]!);
+  it('has a lot of them, and each one is as long as it should be', () => {
+    const [rooms, all] = { factory: [7, 11], airships: [7, 11], temple: [6, 10], village: [7, 11], skyclock: [8, 12], express: [7, 11] }[level]!;
+    expect(Object.values(shuffle.pieces).flat()).toHaveLength(all);
+    for (const mix of mixes) expect(mix).toHaveLength(rooms);
+    expect(shuffle.usual).toHaveLength(rooms);
+    expect(new Set(mixes.map((mix) => mix.join())).size).toBeGreaterThan(MANY * 0.98);
   });
 
   it('only turns the end around if it can', () => {

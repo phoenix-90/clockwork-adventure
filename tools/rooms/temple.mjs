@@ -2,6 +2,7 @@ import { piece } from './pieces.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 import { cloud } from './scenery.mjs';
 import { buildClockGarden, buildCogFloor, buildTheatre } from './templeFloors.mjs';
+import { buildArmory, buildBladeBridge, buildDrumHall, buildLanternMaze, buildTeaHouse } from './templeHalls.mjs';
 import {
   carpet,
   cherryTree,
@@ -35,8 +36,12 @@ export const OPEN_Z = 12;
 const WHOLE = [-WIDE, WIDE, -LONG, LONG];
 const MIDDLE = [-OPEN_X, OPEN_X, -OPEN_Z, OPEN_Z];
 
-/** The four floors. */
-const [HALL, DOJO, WORKS, LOFT] = [0, 1, 2, 3].map((storey) => storey * STOREY);
+/** How many floors there are between the hall and the bell loft. */
+const BETWEEN = 6;
+/** All floors. The dojo and the works are built on the first two of those in between. */
+const FLOORS = Array.from({ length: BETWEEN + 2 }, (_, storey) => storey * STOREY);
+const [HALL, DOJO, WORKS] = FLOORS;
+const LOFT = FLOORS.at(-1);
 const CEILING = LOFT + 8;
 /** The houses on top of the temple stand here. */
 const ROOF = CEILING + 0.6;
@@ -61,15 +66,15 @@ const STAIRS = {
 /** Openings in the side walls, with a balcony outside. The shrine at the front of the loft has none, because its door has to be the only way in. */
 const BALCONY = { half: 2.7, height: 3.4, depth: 3.2, z: 16.5 };
 const hasBalcony = (y, z) => Math.abs(z) === BALCONY.z && y > HALL && !(y === LOFT && z > 0);
-const BALCONIES = [DOJO, WORKS, LOFT].flatMap((y) => [-BALCONY.z, BALCONY.z].filter((z) => hasBalcony(y, z)).map((z) => ({ y, z })));
+const BALCONIES = FLOORS.slice(1).flatMap((y) => [-BALCONY.z, BALCONY.z].filter((z) => hasBalcony(y, z)).map((z) => ({ y, z })));
 
 const holeAbove = ({ at, climbs }) => stairHole(at, climbs);
 
 /**
  * Level 3: a town of crooked houses, stacked around and on top of a temple that floats in the sky. The
- * way through it is inside: four floors full of clockwork around an open middle. The hall is always at the bottom and
- * the bell loft at the top, and between them are two of five floors. You arrive on each of them at the right side of
- * its back, and leave at the left side of its front. The second one is turned around, so that this fits together.
+ * way through it is inside: eight floors full of clockwork around an open middle. The hall is always at the bottom and
+ * the bell loft at the top, and between them are six of ten floors. You arrive on each of them at the right side of
+ * its back, and leave at the left side of its front. Every second one is turned around, so that this fits together.
  */
 export function buildTemple() {
   const room = new RoomBuilder({
@@ -80,11 +85,11 @@ export function buildTemple() {
     sun: { from: [20, 27, 36], color: '#fff0d2', brightness: 4.6 },
     shuffle: {
       from: [0, DOJO, 0],
-      pick: { floor: 2 },
-      pieces: { floor: ['dojo', 'works', 'garden', 'theatre', 'cog-floor'] },
+      pick: { floor: BETWEEN },
+      pieces: { floor: ['dojo', 'works', 'garden', 'theatre', 'cog-floor', 'armory', 'blade-bridge', 'drum-hall', 'lantern-maze', 'tea-house'] },
       flip: 'turned',
       end: 'bell-loft',
-      usual: ['dojo', 'works'],
+      usual: ['dojo', 'works', 'tea-house', 'drum-hall', 'armory', 'blade-bridge'],
     },
   });
   buildSky(room);
@@ -95,10 +100,15 @@ export function buildTemple() {
   buildHall(room);
   room.pieces = {
     dojo: piece({ from: [0, DOJO, 0], to: [0, WORKS, 0], opens: ['fire gong'] }, buildDojo),
-    works: piece({ from: [0, WORKS, 0], to: [0, LOFT, 0], opens: ['wind gong'], flip: 'turned' }, buildWorks),
+    works: piece({ from: [0, WORKS, 0], to: [0, WORKS + STOREY, 0], opens: ['wind gong'], flip: 'turned' }, buildWorks),
     garden: buildClockGarden(),
     theatre: buildTheatre(),
     'cog-floor': buildCogFloor(),
+    armory: buildArmory(),
+    'blade-bridge': buildBladeBridge(),
+    'drum-hall': buildDrumHall(),
+    'lantern-maze': buildLanternMaze(),
+    'tea-house': buildTeaHouse(),
     'bell-loft': piece({ from: [0, LOFT, 0], exit: { at: [0, LOFT, 28.6], size: [4, 3.4, 0.6], turn: 180 } }, buildLoft),
   };
   return room;
@@ -116,7 +126,7 @@ export function storeyShell(room, y, name, { holes, storey, gap, machines, heigh
 }
 
 function buildSky(room) {
-  const clouds = [[-62, 6, 40, 1.5], [70, 14, 20, 1.7], [-78, 30, -20, 1.8], [84, 40, -50, 1.6], [-46, -14, 78, 1.2], [44, -10, 70, 1.3], [-34, 46, -64, 1.6], [30, 58, -40, 1.3], [60, -22, 110, 1.6], [-70, 20, 120, 1.7]];
+  const clouds = [[-62, 6, 40, 1.5], [70, 14, 20, 1.7], [-78, 30, -20, 1.8], [84, 40, -50, 1.6], [-46, -14, 78, 1.2], [44, -10, 70, 1.3], [-34, 46, -64, 1.6], [30, 58, -40, 1.3], [60, -22, 110, 1.6], [-70, 20, 120, 1.7], [-66, 62, 10, 1.6], [72, 70, -10, 1.7], [-50, 84, -50, 1.4], [52, 46, 60, 1.4], [-58, 44, 84, 1.3]];
   clouds.forEach(([x, y, z, size], i) => cloud(room, [x, y, z], size, i === 0 ? { note: 'clouds' } : {}));
 }
 
@@ -198,7 +208,7 @@ function buildShell(room) {
 
   floor(room, HALL, WHOLE, [MIDDLE], 'planks', { note: 'floor of the hall', thickness: 6 });
 
-  const ceilings = [DOJO - SLAB, WORKS - SLAB, LOFT - SLAB, CEILING];
+  const ceilings = [...FLOORS.slice(1).map((y) => y - SLAB), CEILING];
   for (const side of [-1, 1]) {
     PILLARS.forEach((z, i) => {
       const more = i === 0 && side < 0 ? { note: 'pillars through all floors, and posts along the walls' } : {};
@@ -246,7 +256,7 @@ function buildTown(room) {
   const front = new Face(room, 'front', LONG + 1);
   const rows = (from, count) => Array.from({ length: count }, (_, i) => from + i * ROW);
   /** The higher, the further they stick out. */
-  const depthAt = (y) => 0.4 + Math.max(0, y - 4) * 0.08;
+  const depthAt = (y) => 0.4 + (Math.max(0, y - 4) / ROOF) * 2.4;
   const entrance = [-4.8, 4.8, -20, 11.5];
 
   room.box([0, -15, 0], [WIDE * 2 + 2, 9, LONG * 2 + 2], 'dark wood', { note: 'town: what it stands on' });
@@ -257,18 +267,22 @@ function buildTown(room) {
   const storeys = (count) => count * ROW + 2.4;
   houseBlock(room, { x: [8.5, 21], z: [outZ, outZ + 5], y: 12.4, storeys: 2, sides: { front: true, left: true, right: true }, salt: 50, tiles: 'jade tiles' }, { note: 'town: blocks that hang out over the edge' });
   houseBlock(room, { x: [-24, -9], z: [outZ, outZ + 4], y: 21.2, storeys: 1, sides: { front: true, left: true, right: true }, salt: 54 });
+  houseBlock(room, { x: [7, 20], z: [outZ, outZ + 4], y: 38.4, storeys: 2, sides: { front: true, left: true, right: true }, salt: 66 });
+  houseBlock(room, { x: [-21, -10], z: [outZ, outZ + 5], y: 42.8, storeys: 1, sides: { front: true, left: true, right: true }, salt: 70, tiles: 'jade tiles' });
   houseBlock(room, { x: [outX, outX + 5], z: [-6, 10], y: 16.8, storeys: 2, sides: { front: true, back: true, right: true }, salt: 58 });
   houseBlock(room, { x: [-outX - 5, -outX], z: [-9, 8], y: 8, storeys: 2, sides: { front: true, back: true, left: true }, salt: 62, tiles: 'jade tiles' });
+  houseBlock(room, { x: [outX, outX + 5], z: [-9, 7], y: 42, storeys: 2, sides: { front: true, back: true, right: true }, salt: 74, tiles: 'jade tiles' });
+  houseBlock(room, { x: [-outX - 5, -outX], z: [-7, 9], y: 32, storeys: 2, sides: { front: true, back: true, left: true }, salt: 78 });
   const hanging = {
-    front: [[8, 21.5, 11.6, 12.4 + storeys(2)], [-24.5, -8.5, 20.4, 21.2 + storeys(1)]],
-    right: [[-6.5, 10.5, 16, 16.8 + storeys(2)]],
-    left: [[-9.5, 8.5, 7.2, 8 + storeys(2)]],
+    front: [[8, 21.5, 11.6, 12.4 + storeys(2)], [-24.5, -8.5, 20.4, 21.2 + storeys(1)], [6.5, 20.5, 37.6, 38.4 + storeys(2)], [-21.5, -9.5, 42, 42.8 + storeys(1)]],
+    right: [[-6.5, 10.5, 16, 16.8 + storeys(2)], [-9.5, 7.5, 41.2, 42 + storeys(2)]],
+    left: [[-9.5, 8.5, 7.2, 8 + storeys(2)], [-7.5, 9.5, 31.2, 32 + storeys(2)]],
   };
-  houses(front, [-22, 22], rows(-14, 10), { depthAt, free: [entrance, ...hanging.front], salt: 1, more: { note: 'town: houses at the front' } });
+  houses(front, [-22, 22], rows(-12.8, 16), { depthAt, free: [entrance, ...hanging.front], salt: 1, more: { note: 'town: houses at the front' } });
   for (const side of [-1, 1]) {
     const face = new Face(room, side < 0 ? 'left' : 'right', WIDE + 1);
     const free = [...BALCONIES.map(({ y, z }) => [z - 4.3, z + 4.3, y - 0.8, y + 4.7]), ...hanging[side < 0 ? 'left' : 'right']];
-    houses(face, [-LONG, LONG + 0.8], rows(-5.2, 8), { depthAt, free, salt: 5 + side, width: 9, more: side < 0 ? { note: 'town: houses at the sides' } : {} });
+    houses(face, [-LONG, LONG + 0.8], rows(-4, 14), { depthAt, free, salt: 5 + side, width: 9, more: side < 0 ? { note: 'town: houses at the sides' } : {} });
     BALCONIES.forEach((each, i) => balcony(room, side, each, side < 0 && i === 0 ? { note: 'town: balconies' } : {}));
   }
 
@@ -303,13 +317,15 @@ function buildTown(room) {
   const ropes = [
     [[-21, 11, 3], [-5, 12, 3], 6], [[5, 12, 3], [21, 10.4, 3], 6],
     [[-22, 19.6, 5.4], [-1, 18.6, 5.4], 7], [[-1, 18.6, 9.2], [22, 20.4, 9.2], 7],
-    [[-23, 29, 8.2], [21, 30, 8.2], 11], [[-15, 41, 6], [18, 39, 6], 9],
+    [[-22, 34, 6.4], [3, 35.4, 6.4], 7], [[-4, 50.6, 7.4], [22, 49, 7.4], 7],
+    [[-23, ROOF - 0.6, 8.2], [21, ROOF + 0.4, 8.2], 11], [[-15, ROOF + 11.4, 6], [18, ROOF + 9.4, 6], 9],
   ];
   ropes.forEach(([from, to, count], i) => front.lanterns(from, to, { count, sag: 1 + count * 0.14, more: i === 0 ? { note: 'town: lanterns on ropes' } : {} }));
   for (let i = 0; i < 9; i++) hangingLantern(room, front.at(i * 5 - 20, -14, 1.6), 0.8 + ((i * 7) % 5) * 0.6);
 
   // Across the open middle, where nobody flies into them.
-  for (const [y, z, sag] of [[6.2, 9.6, 1], [6.2, -9.6, 1], [13.2, -10.6, 1.1], [20.2, -8, 1.2], [20.2, 11.2, 1.2], [28.8, -4, 1.4], [28.8, -9.6, 1.2], [34, 2, 2], [36.4, 8, 2], [36, -7, 2]]) {
+  const between = FLOORS.slice(1, -1).flatMap((floor, i) => (i % 2 === 0 ? [[floor + 6.2, -10.6, 1.1]] : [[floor + 6.2, -10.6, 1.2], [floor + 6.2, 11.2, 1.2]]));
+  for (const [y, z, sag] of [[6.2, 9.6, 1], [6.2, -9.6, 1], ...between, [CEILING - 0.2, -4, 1.4], [CEILING - 0.2, -9.6, 1.2], [ROOF + 4.4, 2, 2], [ROOF + 6.8, 8, 2], [ROOF + 6.4, -7, 2]]) {
     const more = y < 7 && z > 0 ? { note: 'town: lanterns across the open middle' } : {};
     lanternString(room, [-OPEN_X, y, z], [OPEN_X, y, z], { count: 5, sag, more });
   }
@@ -566,9 +582,9 @@ function buildWorks(room) {
   room.add('keys', { note: 'on the highest shelf', name: 'jade key', at: [-13, y + 4.8, -28.4], color: '#4fd68c' });
 
   stairwell(room, STAIRS.works.at, STAIRS.works.climbs, 1, { key: 'jade key' }, 'works to the next floor', 'green paint');
-  paperLantern(room, [0, y + 4.6, 20], LOFT - SLAB, { note: 'works: paper lanterns', light: BRIGHT });
-  paperLantern(room, [-2, y + 4.6, -19], LOFT - SLAB, { light: BRIGHT });
-  paperLantern(room, [-AISLE, y + 5, -2], LOFT - SLAB, { light: DIM });
+  paperLantern(room, [0, y + 4.6, 20], WORKS + STOREY - SLAB, { note: 'works: paper lanterns', light: BRIGHT });
+  paperLantern(room, [-2, y + 4.6, -19], WORKS + STOREY - SLAB, { light: BRIGHT });
+  paperLantern(room, [-AISLE, y + 5, -2], WORKS + STOREY - SLAB, { light: DIM });
   room.add('checkpoints', { note: 'works', at: [-2, y, 27.5], radius: 3 });
   room.add('checkpoints', { at: [0, y, 14.4], radius: 2.4 });
   room.add('checkpoints', { at: [14, y, -14.5], radius: 3 });

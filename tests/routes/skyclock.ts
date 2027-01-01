@@ -95,6 +95,84 @@ export const skyclock: Record<string, (you: Walker) => void> = {
     you.follow([10, -9.6], [4, -7.6], [-5, -12.4], [4, -7.6], [10, -9.6], [10, 2.4]);
     upstairs(you);
   },
+  'spring-hall': (you) => {
+    const [first, second, third] = [you.lift(-7.6, 0.5, -9.8), you.lift(2.6, 2.1, -9.8), you.lift(3.4, 3.6, 3.6)];
+    you.walk(-10.6, -10);
+    you.catch(first, -7.6, 0.5, -9.8);
+    you.board(first, () => true);
+    you.ride(first, -7.6, 2.3, -9.8);
+    you.hop([-2.6, 2.6, -9.8], 1);
+    you.catch(second, 2.6, 2.1, -9.8);
+    you.board(second, ({ x }) => x > -1.5);
+    you.ride(second, 2.6, 4.2, -9.8);
+    you.hop([2.8, 4.5, -3.4], 1);
+    you.catch(third, 3.4, 3.6, 3.6);
+    you.board(third, ({ z }) => z > -2.3);
+    you.ride(third, 3.4, 5.7, 3.6);
+    you.hop([10, 6, 3.7], 1);
+    you.walk(10, 2.4);
+    upstairs(you);
+  },
+  'chime-tower': (you) => {
+    you.follow([-10, -9.6], [-10, 4], [-12.8, 4]);
+    you.go({ hit: [-1, 0, 0] }, 2, () => you.isOn('low chime'));
+    you.follow([-10, 4], [-10, -9.4]);
+    you.climb(-7.4, -11, 1.3);
+    you.hop([-3, 2.5, -11.4], 0.8);
+    you.hop([1.4, 3.7, -11.8], 0.8);
+    you.walk(1.4, -12.6);
+    you.go({ hit: [0, 0, -1] }, 2, () => you.isOn('middle chime'));
+    you.hop([4.6, 4.9, -7.6], 1);
+    you.hop([3.6, 5.5, -2.4], 0.8);
+    you.hop([3.8, 6, 3.2], 0.8);
+    you.hop([10.4, 6, 6.4], 0.9);
+    you.walk(12.8, 8.6);
+    you.go({ hit: [1, 0, 0] }, 2, () => you.isOn('high chime'));
+    you.walk(10.4, 5.4);
+    you.wait(1.2);
+    you.follow([10.4, 2], [12.6, 1.7]);
+    upstairs(you);
+  },
+  'elevator-shaft': (you) => {
+    you.follow([-10.4, -10], [5, -9], [9, -9], [9, 9], [12.8, 9]);
+    you.go({ hit: [1, 0, 0] }, 2, () => you.isOn('elevator button'));
+    you.follow([5, 9], [-5, 9], [-5, 0]);
+    const elevator = you.lift(0, -0.3, 0);
+    you.catch(elevator, 0, -0.3, 0);
+    you.walk(-1, 1.4);
+    // Past the steam from the back, and then past that from the front.
+    you.go({ to: [-1, 1.4] }, 12, ({ y }) => y > 2.75);
+    you.go({ to: [1, -1.4] }, 8, ({ y }) => y > 5.95);
+    you.follow([1.4, -0.6], [5, 0], [10, 2.4]);
+    upstairs(you);
+  },
+  'mirror-rooms': (you) => {
+    const middle: [number, number, number] = [1, 0.55, 0];
+    const overBeams = you.overBeams(...middle);
+    you.follow([-10.4, -9.6], [-10.4, -3.4], [-7, 0]);
+    you.letBeam(-5.7, 0, ...middle);
+    you.walk(-4.6, -6, { jump: overBeams });
+    you.follow([1, -12.6]);
+    you.go({ hit: [0, 0, -1] }, 2, () => you.isOn('mirror button'));
+    you.follow([-4.4, -7]);
+    you.walk(-4.4, 7, { jump: overBeams });
+    you.follow([1, 12.6]);
+    you.go({ hit: [0, 0, 1] }, 2, () => you.isOn('mirrored button'));
+    you.follow([6.4, 7]);
+    you.walk(6.6, 0, { jump: overBeams });
+    you.walk(9.8, 0, { jump: overBeams });
+    you.walk(9.8, 2.2);
+    upstairs(you);
+  },
+  bedroom: (you) => {
+    you.follow([-10, -9.6], [-10, 6], [0.8, 5], [0.8, -2.8]);
+    you.climb(0.8, -6, 1);
+    you.go({ to: [0.8, -7.6] }, 2, () => you.level.puzzles.heldKeys.length > 0);
+    you.follow([0.8, -3], [0.8, 6], [6, 8]);
+    you.wait(1.2);
+    you.follow([9.6, 8], [10.4, 2.4]);
+    upstairs(you);
+  },
   'music-rooms': (you) => {
     you.follow([-10.4, -9.6], [-10.4, -2.6], [-4, -3.4], [-4, 6.6], [6.5, 6], [10, 5], [10, 2.4]);
     upstairs(you);

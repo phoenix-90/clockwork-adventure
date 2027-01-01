@@ -163,7 +163,7 @@ describe('ninja', () => {
 
   it('is in the temple, the village and once in the sandbox', () => {
     const countIn = (room: string) => readRoom(room).enemies.filter(({ kind }) => kind === 'ninja').length;
-    expect(LEVELS.map(countIn)).toEqual(LEVELS.map((name) => ({ temple: 3, village: 2 })[name] ?? 0));
+    expect(LEVELS.map(countIn)).toEqual(LEVELS.map((name) => ({ temple: 5, village: 4 })[name] ?? 0));
     expect(countIn(SANDBOX)).toBe(1);
   });
 });

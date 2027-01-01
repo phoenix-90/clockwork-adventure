@@ -105,6 +105,51 @@ export const temple: Record<string, (you: Walker) => void> = {
     you.follow([12, 14], [-15, 18]);
     upstairs(you);
   },
+  armory: (you) => {
+    you.follow([2, -22], [17.6, -14], [17.6, -3.6], [10.4, -3], [10.4, 3], [18, 3.6], [18, 11], [14.35, 15.6]);
+    you.climb(14.35, 18.4, 1.4);
+    you.climb(14.35, 21.6, 2.7);
+    you.go({ to: [14.35, 22], hit: [0, 0, 1] }, 2, () => you.isOn('armory gong'));
+    you.go({ to: [8, 17] }, 4, ({ x, y }) => x < 9 && y < 0.1);
+    you.follow([-15, 18]);
+    upstairs(you);
+  },
+  'blade-bridge': (you) => {
+    you.follow([0, -20], [1.7, -14]);
+    you.letBeam(1.7, -10.95, 0, 0.5, -8);
+    you.go({ to: [1.7, -3.8], jump: you.overBeams(0, 0.5, -8) }, 4, ({ z }) => z > -4.3 && you.level.player.grounded);
+    you.go({ to: [1.7, 4.4], crouch: true }, 6, ({ z }) => z > 3.3);
+    you.letBeam(1.7, 5.05, 0, 0.5, 8);
+    you.go({ to: [1.7, 13], jump: you.overBeams(0, 0.5, 8) }, 4, ({ z }) => z > 12.6 && you.level.player.grounded);
+    you.walk(13.8, 15);
+    you.go({ to: [13.8, 14.4], hit: [0, 0, -1] }, 2, () => you.isOn('blade gong'));
+    you.follow([4, 17], [-15, 18]);
+    upstairs(you);
+  },
+  'drum-hall': (you) => {
+    you.follow([4, -23], [12.8, -15], [12.8, -10]);
+    // On the side that the drum has just left.
+    for (const z of [-7, 0, 7]) {
+      you.letSwing(1, 14.35, 5.7, z);
+      you.walk(12.8, z + 3.5);
+    }
+    you.walk(14.35, 17.2);
+    you.go({ to: [14.35, 17.8], hit: [0, 0, 1] }, 2, () => you.isOn('drum gong'));
+    you.follow([4, 17], [-15, 18]);
+    upstairs(you);
+  },
+  'lantern-maze': (you) => {
+    you.follow([4, -22], [10, -13], [10, -7.4], [12.9, -6.7], [12.9, -2.3], [18.6, -2.2], [18.6, 2.2], [15.8, 2.4], [15.8, 6.7], [10, 6.8], [10, 12], [14.35, 18]);
+    you.go({ to: [14.35, 18.8], hit: [0, 0, 1] }, 2, () => you.isOn('maze gong'));
+    you.follow([4, 17], [-15, 18]);
+    upstairs(you);
+  },
+  'tea-house': (you) => {
+    you.follow([4, -22], [13.6, -9], [13.6, 8], [14.35, 10.8]);
+    you.go({ to: [14.35, 11.4], hit: [0, 0, 1] }, 2, () => you.isOn('tea gong'));
+    you.follow([10.4, 11.6], [10, 15], [-15, 18]);
+    upstairs(you);
+  },
   'bell-loft': (you) => {
     you.follow([2, -22], [14, -15]);
     you.letBeam(19, -9.3, 14.35, 0.5, -5.6);

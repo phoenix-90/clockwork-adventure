@@ -55,6 +55,31 @@ export const airships: Record<string, (you: Walker) => void> = {
     }
     you.follow([0, -41], [0, -46]);
   },
+  'rotor-ship': (you) => {
+    you.hop([0, 0, -4.4], 0.2);
+    you.waitOut(you.jet(-2.6, 0, -10.4));
+    you.hop([-2.6, 0.8, -10.4], 1.4);
+    you.hop([1.8, 1.6, -15.6], 1.4);
+    you.go({ to: [0, -23] }, 4, ({ y, z }) => z < -20 && Math.abs(y) < 0.1);
+    you.follow([-1.6, -26], [-1.6, -40], [0, -45], [0, -50.4]);
+  },
+  'twin-ship': (you) => {
+    you.follow([0, -8.6], [6.5, -9], [6.5, -15], [4.4, -19.2]);
+    you.hop([-4.4, 0, -19.2], 1.6);
+    you.follow([-6, -22], [-6, -32], [-3.4, -34]);
+    you.go({ to: [4.4, -34] }, 2, ({ x }) => x > 3);
+    you.follow([6.5, -36], [6.5, -46]);
+  },
+  'storm-ship': (you) => {
+    for (const [from, to, jet] of [[0.4, -10, -4], [-11.6, -22.6, -16], [-24, -32.7, -27.7], [-34.2, -44, -37.7]]) {
+      you.walk(0, from);
+      you.waitOut(you.jet(0, 0, jet));
+      you.go({ to: [0, to - 0.4], sprint: true }, 3, ({ z }) => z < to + 0.4);
+    }
+    you.walk(0, -53.4);
+  },
+  'gun-deck': (you) => you.follow([0, -12], [-3.2, -15], [-3.2, -20], [0, -24], [-2.8, -28.6], [-3.4, -33.4], [0, -38], [0, -49.4]),
+  'kitchen-ship': (you) => you.follow([0, -10], [0, -32], [0, -39.4]),
   flagship: (you) => {
     const rafts = [you.lift(-7, -2.2, -2), you.lift(-15, -4.4, -8)];
     you.board(rafts[0], ({ x }) => x < -0.6);

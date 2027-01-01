@@ -1,4 +1,4 @@
-import { MathUtils, Vector3, type Quaternion, type Scene } from 'three';
+import { Group, MathUtils, Vector3, type PerspectiveCamera, type Quaternion, type Scene } from 'three';
 import { makeGlow } from '../render/glow';
 import { Lightning } from '../render/Lightning';
 import type { ModelLibrary } from '../render/ModelLibrary';
@@ -44,12 +44,17 @@ const SHOCK_COLOR = '#7fd8ff';
 const SHOCK_ARCS = 4;
 const SHOCK_ARC = { pieces: 5, jag: 0.16, thickness: 0.03 };
 
+/** An enemy is drawn until all of it is this many metres deep in the fog. */
+const DEEP_IN_FOG = 10;
+
 /** Draws all enemies, and the steam and pieces that come out of them. */
 export class EnemiesView {
   private readonly sparks = new Sparks();
   private readonly steam = new Sparks(STEAM);
   private readonly hotCloud = new Sparks(HOT_CLOUD);
   private readonly views: (SpiderView | DroneView | BalloonMineView | HarpoonerView | SamuraiView | NinjaView | DiverView | GullView | TallClockView | MouseView | InspectorView | SuitcaseView | ColossusView | HourkeeperView | CrownEngineView)[];
+  /** One for each of the views, in the same order. Hiding it hides the whole enemy, no matter what the view shows. */
+  private readonly groups: Group[];
   private readonly fireBlobs: FireBlobView[];
   private readonly lavaBits: LavaBitsView;
   private readonly shocks = new Lightning(SHOCK_COLOR, 200);
@@ -75,20 +80,26 @@ export class EnemiesView {
       ...enemies.hourkeepers.map((hourkeeper) => new HourkeeperView(hourkeeper, library)),
       ...enemies.crownEngines.map((boss) => new CrownEngineView(boss, library)),
     ];
+    this.groups = this.views.map(({ parts }) => new Group().add(...parts));
     const pieces = [this.sparks, this.steam, this.hotCloud].map(({ mesh }) => mesh);
     this.fireBlobs = enemies.fireBlobs.map((blob) => new FireBlobView(blob, fire));
     this.lavaBits = new LavaBitsView(enemies.lavaBits, fire);
     scene.add(makeGlow(this.lavaBits.mesh), ...this.fireBlobs.map(({ group }) => makeGlow(group)));
-    scene.add(this.shocks.mesh, this.notes.mesh, ...pieces, ...this.views.flatMap(({ parts }) => parts));
+    scene.add(this.shocks.mesh, this.notes.mesh, ...pieces, ...this.groups);
   }
 
-  update(blend: number, seconds: number, cameraRotation: Quaternion): void {
+  /** `sight` is where the fog hides everything. */
+  update(blend: number, seconds: number, { position: eyes, quaternion: cameraRotation }: PerspectiveCamera, sight: number): void {
     const { sparks, steam, hotCloud } = this;
     const picture = { blend, seconds, cameraRotation, sparks, steam, hotCloud };
-    const { pace, bosses } = this.enemies;
+    const { pace, bosses, machines } = this.enemies;
     // The bosses are the last ones.
     const others = this.views.length - bosses.length;
     this.views.forEach((view, i) => view.update({ ...picture, seconds: seconds * (i < others ? pace.others : pace.bosses) }));
+    // Those who are out of sight would cost as much time as the ones near you. The machines are in the order of the views.
+    this.groups.forEach((group, i) => {
+      group.visible = i >= others || machines[i].position.distanceTo(eyes) < sight + DEEP_IN_FOG;
+    });
     for (const blob of this.fireBlobs) blob.update(blend, seconds);
     this.lavaBits.update(blend);
     this.drawShocks(blend, seconds);

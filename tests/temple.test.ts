@@ -17,11 +17,12 @@ import { readAsset, readRoom } from './rooms';
 
 /** Heights of the four floors. */
 const [HALL, DOJO, WORKS, LOFT] = [0, 7, 14, 21];
+const FEW = ['dojo', 'works'];
 const GONGS = ['water gong', 'fire gong', 'wind gong'];
 
-/** With the floors that it has if it is not shuffled. All others are in the tests of the mixes. */
+/** With two of its floors only. All others are in the tests of the mixes. */
 describe('the way through the temple', () => {
-  const room = readRoom('temple');
+  const room = readRoom('temple', FEW);
   let level: Level;
 
   beforeAll(() => PhysicsWorld.prepare());
@@ -217,7 +218,7 @@ describe('the way through the temple', () => {
 });
 
 describe('the enemies of the temple', () => {
-  const room = readRoom('temple');
+  const room = readRoom('temple', FEW);
   let level: Level;
 
   beforeAll(() => PhysicsWorld.prepare());

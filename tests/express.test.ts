@@ -1,8 +1,8 @@
 import { Vector3 } from 'three';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PhysicsWorld } from '../src/physics/PhysicsWorld';
-import { allMixes, placesOf } from '../src/world/shuffle';
-import { LEVELS, mixWith, readAsset, readLevel, readRoom } from './rooms';
+import { placesOf } from '../src/world/shuffle';
+import { LEVELS, mixWith, readAsset, readLevel, readRoom, someMixes } from './rooms';
 import { Walker } from './walker';
 
 /** What else there is in the train. The ways through its cars are in the tests of the mixes. */
@@ -34,14 +34,14 @@ describe('the night train', () => {
   it('has only ticket inspectors, snapping suitcases and windup mice', () => {
     const kinds = new Set([room, ...Object.values(pieces)].flatMap(({ enemies = [] }) => enemies.map(({ kind }) => kind)));
     expect([...kinds].sort()).toEqual(['inspector', 'mouse', 'suitcase']);
-    expect(pieces['sleeping-car'].enemies ?? []).toEqual([]);
+    for (const calm of ['sleeping-car', 'observation-car']) expect(pieces[calm].enemies ?? [], calm).toEqual([]);
   });
 
-  it('has 10 to 13 enemies in each round', () => {
-    for (const mix of allMixes(room.shuffle!)) {
+  it('has 18 to 26 enemies in each round', () => {
+    for (const mix of someMixes(room.shuffle!, 200)) {
       const { length } = readRoom('express', mix).enemies;
-      expect(length).toBeGreaterThanOrEqual(10);
-      expect(length).toBeLessThanOrEqual(13);
+      expect(length).toBeGreaterThanOrEqual(18);
+      expect(length).toBeLessThanOrEqual(26);
     }
   });
 

@@ -63,6 +63,16 @@ function skylight(glass, bars, paneSize, seed) {
   };
 }
 
+/** Silver glass with slanted streaks of light, as mirrors are drawn. */
+function mirror(color, seed) {
+  const streaks = [[4, 5], [11, 2], [22, 3]];
+  return (x, y) => {
+    const across = (x + y) % SIZE;
+    const streak = streaks.some(([from, wide]) => across >= from && across < from + wide);
+    return shade(color, (streak ? 1.5 : 0.92) + noise(x, y, seed) * 0.08);
+  };
+}
+
 /** A steel floor with a pattern of raised bars, against slipping. */
 function grate(color, seed) {
   return (x, y) => {
@@ -271,6 +281,7 @@ const textures = {
   'tower-bronze.png': weathered(plates([128, 88, 50], 16, 60), 61),
   'clock-cream.png': plain([246, 216, 150], 0.1, 62),
   'dome-glass.png': plain([255, 226, 170], 0.06, 63),
+  'mirror.png': mirror([104, 132, 150], 87),
   'cobbles.png': bricks([112, 100, 90], 64),
   'books.png': books([[128, 44, 36], [46, 84, 70], [58, 66, 104], [150, 104, 48], [96, 58, 40]], [84, 54, 38], 65),
   'wallpaper-wine.png': wallpaper([112, 40, 42], [204, 156, 84], 66),

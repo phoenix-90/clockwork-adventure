@@ -11,8 +11,6 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  OctahedronGeometry,
-  PointLight,
   SphereGeometry,
   Vector3,
   type BufferGeometry,
@@ -22,6 +20,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SettingsData, ShapeDetail } from '../core/Settings';
 import { makeGlow } from '../render/glow';
 import { balloonRibShapes, balloonShape, hullShape, hullTrimShapes, ringShape } from './airshipShapes';
+import { LampLights } from './LampLights';
 import { createNightSky } from './NightSky';
 import type { MaterialLibrary } from './MaterialLibrary';
 import { centreOf, toRotation, toVector, type RoomData, type Triple } from './roomData';
@@ -33,8 +32,6 @@ import { WaterView } from './WaterView';
 
 /** Pixels along each side of the picture that holds the shadows. More is sharper but slower. */
 const SHADOW_RESOLUTION = 4096;
-/** Lets room files use small, easy numbers for lamp brightness. */
-const LAMP_POWER = 100;
 /** Inside of what the cameras can see, and it moves along with them. */
 const SKY_RADIUS = 50;
 /** The shadows of the open field reach this far around you, in metres. They would be blurry on all of it. */
@@ -96,6 +93,7 @@ export class RoomView {
   private readonly sun: DirectionalLight;
   private readonly daylight: HemisphereLight;
   private readonly fog: Fog;
+  private readonly lamps: LampLights;
   private readonly smoke: SmokeView[];
   private readonly signs: SignView[];
   private readonly water: WaterView[];
@@ -139,7 +137,7 @@ export class RoomView {
     this.platform.add(this.platformSolids);
     this.station.add(this.stationSolids);
     this.station.position.z = -FAR_AHEAD;
-    for (const lamp of room.lamps) this.homeOf(lamp).add(createLamp(lamp));
+    this.lamps = new LampLights(room.lamps, (lamp) => this.homeOf(lamp), scene);
     for (const zone of room.safeZones) this.homeOf(zone).add(createSafeZoneCurtain(zone));
     scene.add(
       this.solids,
@@ -171,6 +169,11 @@ export class RoomView {
     for (const { mesh, spin } of this.spinning) {
       mesh.rotateZ(MathUtils.degToRad(spin) * seconds);
     }
+  }
+
+  /** Lights the lamps near the camera. Call for every picture. */
+  lightLamps(eyes: Vector3): void {
+    this.lamps.update(eyes);
   }
 
   /** `travelled` is how far a train is from the platform, and `remaining` how far from where it stops. */
@@ -209,6 +212,11 @@ export class RoomView {
     this.fog.color.copy(horizon);
     this.setFog();
     if (outside >= 0.5) this.castShadows(this.room.arena ? this.hallShadows : this.shadowsNear(eyes, way, floor));
+  }
+
+  /** Further away than this the fog hides everything. */
+  get sight(): number {
+    return this.fog.far;
   }
 
   private setFog(): void {
@@ -420,15 +428,4 @@ function boundsOf(room: RoomLook): Box3 {
     bounds.union(new Box3().setFromCenterAndSize(centreOf(at, size[1]), toVector(size)));
   }
   return bounds;
-}
-
-function createLamp(data: RoomData['lamps'][number]): Group {
-  const bulb = new Mesh(
-    new OctahedronGeometry(0.22),
-    new MeshBasicMaterial({ color: data.color }),
-  );
-  const lamp = new Group();
-  lamp.add(makeGlow(bulb), new PointLight(data.color, data.brightness * LAMP_POWER, data.range));
-  lamp.position.set(...data.at);
-  return lamp;
 }

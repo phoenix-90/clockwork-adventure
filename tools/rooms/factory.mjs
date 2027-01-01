@@ -1,4 +1,5 @@
 import { buildCastingHall, buildCogHall, buildStoreRoom } from './factoryHalls.mjs';
+import { buildCanteen, buildChimneyHall, buildCraneYard, buildPipeMaze, buildRollingMill } from './factoryWorks.mjs';
 import { piece } from './pieces.mjs';
 import { RoomBuilder } from './RoomBuilder.mjs';
 
@@ -8,7 +9,7 @@ const LAVA = -7;
 const CEILING = 14;
 
 /**
- * Level 1: a foundry. Between the loading dock and the way out are three of its six halls. Each hall reaches from its
+ * Level 1: a foundry. Between the loading dock and the way out are seven of its eleven halls. Each hall reaches from its
  * front wall, which belongs to the piece before it, to the wall with the door to the next one.
  */
 export function buildFactory() {
@@ -20,10 +21,10 @@ export function buildFactory() {
     sun: { from: [16, 34, 12], color: '#ffcf94', brightness: 6 },
     shuffle: {
       from: [0, 0, 61],
-      pick: { hall: 3 },
-      pieces: { hall: ['press-hall', 'belt-hall', 'boiler-hall', 'casting-hall', 'cog-hall', 'store-room'] },
+      pick: { hall: 7 },
+      pieces: { hall: ['press-hall', 'belt-hall', 'boiler-hall', 'casting-hall', 'cog-hall', 'store-room', 'rolling-mill', 'crane-yard', 'chimney-hall', 'pipe-maze', 'canteen'] },
       end: 'way-out',
-      usual: ['press-hall', 'belt-hall', 'boiler-hall'],
+      usual: ['press-hall', 'belt-hall', 'boiler-hall', 'store-room', 'rolling-mill', 'chimney-hall', 'crane-yard'],
     },
   });
   buildLoadingDock(room);
@@ -34,6 +35,11 @@ export function buildFactory() {
     'casting-hall': buildCastingHall(),
     'cog-hall': buildCogHall(),
     'store-room': buildStoreRoom(),
+    'rolling-mill': buildRollingMill(),
+    'crane-yard': buildCraneYard(),
+    'chimney-hall': buildChimneyHall(),
+    'pipe-maze': buildPipeMaze(),
+    canteen: buildCanteen(),
     // The exit is low, so that its name plate is in view through the door in front of it.
     'way-out': piece({ from: [0, 0, -89], exit: { at: [0, 0, -93], size: [3.6, 2.9, 0.6] } }, buildWayOut),
   };

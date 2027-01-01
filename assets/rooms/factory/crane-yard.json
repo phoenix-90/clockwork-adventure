@@ -1,0 +1,100 @@
+{
+  "end": [0, 0, -46],
+
+  "boxes": [
+    { "note": "molten metal under everything", "at": [0, -8, -23], "size": [30, 1, 46], "material": "molten" },
+    { "note": "crane yard: walls and ceiling", "at": [-14.5, -8, -22.5], "size": [1, 22, 45], "material": "brick" },
+    { "at": [-11, 14, -22.5], "size": [6, 1, 45], "material": "planks" },
+    { "at": [14.5, -8, -22.5], "size": [1, 22, 45], "material": "brick" },
+    { "at": [11, 14, -22.5], "size": [6, 1, 45], "material": "planks" },
+    { "at": [0, 14, -1], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14, -44], "size": [16, 1, 2], "material": "planks" },
+    { "at": [0, 14.3, -22.5], "size": [18, 0.3, 44], "material": "skylight" },
+    { "at": [0, 13.1, -4], "size": [28, 1, 0.8], "material": "iron" },
+    { "at": [0, 13.1, -40], "size": [28, 1, 0.8], "material": "iron" },
+    { "note": "crane yard: floors before and behind the lava", "at": [0, -6, -4.5], "size": [28, 6, 9], "material": "grate" },
+    { "at": [0, -6, -41], "size": [28, 6, 8], "material": "grate" },
+    { "note": "crane yard: rails of the cranes", "at": [0, 12.2, -12.4], "size": [27, 0.7, 0.8], "material": "hazard" },
+    { "at": [-13.2, 11.6, -12.4], "size": [1.4, 1.4, 1.6], "material": "iron" },
+    { "at": [13.2, 11.6, -12.4], "size": [1.4, 1.4, 1.6], "material": "iron" },
+    { "at": [0, 12.2, -18], "size": [27, 0.7, 0.8], "material": "hazard" },
+    { "at": [-13.2, 11.6, -18], "size": [1.4, 1.4, 1.6], "material": "iron" },
+    { "at": [13.2, 11.6, -18], "size": [1.4, 1.4, 1.6], "material": "iron" },
+    { "note": "crane yard: winch", "at": [8, 12.2, -23.6], "size": [3, 1.6, 3], "material": "iron" },
+    { "note": "crane yard: gallery with the lever", "at": [7, 4.5, -30.2], "size": [8, 0.5, 8], "material": "grate" },
+    { "at": [3.4, -7, -26.8], "size": [0.6, 11.5, 0.6], "material": "brass" },
+    { "at": [3.4, -7, -33.6], "size": [0.6, 11.5, 0.6], "material": "brass" },
+    { "at": [10.6, -7, -26.8], "size": [0.6, 11.5, 0.6], "material": "brass" },
+    { "at": [10.6, -7, -33.6], "size": [0.6, 11.5, 0.6], "material": "brass" },
+    { "note": "crane yard: crates up to the gallery", "at": [2.2, 0, -39.6], "size": [2.2, 1.4, 2.2], "material": "planks" },
+    { "at": [4.8, 0, -39.8], "size": [2.2, 2.8, 2.2], "material": "planks" },
+    { "at": [7.6, 0, -39], "size": [2.4, 4.1, 2.4], "material": "planks" },
+    { "note": "crane yard: its last wall", "at": [-8.5, -8, -45.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [8.5, -8, -45.5], "size": [13, 22, 1], "material": "brick" },
+    { "at": [0, -8, -45.5], "size": [4, 8, 1], "material": "iron" },
+    { "at": [0, 4, -45.5], "size": [4, 10, 1], "material": "brick" },
+    { "note": "crane yard: goods", "at": [-11.4, 0, -3], "size": [2.8, 2.8, 2.8], "material": "planks" },
+    { "solid": false, "at": [-11.4, 0, -3], "size": [0.3, 2.85, 2.86], "material": "iron" },
+    { "at": [-11.6, 0, -6.4], "size": [2.2, 1.5, 2.2], "material": "copper" },
+    { "solid": false, "at": [-11.6, 0, -6.4], "size": [0.3, 1.55, 2.26], "material": "iron" },
+    { "at": [11.2, 0, -3.4], "size": [3, 1.8, 3], "material": "brass" },
+    { "solid": false, "at": [11.2, 0, -3.4], "size": [0.3, 1.85, 3.06], "material": "iron" },
+    { "at": [-11, 0, -41.6], "size": [3, 3, 3], "material": "planks" },
+    { "solid": false, "at": [-11, 0, -41.6], "size": [0.3, 3.05, 3.06], "material": "iron" },
+    { "at": [-8, 0, -42.4], "size": [2, 1.6, 2], "material": "copper" },
+    { "solid": false, "at": [-8, 0, -42.4], "size": [0.3, 1.65, 2.06], "material": "iron" }
+  ],
+
+  "cylinders": [
+    { "at": [-13.4, -14.9, -22.5], "radius": 0.4, "height": 45, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-13.5, -16, -22.5], "radius": 0.25, "height": 45, "turn": [90, 0, 0], "material": "brass" },
+    { "at": [13.4, -13, -22.5], "radius": 0.4, "height": 45, "turn": [90, 0, 0], "material": "copper" },
+    { "solid": false, "note": "crane yard: a load that nobody fetched", "at": [-9, 6, -30], "radius": 0.07, "height": 8, "material": "iron" },
+    { "at": [-9, 2.4, -30], "radius": 0.5, "height": 6, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-8, 2.4, -30], "radius": 0.5, "height": 6, "turn": [90, 0, 0], "material": "copper" },
+    { "at": [-8.5, 1.55, -30], "radius": 0.5, "height": 6, "turn": [90, 0, 0], "material": "brass" }
+  ],
+
+  "lifts": [
+    { "note": "crane yard: cranes that meet each other", "size": [4, 0.5, 4], "time": 3.6, "pause": 1.6, "material": "planks", "chain": 12.4, "at": [-8, -0.5, -12.4], "to": [0, -0.5, -12.4] },
+    { "size": [4, 0.5, 4], "time": 3.6, "pause": 1.6, "material": "planks", "chain": 12.4, "at": [8, -0.5, -18], "to": [0, -0.5, -18] },
+    { "size": [4, 0.5, 4], "time": 3.6, "pause": 1.6, "material": "copper", "chain": 7.5, "at": [8, -0.5, -23.6], "to": [8, 4.5, -23.6] }
+  ],
+
+  "switches": [
+    { "note": "crane yard: opens the door", "name": "crane lever", "kind": "lever", "at": [9.6, 5, -32], "turn": 0 }
+  ],
+
+  "doors": [
+    { "note": "crane yard to the next one", "at": [0, 0, -45.5], "size": [4, 4, 0.5], "material": "iron", "switches": ["crane lever"] }
+  ],
+
+  "cogs": [
+    { "note": "crane yard: on the walls", "at": [-13.6, 6, -20], "radius": 3.6, "teeth": 18, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": 11, "material": "brass" },
+    { "at": [-13.6, 9.6, -25.6], "radius": 2.6, "teeth": 13, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": -15.2, "material": "copper" },
+    { "at": [13.6, 3.4, -12], "radius": 2.6, "teeth": 13, "thickness": 0.5, "spokes": 6, "turn": [0, 90, 0], "spin": -14, "material": "copper" }
+  ],
+
+  "lava": [
+    { "note": "crane yard", "at": [0, -7, -23], "size": [24, 26], "blobs": 5 }
+  ],
+
+  "lamps": [
+    { "at": [0, -5.5, -23], "color": "#ff6a1e", "brightness": 3, "range": 26 },
+    { "at": [0, 10, -5], "color": "#ffb45e", "brightness": 2.2, "range": 24 },
+    { "at": [4, 10, -29], "color": "#6fd8ff", "brightness": 1.5, "range": 22 },
+    { "at": [0, 10, -41], "color": "#ffb45e", "brightness": 2.2, "range": 24 }
+  ],
+
+  "checkpoints": [
+    { "at": [0, 0, -5], "radius": 4 },
+    { "at": [7, 5, -30], "radius": 3 },
+    { "at": [0, 0, -42], "radius": 3 }
+  ],
+
+  "enemies": [
+    { "note": "crane yard", "kind": "drone", "at": [-4, 6, -24] },
+    { "kind": "drone", "at": [2, 8, -35] },
+    { "kind": "spider", "at": [13.6, 5, -41] }
+  ]
+}
